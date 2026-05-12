@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  CLIENT
+}
+
+enum OrganizationRole {
+  OWNER
+  MEMBER
+}
+
+enum LeadStatus {
+  NEW_LEAD
+  CONTACTED
+  APPOINTMENT_BOOKED
+  JOINED
+  NOT_INTERESTED
+  FOLLOW_UP_PENDING
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+model Organization {
+  id                 String    @id @default(cuid())
+  name               String
+  slug               String    @unique
+  webhookSecret      String
+  ownerEmail         String
+  allowedEmails      String[]  @default([])
+  makeWebhookUrl     String?
+  makeStopWebhookUrl String?
+  onboardingNotes    String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  users              User[]
+  leads              Lead[]
+  reports            Report[]
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  clerkUserId        String             @unique
+  email              String
+  name               String?
+  role               UserRole           @default(CLIENT)
+  organizationId   String?
+  organization     Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organizationRole OrganizationRole?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([organizationId])
+}
+
+model Lead {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name              String
+  phone             String?
+  email             String?
+  serviceInterested String
+  source            String
+  status            LeadStatus   @default(NEW_LEAD)
+  appointmentBooked Boolean      @default(false)
+  joined            Boolean      @default(false)
+  lastFollowUpAt    DateTime?
+  automationActive  Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  followups         FollowUp[]
+
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+}
+
+model FollowUp {
+  id              String         @id @default(cuid())
+  leadId          String
+  lead            Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sequenceDay     Int
+  dueAt           DateTime
+  status          FollowUpStatus @default(PENDING)
+  cancelledReason String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([leadId])
+  @@index([status, dueAt])
+}
+
+model Report {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reportDate         DateTime     @db.Date
+  totalLeads         Int
+  appointmentsBooked Int
+  joinedCustomers    Int
+  pendingFollowUps   Int
+  createdAt          DateTime     @default(now())
+
+  @@unique([organizationId, reportDate])
+}

@@ -1,0 +1,41 @@
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { syncAppUser } from "@/lib/user-sync";
+import { LeadsTable } from "@/components/leads/leads-table";
+
+export default async function LeadsPage() {
+  const user = await syncAppUser();
+  if (!user) {
+    redirect("/sign-in");
+  }
+  if (!user.organizationId) {
+    return (
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-8 text-center shadow-sm backdrop-blur-md">
+        <p className="text-sm font-medium text-foreground">Leads unlock after onboarding</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+          Once your account is linked to an organization, your enquiry inbox will open
+          here.
+        </p>
+      </div>
+    );
+  }
+
+  const leads = await prisma.lead.findMany({
+    where: { organizationId: user.organizationId },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+  });
+
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Leads</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Every enquiry in one place—prioritize follow-ups, update outcomes, and keep
+          your pipeline honest.
+        </p>
+      </div>
+      <LeadsTable initialLeads={leads} />
+    </div>
+  );
+}
