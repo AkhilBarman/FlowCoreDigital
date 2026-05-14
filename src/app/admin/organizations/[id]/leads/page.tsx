@@ -20,20 +20,34 @@ type Props = { params: Promise<{ id: string }> };
 export default async function OrganizationLeadsPage({ params }: Props) {
   const { id } = await params;
 
-  const organization = await prisma.organization.findUnique({
-    where: { id },
-    select: { id: true, name: true, slug: true },
-  });
+  const [organization, leads] = await Promise.all([
+    prisma.organization.findUnique({
+      where: { id },
+      select: { id: true, name: true, slug: true },
+    }),
+    prisma.lead.findMany({
+      where: { organizationId: id },
+      orderBy: { createdAt: "desc" },
+      take: 1000,
+      select: {
+        id: true,
+        name: true,
+        phone: true,
+        email: true,
+        serviceInterested: true,
+        source: true,
+        status: true,
+        appointmentBooked: true,
+        joined: true,
+        automationActive: true,
+        createdAt: true,
+      },
+    }),
+  ]);
 
   if (!organization) {
     notFound();
   }
-
-  const leads = await prisma.lead.findMany({
-    where: { organizationId: id },
-    orderBy: { createdAt: "desc" },
-    take: 1000,
-  });
 
   return (
     <div className="space-y-6">
@@ -56,6 +70,7 @@ export default async function OrganizationLeadsPage({ params }: Props) {
         </div>
         <Link
           href={`/admin/organizations/${id}`}
+          prefetch
           className={cn(buttonVariants({ variant: "outline" }), "shrink-0 self-start")}
         >
           Organization settings &amp; webhook

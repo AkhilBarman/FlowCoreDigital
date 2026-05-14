@@ -11,7 +11,16 @@ export default async function OrganizationDetailPage({ params }: Props) {
 
   const organization = await prisma.organization.findUnique({
     where: { id },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      webhookSecret: true,
+      ownerEmail: true,
+      allowedEmails: true,
+      makeWebhookUrl: true,
+      makeStopWebhookUrl: true,
+      onboardingNotes: true,
       _count: { select: { leads: true, users: true, reports: true } },
     },
   });
@@ -34,6 +43,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
         </div>
         <Link
           href={`/admin/organizations/${id}/leads`}
+          prefetch
           className={buttonVariants({ className: "inline-flex shrink-0" })}
         >
           View leads for this organization

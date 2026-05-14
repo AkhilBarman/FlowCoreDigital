@@ -12,7 +12,13 @@ import { buttonVariants } from "@/components/ui/button";
 export default async function AdminHomePage() {
   const organizations = await prisma.organization.findMany({
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { leads: true, users: true } } },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      ownerEmail: true,
+      _count: { select: { leads: true, users: true } },
+    },
   });
 
   return (
@@ -26,6 +32,7 @@ export default async function AdminHomePage() {
         </div>
         <Link
           href="/admin/organizations/new"
+          prefetch
           className={buttonVariants({ className: "inline-flex" })}
         >
           Create organization
@@ -40,6 +47,7 @@ export default async function AdminHomePage() {
                 <span>{org.name}</span>
                 <Link
                   href={`/admin/organizations/${org.id}/leads`}
+                  prefetch
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
                   Manage
@@ -69,6 +77,7 @@ export default async function AdminHomePage() {
           <CardContent>
             <Link
               href="/admin/organizations/new"
+              prefetch
               className={buttonVariants({ className: "inline-flex" })}
             >
               Create organization

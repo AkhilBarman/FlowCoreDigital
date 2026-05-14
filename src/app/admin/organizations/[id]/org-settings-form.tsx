@@ -9,7 +9,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function OrgSettingsForm({ organization }: { organization: Organization }) {
+/** Settings form only needs editable columns (not counts / slug / webhook). */
+export type OrganizationSettingsFormModel = Pick<
+  Organization,
+  | "id"
+  | "name"
+  | "ownerEmail"
+  | "allowedEmails"
+  | "makeWebhookUrl"
+  | "makeStopWebhookUrl"
+  | "onboardingNotes"
+>;
+
+export function OrgSettingsForm({
+  organization,
+}: {
+  organization: OrganizationSettingsFormModel;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 

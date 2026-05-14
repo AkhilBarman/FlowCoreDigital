@@ -29,8 +29,7 @@ function AdminAccessNotice() {
 }
 
 export default async function DashboardHomePage({ searchParams }: DashboardPageProps) {
-  const { notice } = await searchParams;
-  const user = await syncAppUser();
+  const [{ notice }, user] = await Promise.all([searchParams, syncAppUser()]);
 
   const showAdminAccessDenied =
     notice === "admin_access" && user?.role !== UserRole.SUPER_ADMIN;
@@ -75,11 +74,6 @@ export default async function DashboardHomePage({ searchParams }: DashboardPageP
   const orgId = user.organizationId;
   const since = subDays(new Date(), 7);
 
-  const leadCount = await prisma.lead.count({ where: { organizationId: orgId } });
-  if (leadCount > 0) {
-    await upsertOrgReportForUtcDate(orgId, new Date()).catch(() => {});
-  }
-
   const [
     totalLeads,
     newLeads,
@@ -110,6 +104,15 @@ export default async function DashboardHomePage({ searchParams }: DashboardPageP
       },
     }),
   ]);
+
+  if (totalLeads > 0) {
+    await upsertOrgReportForUtcDate(orgId, new Date(), {
+      totalLeads,
+      appointmentsBooked,
+      joinedCustomers,
+      pendingFollowUps,
+    }).catch(() => {});
+  }
 
   const stats = [
     { label: "Total leads", value: totalLeads, hint: "Every enquiry captured in your workspace" },

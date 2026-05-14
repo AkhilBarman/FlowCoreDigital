@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { OrganizationRole, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -19,11 +20,17 @@ export type AppUser = {
   organizationRole: OrganizationRole | null;
 };
 
-export async function syncAppUser(): Promise<AppUser | null> {
-  const { userId } = await auth();
+/** One Clerk Backend API fetch per request (layout + pages reuse this). */
+const getCachedClerkUser = cache(async () => currentUser());
+
+/** One auth() resolution per request. */
+const getCachedAuth = cache(async () => auth());
+
+export const syncAppUser = cache(async (): Promise<AppUser | null> => {
+  const { userId } = await getCachedAuth();
   if (!userId) return null;
 
-  const clerkUser = await currentUser();
+  const clerkUser = await getCachedClerkUser();
   if (!clerkUser) return null;
 
   const primaryEmail =
@@ -77,6 +84,15 @@ export async function syncAppUser(): Promise<AppUser | null> {
       organizationId: superAdmin ? null : organizationId,
       organizationRole: superAdmin ? null : organizationRole,
     },
+    select: {
+      id: true,
+      clerkUserId: true,
+      email: true,
+      name: true,
+      role: true,
+      organizationId: true,
+      organizationRole: true,
+    },
   });
 
   const pm = clerkUser.publicMetadata as {
@@ -98,7 +114,7 @@ export async function syncAppUser(): Promise<AppUser | null> {
   }
 
   return user;
-}
+});
 
 export async function requireAppUser(): Promise<AppUser> {
   const user = await syncAppUser();
@@ -120,7 +136,7 @@ export async function requireOrgUser(): Promise<
 
 export async function requireSuperAdmin(): Promise<AppUser> {
   const user = await requireAppUser();
-  const clerkUser = await currentUser();
+  const clerkUser = await getCachedClerkUser();
 
   if (clerkUser) {
     const emails = getClerkEmailsForMatching(clerkUser);
@@ -140,6 +156,15 @@ export async function requireSuperAdmin(): Promise<AppUser> {
             role: UserRole.SUPER_ADMIN,
             organizationId: null,
             organizationRole: null,
+          },
+          select: {
+            id: true,
+            clerkUserId: true,
+            email: true,
+            name: true,
+            role: true,
+            organizationId: true,
+            organizationRole: true,
           },
         });
       }

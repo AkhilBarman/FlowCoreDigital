@@ -24,6 +24,22 @@ export default async function LeadsPage() {
     where: { organizationId: user.organizationId },
     orderBy: { createdAt: "desc" },
     take: 500,
+    select: {
+      id: true,
+      organizationId: true,
+      name: true,
+      phone: true,
+      email: true,
+      serviceInterested: true,
+      source: true,
+      status: true,
+      appointmentBooked: true,
+      joined: true,
+      lastFollowUpAt: true,
+      automationActive: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
 
   return (

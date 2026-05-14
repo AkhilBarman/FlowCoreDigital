@@ -24,12 +24,14 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
             <nav className="hidden items-center gap-0.5 md:flex">
               <Link
                 href="/admin"
+                prefetch
                 className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/80 hover:text-foreground"
               >
                 Organizations
               </Link>
               <Link
                 href="/admin/organizations/new"
+                prefetch
                 className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/80 hover:text-foreground"
               >
                 New organization

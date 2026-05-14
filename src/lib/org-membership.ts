@@ -7,9 +7,12 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/** Minimal org row for tenant resolution (smaller DB read than full Organization). */
+export type OrgMatchRow = { id: string; ownerEmail: string };
+
 export async function findOrganizationForEmails(
   emails: string[],
-): Promise<Organization | null> {
+): Promise<OrgMatchRow | null> {
   const lower = [...new Set(emails.map((e) => normalizeEmail(e)).filter(Boolean))];
   if (lower.length === 0) return null;
 
@@ -23,6 +26,7 @@ export async function findOrganizationForEmails(
       ],
     },
     orderBy: { updatedAt: "desc" },
+    select: { id: true, ownerEmail: true },
   });
 }
 

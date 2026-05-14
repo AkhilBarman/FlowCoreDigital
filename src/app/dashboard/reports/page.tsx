@@ -27,23 +27,31 @@ export default async function ReportsPage() {
 
   const organizationId = user.organizationId;
 
-  const leadCount = await prisma.lead.count({
-    where: { organizationId },
-  });
+  const live = await computeOrgReportMetrics(organizationId);
 
-  if (leadCount > 0) {
-    await upsertOrgReportForUtcDate(organizationId, new Date());
-  }
+  const upsertToday =
+    live.totalLeads > 0
+      ? upsertOrgReportForUtcDate(organizationId, new Date(), live)
+      : Promise.resolve();
 
-  const [reports, live, newLeadsByDay] = await Promise.all([
-    prisma.report.findMany({
-      where: { organizationId },
-      orderBy: { reportDate: "desc" },
-      take: 60,
-    }),
-    computeOrgReportMetrics(organizationId),
+  const [, newLeadsByDay] = await Promise.all([
+    upsertToday,
     getNewLeadsPerDaySeries(organizationId, 90),
   ]);
+
+  const reports = await prisma.report.findMany({
+    where: { organizationId },
+    orderBy: { reportDate: "desc" },
+    take: 60,
+    select: {
+      id: true,
+      reportDate: true,
+      totalLeads: true,
+      appointmentsBooked: true,
+      joinedCustomers: true,
+      pendingFollowUps: true,
+    },
+  });
 
   const serialized = reports.map((r) => ({
     id: r.id,

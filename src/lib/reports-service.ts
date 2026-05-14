@@ -50,13 +50,16 @@ function utcDateOnly(day: Date): Date {
 /**
  * Upserts one organization's daily `Report` for the given UTC calendar day
  * using current lead / follow-up state (idempotent).
+ * Pass `precomputed` when metrics were already loaded to avoid duplicate counts.
  */
 export async function upsertOrgReportForUtcDate(
   organizationId: string,
   day: Date,
+  precomputed?: OrgReportMetrics,
 ): Promise<void> {
   const reportDate = utcDateOnly(day);
-  const m = await computeOrgReportMetrics(organizationId);
+  const m =
+    precomputed ?? (await computeOrgReportMetrics(organizationId));
 
   await prisma.report.upsert({
     where: {
