@@ -39,7 +39,7 @@ export default async function AdminHomePage() {
               <CardTitle className="flex items-center justify-between gap-3">
                 <span>{org.name}</span>
                 <Link
-                  href={`/admin/organizations/${org.id}`}
+                  href={`/admin/organizations/${org.id}/leads`}
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >
                   Manage

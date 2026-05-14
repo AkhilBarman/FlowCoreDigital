@@ -60,7 +60,7 @@ Multi-tenant lead operations MVP for service businesses: Clerk auth, Prisma + Po
 | --- | --- |
 | Marketing | `/` |
 | Client dashboard | `/dashboard`, `/dashboard/leads`, `/dashboard/reports` |
-| Super Admin | `/admin`, `/admin/leads`, `/admin/organizations/*` |
+| Super Admin | `/admin`, `/admin/organizations/*` (Manage → org leads; settings & webhook on org page) |
 | Lead webhook | `POST /api/webhook/leads` |
 | Daily reports cron | `GET /api/cron/daily-reports` (requires `Authorization: Bearer $CRON_SECRET`) |
 

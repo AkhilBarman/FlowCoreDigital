@@ -1,54 +1,53 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
+import { FlowCoreLogo } from "@/components/brand/flowcore-logo";
 
 export function AdminChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/30">
-      <div className="border-b bg-background/70 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-4">
-          <div className="flex items-center gap-8">
-            <Link href="/admin" className="flex items-center gap-2">
-              <div className="size-8 rounded-lg bg-primary/15 ring-1 ring-primary/25" />
-              <div className="leading-tight">
-                <div className="text-sm font-semibold tracking-tight">
+      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 flex-1 items-center gap-6 sm:gap-10">
+            <Link
+              href="/admin"
+              prefetch
+              className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-90 sm:gap-3"
+            >
+              <FlowCoreLogo size="md" />
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-sm font-semibold tracking-tight">
                   FlowCore Digital
                 </div>
-                <div className="text-xs text-muted-foreground">Super Admin</div>
+                <div className="truncate text-xs text-muted-foreground">Super Admin</div>
               </div>
             </Link>
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-0.5 md:flex">
               <Link
                 href="/admin"
-                className="rounded-md px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/80 hover:text-foreground"
               >
                 Organizations
               </Link>
               <Link
-                href="/admin/leads"
-                className="rounded-md px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              >
-                All leads
-              </Link>
-              <Link
                 href="/admin/organizations/new"
-                className="rounded-md px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/80 hover:text-foreground"
               >
                 New organization
               </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
-            >
-              Client dashboard
-            </Link>
-            <UserButton />
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "size-8 ring-2 ring-border/60 shadow-sm sm:size-9",
+                },
+              }}
+            />
           </div>
         </div>
-      </div>
-      <div className="mx-auto max-w-[1400px] px-4 py-8">{children}</div>
+      </header>
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-5 sm:py-8">{children}</div>
     </div>
   );
 }

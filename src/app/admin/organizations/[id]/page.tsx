@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { buttonVariants } from "@/components/ui/button";
 import { OrgSettingsForm } from "./org-settings-form";
 
 type Props = { params: Promise<{ id: string }> };
@@ -23,11 +25,19 @@ export default async function OrganizationDetailPage({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{organization.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          Tenant controls, webhook credentials, and automation endpoints.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{organization.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            Tenant controls, webhook credentials, and automation endpoints.
+          </p>
+        </div>
+        <Link
+          href={`/admin/organizations/${id}/leads`}
+          className={buttonVariants({ className: "inline-flex shrink-0" })}
+        >
+          View leads for this organization
+        </Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
