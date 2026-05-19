@@ -1,19 +1,11 @@
-"use client";
-
-import { motion } from "framer-motion";
-
 export default function DashboardTemplate({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0.94 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.12, ease: "easeOut" }}
-    >
+    <div className="min-h-0 animate-in fade-in duration-150 motion-reduce:animate-none">
       {children}
-    </motion.div>
+    </div>
   );
 }

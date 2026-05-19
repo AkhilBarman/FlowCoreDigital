@@ -1,18 +1,17 @@
-import { redirect } from "next/navigation";
-import { syncAppUser } from "@/lib/user-sync";
-import { DashboardChrome } from "@/components/dashboard/dashboard-chrome";
+import { Suspense } from "react";
+import { DashboardShellFallback } from "@/components/dashboard/dashboard-shell-fallback";
+import { DashboardShell } from "./_components/dashboard-shell";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await syncAppUser();
-  if (!user) {
-    redirect("/sign-in");
-  }
-
-  return <DashboardChrome user={user}>{children}</DashboardChrome>;
+  return (
+    <Suspense fallback={<DashboardShellFallback />}>
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
 }

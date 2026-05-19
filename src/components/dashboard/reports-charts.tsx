@@ -19,9 +19,8 @@ import {
 export type SnapshotTrendPoint = {
   label: string;
   total: number;
-  appointments: number;
+  contacted: number;
   joined: number;
-  pending: number;
 };
 
 export type NewLeadChartPoint = { label: string; count: number };
@@ -101,9 +100,9 @@ function ReportsChartsInner({
         </div>
 
         <div className="rounded-2xl border border-border/60 bg-card/60 p-4 shadow-sm backdrop-blur-md sm:p-5">
-          <h2 className="text-sm font-semibold tracking-tight">Outcomes & follow-ups</h2>
+          <h2 className="text-sm font-semibold tracking-tight">Outcomes</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            From persisted daily snapshots (left axis: totals, right: outcomes).
+            Contacted and joined from persisted daily snapshots.
           </p>
           <div className="mt-4 h-[240px] w-full min-w-0 sm:h-[260px]">
             {!hasSnapshot ? (
@@ -122,15 +121,6 @@ function ReportsChartsInner({
                     dy={6}
                   />
                   <YAxis
-                    yAxisId="left"
-                    tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={34}
-                  />
-                  <YAxis
-                    yAxisId="right"
-                    orientation="right"
                     tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }}
                     axisLine={false}
                     tickLine={false}
@@ -139,27 +129,15 @@ function ReportsChartsInner({
                   <Tooltip contentStyle={tooltipStyle} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Line
-                    yAxisId="left"
                     type="monotone"
-                    dataKey="pending"
-                    name="Pending FU"
-                    stroke="var(--color-muted-foreground)"
-                    strokeWidth={2}
-                    isAnimationActive={false}
-                    dot={false}
-                  />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="appointments"
-                    name="Appointments"
+                    dataKey="contacted"
+                    name="Contacted"
                     stroke="#f59e0b"
                     strokeWidth={2}
                     isAnimationActive={false}
                     dot={false}
                   />
                   <Line
-                    yAxisId="right"
                     type="monotone"
                     dataKey="joined"
                     name="Joined"

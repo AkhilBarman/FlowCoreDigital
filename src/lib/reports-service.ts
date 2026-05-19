@@ -1,43 +1,63 @@
-import { FollowUpStatus, LeadStatus, Prisma } from "@prisma/client";
+import { LeadStatus, Prisma } from "@prisma/client";
 import { subDays } from "date-fns";
 import { prisma } from "@/lib/prisma";
 
+const ACTIVE_AUTOMATION_STATUSES: LeadStatus[] = [
+  LeadStatus.NEW_LEAD,
+  LeadStatus.CONTACTED,
+];
+
+/** Align `automationActive` with status when rows were saved before flag logic matched status. */
+async function reconcileAutomationFlags(organizationId: string) {
+  await prisma.$transaction([
+    prisma.lead.updateMany({
+      where: {
+        organizationId,
+        status: { in: ACTIVE_AUTOMATION_STATUSES },
+        automationActive: false,
+      },
+      data: { automationActive: true },
+    }),
+    prisma.lead.updateMany({
+      where: {
+        organizationId,
+        status: { in: [LeadStatus.JOINED, LeadStatus.NOT_INTERESTED] },
+        automationActive: true,
+      },
+      data: { automationActive: false },
+    }),
+  ]);
+}
+
 export type OrgReportMetrics = {
   totalLeads: number;
-  appointmentsBooked: number;
+  contactedLeads: number;
   joinedCustomers: number;
-  pendingFollowUps: number;
 };
 
 /** Live counts for an organization — same definitions as persisted daily reports. */
 export async function computeOrgReportMetrics(
   organizationId: string,
 ): Promise<OrgReportMetrics> {
-  const [totalLeads, appointmentsBooked, joinedCustomers, pendingFollowUps] =
-    await Promise.all([
-      prisma.lead.count({ where: { organizationId } }),
-      prisma.lead.count({
-        where: { organizationId, appointmentBooked: true },
-      }),
-      prisma.lead.count({
-        where: {
-          organizationId,
-          OR: [{ joined: true }, { status: LeadStatus.JOINED }],
-        },
-      }),
-      prisma.followUp.count({
-        where: {
-          status: FollowUpStatus.PENDING,
-          lead: { organizationId },
-        },
-      }),
-    ]);
+  await reconcileAutomationFlags(organizationId);
+
+  const [totalLeads, contactedLeads, joinedCustomers] = await Promise.all([
+    prisma.lead.count({ where: { organizationId } }),
+    prisma.lead.count({
+      where: { organizationId, status: LeadStatus.CONTACTED },
+    }),
+    prisma.lead.count({
+      where: {
+        organizationId,
+        OR: [{ joined: true }, { status: LeadStatus.JOINED }],
+      },
+    }),
+  ]);
 
   return {
     totalLeads,
-    appointmentsBooked,
+    contactedLeads,
     joinedCustomers,
-    pendingFollowUps,
   };
 }
 
@@ -49,7 +69,7 @@ function utcDateOnly(day: Date): Date {
 
 /**
  * Upserts one organization's daily `Report` for the given UTC calendar day
- * using current lead / follow-up state (idempotent).
+ * using current lead state (idempotent).
  * Pass `precomputed` when metrics were already loaded to avoid duplicate counts.
  */
 export async function upsertOrgReportForUtcDate(
@@ -72,15 +92,13 @@ export async function upsertOrgReportForUtcDate(
       organizationId,
       reportDate,
       totalLeads: m.totalLeads,
-      appointmentsBooked: m.appointmentsBooked,
+      contactedLeads: m.contactedLeads,
       joinedCustomers: m.joinedCustomers,
-      pendingFollowUps: m.pendingFollowUps,
     },
     update: {
       totalLeads: m.totalLeads,
-      appointmentsBooked: m.appointmentsBooked,
+      contactedLeads: m.contactedLeads,
       joinedCustomers: m.joinedCustomers,
-      pendingFollowUps: m.pendingFollowUps,
     },
   });
 }

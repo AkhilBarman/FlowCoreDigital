@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import type { AppUser } from "@/lib/user-sync";
 import { UserRole } from "@prisma/client";
 import { FlowCoreLogo } from "@/components/brand/flowcore-logo";
@@ -17,7 +17,7 @@ const links = [
   { href: "/dashboard/reports", label: "Reports" },
 ] as const;
 
-export function DashboardChrome({
+export const DashboardChrome = memo(function DashboardChrome({
   user,
   children,
 }: {
@@ -181,4 +181,4 @@ export function DashboardChrome({
       </div>
     </div>
   );
-}
+});

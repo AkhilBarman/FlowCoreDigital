@@ -20,7 +20,6 @@ enum OrganizationRole {
 enum LeadStatus {
   NEW_LEAD
   CONTACTED
-  APPOINTMENT_BOOKED
   JOINED
   NOT_INTERESTED
   FOLLOW_UP_PENDING
@@ -74,7 +73,6 @@ model Lead {
   serviceInterested String
   source            String
   status            LeadStatus   @default(NEW_LEAD)
-  appointmentBooked Boolean      @default(false)
   joined            Boolean      @default(false)
   lastFollowUpAt    DateTime?
   automationActive  Boolean      @default(true)
@@ -107,9 +105,8 @@ model Report {
   organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reportDate         DateTime     @db.Date
   totalLeads         Int
-  appointmentsBooked Int
+  contactedLeads     Int
   joinedCustomers    Int
-  pendingFollowUps   Int
   createdAt          DateTime     @default(now())
 
   @@unique([organizationId, reportDate])

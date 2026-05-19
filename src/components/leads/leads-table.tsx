@@ -1,15 +1,14 @@
 "use client";
 
-import { memo, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { Lead } from "@prisma/client";
 import { LeadStatus } from "@prisma/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Inbox, Loader2 } from "lucide-react";
-import { LEAD_STATUS_LABEL, LEAD_STATUS_ORDER } from "@/lib/lead-labels";
+import { applyLeadStatusPatch } from "@/lib/lead-patch";
+import { LEAD_STATUS_DROPDOWN_ORDER, LEAD_STATUS_LABEL } from "@/lib/lead-labels";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -48,8 +47,6 @@ const STATUS_PILL: Record<LeadStatus, string> = {
     "bg-sky-500/15 text-sky-900 ring-sky-500/25 dark:text-sky-100",
   CONTACTED:
     "bg-violet-500/15 text-violet-900 ring-violet-500/25 dark:text-violet-100",
-  APPOINTMENT_BOOKED:
-    "bg-amber-500/15 text-amber-950 ring-amber-500/30 dark:text-amber-100",
   JOINED:
     "bg-emerald-500/15 text-emerald-950 ring-emerald-500/30 dark:text-emerald-100",
   NOT_INTERESTED:
@@ -60,15 +57,40 @@ const STATUS_PILL: Record<LeadStatus, string> = {
 
 type LeadRowViewProps = {
   lead: LeadRow;
-  onPatch: (id: string, patch: Record<string, unknown>) => void;
+  saving: boolean;
+  onStatusChange: (id: string, status: LeadStatus) => void;
 };
 
-const LeadRowView = memo(function LeadRowView({ lead, onPatch }: LeadRowViewProps) {
+function statusSelectItems(current: LeadStatus) {
+  const showCurrentOutsideDropdown =
+    !LEAD_STATUS_DROPDOWN_ORDER.includes(current);
+  return (
+    <>
+      {showCurrentOutsideDropdown ? (
+        <SelectItem value={current}>
+          {LEAD_STATUS_LABEL[current]} (legacy)
+        </SelectItem>
+      ) : null}
+      {LEAD_STATUS_DROPDOWN_ORDER.map((status) => (
+        <SelectItem key={status} value={status}>
+          {LEAD_STATUS_LABEL[status]}
+        </SelectItem>
+      ))}
+    </>
+  );
+}
+
+const LeadRowView = memo(function LeadRowView({
+  lead,
+  saving,
+  onStatusChange,
+}: LeadRowViewProps) {
   return (
     <TableRow
       className={cn(
         "border-border/50 transition-colors duration-150",
         "hover:bg-muted/50",
+        saving && "bg-muted/30",
       )}
     >
       <TableCell className="font-medium text-foreground">{lead.name}</TableCell>
@@ -86,7 +108,7 @@ const LeadRowView = memo(function LeadRowView({ lead, onPatch }: LeadRowViewProp
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <span
             className={cn(
-              "inline-flex w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1",
+              "inline-flex w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 transition-colors duration-150",
               STATUS_PILL[lead.status],
             )}
           >
@@ -94,39 +116,16 @@ const LeadRowView = memo(function LeadRowView({ lead, onPatch }: LeadRowViewProp
           </span>
           <Select
             value={lead.status}
-            onValueChange={(value) => onPatch(lead.id, { status: value as LeadStatus })}
+            disabled={saving}
+            onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
           >
             <SelectTrigger className="h-9 w-full min-w-[180px] border-border/70 bg-background/80 text-left text-sm shadow-sm backdrop-blur-sm sm:w-[200px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="backdrop-blur-xl">
-              {LEAD_STATUS_ORDER.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {LEAD_STATUS_LABEL[status]}
-                </SelectItem>
-              ))}
+              {statusSelectItems(lead.status)}
             </SelectContent>
           </Select>
-        </div>
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={lead.appointmentBooked}
-            onCheckedChange={(checked) =>
-              onPatch(lead.id, { appointmentBooked: Boolean(checked) })
-            }
-            className="border-border/80 data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-          />
-        </div>
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={lead.joined}
-            onCheckedChange={(checked) => onPatch(lead.id, { joined: Boolean(checked) })}
-            className="border-border/80 data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-          />
         </div>
       </TableCell>
       <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -136,16 +135,24 @@ const LeadRowView = memo(function LeadRowView({ lead, onPatch }: LeadRowViewProp
         {format(lead.createdAt, "MMM d, yyyy")}
       </TableCell>
       <TableCell>
-        <Badge
-          variant={lead.automationActive ? "default" : "secondary"}
-          className={cn(
-            "rounded-full px-2.5 font-medium shadow-sm",
-            lead.automationActive &&
-              "bg-primary/90 shadow-primary/20 hover:bg-primary/80",
-          )}
-        >
-          {lead.automationActive ? "Active" : "Stopped"}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={lead.automationActive ? "default" : "secondary"}
+            className={cn(
+              "rounded-full px-2.5 font-medium shadow-sm transition-colors duration-150",
+              lead.automationActive &&
+                "bg-primary/90 shadow-primary/20 hover:bg-primary/80",
+            )}
+          >
+            {lead.automationActive ? "Active" : "Stopped"}
+          </Badge>
+          {saving ? (
+            <Loader2
+              className="size-3.5 shrink-0 animate-spin text-muted-foreground"
+              aria-label="Saving"
+            />
+          ) : null}
+        </div>
       </TableCell>
     </TableRow>
   );
@@ -154,45 +161,55 @@ const LeadRowView = memo(function LeadRowView({ lead, onPatch }: LeadRowViewProp
 LeadRowView.displayName = "LeadRowView";
 
 export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
-  const router = useRouter();
   const [leads, setLeads] = useState(initialLeads);
-  const [pendingSave, setPendingSave] = useState(false);
+  const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
+  const leadsRef = useRef(leads);
 
   useEffect(() => {
     setLeads(initialLeads);
   }, [initialLeads]);
 
-  const onPatch = useCallback((id: string, patch: Record<string, unknown>) => {
+  useEffect(() => {
+    leadsRef.current = leads;
+  }, [leads]);
+
+  const onStatusChange = useCallback((id: string, status: LeadStatus) => {
+    const previous = leadsRef.current.find((l) => l.id === id);
+    if (!previous || previous.status === status) return;
+
+    const optimistic = applyLeadStatusPatch(previous, status);
+
+    setLeads((prev) => prev.map((l) => (l.id === id ? optimistic : l)));
+    setSavingIds((prev) => new Set(prev).add(id));
+
     void (async () => {
-      setPendingSave(true);
       try {
-        const { lead: updated } = await patchLead(id, patch);
+        const { lead: updated } = await patchLead(id, { status });
         setLeads((prev) => prev.map((l) => (l.id === id ? updated : l)));
-        toast.success("Lead updated");
-        queueMicrotask(() => {
-          router.refresh();
-        });
       } catch (e) {
+        setLeads((prev) => prev.map((l) => (l.id === id ? previous : l)));
         toast.error(e instanceof Error ? e.message : "Update failed");
       } finally {
-        setPendingSave(false);
+        setSavingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
       }
     })();
-  }, [router]);
+  }, []);
 
   return (
     <div className="animate-in fade-in duration-200 space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/25 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/25 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm sm:px-5">
         <p className="max-w-3xl leading-relaxed">
-          When someone books or becomes a customer, follow-ups wind down automatically so
-          nobody gets the wrong message.
+          Set status to move the lead through your pipeline—
+          <span className="font-medium text-foreground">New Lead</span> and{" "}
+          <span className="font-medium text-foreground">Contacted</span> keep follow-ups
+          running. <span className="font-medium text-foreground">Joined</span> or{" "}
+          <span className="font-medium text-foreground">Not interested</span> stops
+          automation automatically.
         </p>
-        {pendingSave ? (
-          <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-foreground">
-            <Loader2 className="size-3.5 animate-spin text-primary" />
-            Saving…
-          </div>
-        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm backdrop-blur-md">
@@ -218,12 +235,6 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                 <TableHead className="min-w-[220px] text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Status
                 </TableHead>
-                <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Appt
-                </TableHead>
-                <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Joined
-                </TableHead>
                 <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Last follow-up
                 </TableHead>
@@ -238,7 +249,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
             <TableBody>
               {leads.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11} className="py-16">
+                  <TableCell colSpan={9} className="py-16">
                     <div className="flex flex-col items-center justify-center gap-3 text-center">
                       <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
                         <Inbox className="size-7" />
@@ -246,15 +257,22 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       <div className="space-y-1">
                         <p className="text-sm font-semibold text-foreground">No leads yet</p>
                         <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                          New enquiries will appear here as soon as they arrive—your team
-                          can respond from one place.
+                          New enquiries will appear here as soon as they arrive—your team can
+                          respond from one place.
                         </p>
                       </div>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
-                leads.map((lead) => <LeadRowView key={lead.id} lead={lead} onPatch={onPatch} />)
+                leads.map((lead) => (
+                  <LeadRowView
+                    key={lead.id}
+                    lead={lead}
+                    saving={savingIds.has(lead.id)}
+                    onStatusChange={onStatusChange}
+                  />
+                ))
               )}
             </TableBody>
           </Table>

@@ -39,7 +39,6 @@ export const patchOrganizationSchema = z.object({
 
 export const patchLeadSchema = z.object({
   status: z.nativeEnum(LeadStatus).optional(),
-  appointmentBooked: z.boolean().optional(),
   joined: z.boolean().optional(),
   lastFollowUpAt: z.string().datetime().optional().nullable(),
 });

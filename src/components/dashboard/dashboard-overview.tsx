@@ -17,11 +17,11 @@ export function DashboardOverview({ stats }: { stats: DashboardStat[] }) {
       <div className="animate-in fade-in duration-200">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Overview</h1>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Live snapshot of enquiries, outcomes, and follow-up workload for your team.
+          Live snapshot of enquiries and outcomes for your team.
         </p>
       </div>
 
-      <div className="grid animate-in fade-in slide-in-from-bottom-1 gap-3 delay-75 duration-200 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">
+      <div className="grid animate-in fade-in slide-in-from-bottom-1 gap-3 delay-75 duration-200 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {stats.map((s) => (
           <div
             key={s.label}
@@ -76,8 +76,8 @@ export function DashboardOverview({ stats }: { stats: DashboardStat[] }) {
             <div className="min-w-0 flex-1 space-y-2">
               <h2 className="text-base font-semibold tracking-tight">Performance</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Daily snapshots help you spot trends early—bookings, wins, and follow-up
-                load at a glance.
+                Daily snapshots help you spot trends early—contacted leads, wins, and
+                follow-up load at a glance.
               </p>
               <Link
                 href="/dashboard/reports"

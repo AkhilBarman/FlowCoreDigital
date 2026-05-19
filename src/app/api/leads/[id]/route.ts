@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { requireOrgUser } from "@/lib/user-sync";
 import { patchLeadSchema } from "@/lib/validations";
 import { updateLeadForOrganization } from "@/lib/leads-service";
@@ -42,7 +41,6 @@ export async function PATCH(req: Request, ctx: Params) {
 
   const updated = await updateLeadForOrganization(user.organizationId, id, {
     status: parsed.data.status,
-    appointmentBooked: parsed.data.appointmentBooked,
     joined: parsed.data.joined,
     lastFollowUpAt,
   });
@@ -50,10 +48,6 @@ export async function PATCH(req: Request, ctx: Params) {
   if (!updated) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-
-  revalidatePath("/dashboard");
-  revalidatePath("/dashboard/leads");
-  revalidatePath("/dashboard/reports");
 
   return NextResponse.json({ lead: updated });
 }

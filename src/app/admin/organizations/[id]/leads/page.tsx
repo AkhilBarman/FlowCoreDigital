@@ -37,7 +37,6 @@ export default async function OrganizationLeadsPage({ params }: Props) {
         serviceInterested: true,
         source: true,
         status: true,
-        appointmentBooked: true,
         joined: true,
         automationActive: true,
         createdAt: true,
@@ -87,7 +86,6 @@ export default async function OrganizationLeadsPage({ params }: Props) {
               <TableHead>Service</TableHead>
               <TableHead>Source</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Appt</TableHead>
               <TableHead>Joined</TableHead>
               <TableHead>Automation</TableHead>
               <TableHead>Created</TableHead>
@@ -113,7 +111,6 @@ export default async function OrganizationLeadsPage({ params }: Props) {
                   </TableCell>
                   <TableCell className="max-w-[160px] truncate">{lead.source}</TableCell>
                   <TableCell>{LEAD_STATUS_LABEL[lead.status]}</TableCell>
-                  <TableCell>{lead.appointmentBooked ? "Yes" : "No"}</TableCell>
                   <TableCell>{lead.joined ? "Yes" : "No"}</TableCell>
                   <TableCell>{lead.automationActive ? "Active" : "Stopped"}</TableCell>
                   <TableCell className="whitespace-nowrap">

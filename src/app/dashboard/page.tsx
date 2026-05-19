@@ -1,8 +1,6 @@
-import { subDays } from "date-fns";
-import { FollowUpStatus, LeadStatus, UserRole } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { Suspense } from "react";
+import { UserRole } from "@prisma/client";
 import { syncAppUser } from "@/lib/user-sync";
-import { upsertOrgReportForUtcDate } from "@/lib/reports-service";
 import {
   Card,
   CardContent,
@@ -10,7 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
+import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
+import { DashboardOrgOverview } from "./_components/dashboard-org-overview";
 
 type DashboardPageProps = {
   searchParams: Promise<{ notice?: string }>;
@@ -71,73 +70,12 @@ export default async function DashboardHomePage({ searchParams }: DashboardPageP
     );
   }
 
-  const orgId = user.organizationId;
-  const since = subDays(new Date(), 7);
-
-  const [
-    totalLeads,
-    newLeads,
-    appointmentsBooked,
-    joinedCustomers,
-    pendingFollowUps,
-  ] = await Promise.all([
-    prisma.lead.count({ where: { organizationId: orgId } }),
-    prisma.lead.count({
-      where: {
-        organizationId: orgId,
-        createdAt: { gte: since },
-      },
-    }),
-    prisma.lead.count({
-      where: { organizationId: orgId, appointmentBooked: true },
-    }),
-    prisma.lead.count({
-      where: {
-        organizationId: orgId,
-        OR: [{ joined: true }, { status: LeadStatus.JOINED }],
-      },
-    }),
-    prisma.followUp.count({
-      where: {
-        status: FollowUpStatus.PENDING,
-        lead: { organizationId: orgId },
-      },
-    }),
-  ]);
-
-  if (totalLeads > 0) {
-    await upsertOrgReportForUtcDate(orgId, new Date(), {
-      totalLeads,
-      appointmentsBooked,
-      joinedCustomers,
-      pendingFollowUps,
-    }).catch(() => {});
-  }
-
-  const stats = [
-    { label: "Total leads", value: totalLeads, hint: "Every enquiry captured in your workspace" },
-    { label: "New enquiries (7d)", value: newLeads, hint: "Leads captured in the last 7 days" },
-    {
-      label: "Appointments booked",
-      value: appointmentsBooked,
-      hint: "Prospects who chose a time with you",
-    },
-    {
-      label: "Joined customers",
-      value: joinedCustomers,
-      hint: "People who became customers",
-    },
-    {
-      label: "Follow-ups in flight",
-      value: pendingFollowUps,
-      hint: "Automated nudges still running",
-    },
-  ];
-
   return (
     <div className="space-y-6 sm:space-y-8">
       {noticeEl}
-      <DashboardOverview stats={stats} />
+      <Suspense fallback={<DashboardLoadingView />}>
+        <DashboardOrgOverview orgId={user.organizationId} />
+      </Suspense>
     </div>
   );
 }

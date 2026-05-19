@@ -1,81 +1,11 @@
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { syncAppUser } from "@/lib/user-sync";
-import {
-  computeOrgReportMetrics,
-  getNewLeadsPerDaySeries,
-  upsertOrgReportForUtcDate,
-} from "@/lib/reports-service";
-import { ReportsPageClient } from "@/components/dashboard/reports-page-client";
+import { Suspense } from "react";
+import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
+import { ReportsContent } from "./reports-content";
 
-export default async function ReportsPage() {
-  const user = await syncAppUser();
-  if (!user) {
-    redirect("/sign-in");
-  }
-  if (!user.organizationId) {
-    return (
-      <div className="rounded-2xl border border-border/60 bg-card/60 p-8 text-center shadow-sm backdrop-blur-md">
-        <p className="text-sm font-medium text-foreground">Reports unlock after onboarding</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Once your account is linked to an organization, performance snapshots will
-          appear here.
-        </p>
-      </div>
-    );
-  }
-
-  const organizationId = user.organizationId;
-
-  const live = await computeOrgReportMetrics(organizationId);
-
-  const upsertToday =
-    live.totalLeads > 0
-      ? upsertOrgReportForUtcDate(organizationId, new Date(), live)
-      : Promise.resolve();
-
-  const [, newLeadsByDay] = await Promise.all([
-    upsertToday,
-    getNewLeadsPerDaySeries(organizationId, 90),
-  ]);
-
-  const reports = await prisma.report.findMany({
-    where: { organizationId },
-    orderBy: { reportDate: "desc" },
-    take: 60,
-    select: {
-      id: true,
-      reportDate: true,
-      totalLeads: true,
-      appointmentsBooked: true,
-      joinedCustomers: true,
-      pendingFollowUps: true,
-    },
-  });
-
-  const serialized = reports.map((r) => ({
-    id: r.id,
-    reportDate: r.reportDate.toISOString(),
-    totalLeads: r.totalLeads,
-    appointmentsBooked: r.appointmentsBooked,
-    joinedCustomers: r.joinedCustomers,
-    pendingFollowUps: r.pendingFollowUps,
-  }));
-
-  const appointmentRate =
-    live.totalLeads === 0 ? 0 : live.appointmentsBooked / live.totalLeads;
-  const conversionRate =
-    live.totalLeads === 0 ? 0 : live.joinedCustomers / live.totalLeads;
-
+export default function ReportsPage() {
   return (
-    <ReportsPageClient
-      reports={serialized}
-      liveMetrics={{
-        ...live,
-        appointmentRate,
-        conversionRate,
-      }}
-      newLeadsByDay={newLeadsByDay}
-    />
+    <Suspense fallback={<DashboardLoadingView />}>
+      <ReportsContent />
+    </Suspense>
   );
 }

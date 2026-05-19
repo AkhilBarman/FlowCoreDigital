@@ -1,10 +1,28 @@
 import { FollowUpStatus, LeadStatus } from "@prisma/client";
 import { addDays } from "date-fns";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { AUTOMATION_CANCEL_REASON, shouldStopFollowUpAutomations } from "@/lib/lead-rules";
+import { applyLeadStatusPatch } from "@/lib/lead-patch";
 import { notifyMakeAutomationStopped, notifyMakeNewLead } from "@/lib/make";
 import { sendOwnerNewLeadEmail } from "@/lib/email";
 import { upsertOrgReportForUtcDate } from "@/lib/reports-service";
+
+const leadRowSelect = {
+  id: true,
+  organizationId: true,
+  name: true,
+  phone: true,
+  email: true,
+  serviceInterested: true,
+  source: true,
+  status: true,
+  joined: true,
+  lastFollowUpAt: true,
+  automationActive: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 export type NewLeadInput = {
   organizationId: string;
@@ -14,12 +32,10 @@ export type NewLeadInput = {
   serviceInterested: string;
   source: string;
   status?: LeadStatus;
-  appointmentBooked?: boolean;
   joined?: boolean;
 };
 
 function computeAutomationActive(data: {
-  appointmentBooked: boolean;
   joined: boolean;
   status: LeadStatus;
 }) {
@@ -28,11 +44,9 @@ function computeAutomationActive(data: {
 
 export async function createLeadPipeline(input: NewLeadInput) {
   const status = input.status ?? LeadStatus.NEW_LEAD;
-  const appointmentBooked = input.appointmentBooked ?? false;
   const joined = input.joined ?? false;
 
   const automationActive = computeAutomationActive({
-    appointmentBooked,
     joined,
     status,
   });
@@ -47,7 +61,6 @@ export async function createLeadPipeline(input: NewLeadInput) {
         serviceInterested: input.serviceInterested,
         source: input.source,
         status,
-        appointmentBooked,
         joined,
         automationActive,
       },
@@ -94,7 +107,6 @@ export async function createLeadPipeline(input: NewLeadInput) {
 
 export type LeadUpdateInput = {
   status?: LeadStatus;
-  appointmentBooked?: boolean;
   joined?: boolean;
   lastFollowUpAt?: Date | null;
 };
@@ -106,48 +118,57 @@ export async function updateLeadForOrganization(
 ) {
   const existing = await prisma.lead.findFirst({
     where: { id: leadId, organizationId },
+    select: {
+      id: true,
+      status: true,
+      joined: true,
+      lastFollowUpAt: true,
+      automationActive: true,
+    },
   });
   if (!existing) return null;
 
-  const status = patch.status ?? existing.status;
-  let appointmentBooked =
-    patch.appointmentBooked ?? existing.appointmentBooked;
+  let nextStatus = patch.status ?? existing.status;
   let joined = patch.joined ?? existing.joined;
-  if (status === LeadStatus.JOINED) {
-    joined = true;
-  }
-  if (status === LeadStatus.APPOINTMENT_BOOKED) {
-    appointmentBooked = true;
+
+  if (patch.status !== undefined) {
+    const derived = applyLeadStatusPatch(
+      {
+        status: existing.status,
+        joined: existing.joined,
+        automationActive: existing.automationActive,
+      },
+      patch.status,
+    );
+    nextStatus = derived.status;
+    joined = derived.joined;
   }
 
-  const next = {
-    status,
-    appointmentBooked,
-    joined,
-    lastFollowUpAt:
-      patch.lastFollowUpAt === undefined
-        ? existing.lastFollowUpAt
-        : patch.lastFollowUpAt,
-  };
+  if (patch.joined !== undefined) {
+    joined = patch.joined;
+  }
 
   const automationActive = computeAutomationActive({
-    appointmentBooked: next.appointmentBooked,
-    joined: next.joined,
-    status: next.status,
+    joined,
+    status: nextStatus,
   });
 
   const wasActive = existing.automationActive;
+  const lastFollowUpAt =
+    patch.lastFollowUpAt === undefined
+      ? existing.lastFollowUpAt
+      : patch.lastFollowUpAt;
 
   const lead = await prisma.$transaction(async (tx) => {
     const updated = await tx.lead.update({
       where: { id: leadId },
       data: {
-        status: next.status,
-        appointmentBooked: next.appointmentBooked,
-        joined: next.joined,
-        lastFollowUpAt: next.lastFollowUpAt ?? undefined,
+        status: nextStatus,
+        joined,
+        lastFollowUpAt: lastFollowUpAt ?? undefined,
         automationActive,
       },
+      select: leadRowSelect,
     });
 
     if (!automationActive) {
@@ -163,16 +184,21 @@ export async function updateLeadForOrganization(
     return updated;
   });
 
-  const org = await prisma.organization.findUniqueOrThrow({
-    where: { id: organizationId },
-  });
-
   if (wasActive && !automationActive) {
-    await notifyMakeAutomationStopped(org, lead);
+    after(async () => {
+      const org = await prisma.organization.findUnique({
+        where: { id: organizationId },
+      });
+      if (org) {
+        await notifyMakeAutomationStopped(org, lead);
+      }
+    });
   }
 
-  await upsertOrgReportForUtcDate(organizationId, new Date()).catch((e) => {
-    console.error("[reports] upsert after lead update", e);
+  after(() => {
+    void upsertOrgReportForUtcDate(organizationId, new Date()).catch((e) => {
+      console.error("[reports] upsert after lead update", e);
+    });
   });
 
   return lead;

@@ -1,14 +1,13 @@
 import { LeadStatus } from "@prisma/client";
 
 export function shouldStopFollowUpAutomations(input: {
-  appointmentBooked: boolean;
   joined: boolean;
   status: LeadStatus;
 }): boolean {
   return (
-    input.appointmentBooked ||
     input.joined ||
-    input.status === LeadStatus.JOINED
+    input.status === LeadStatus.JOINED ||
+    input.status === LeadStatus.NOT_INTERESTED
   );
 }
 

@@ -7,8 +7,8 @@ export function DashboardLoadingView() {
         <Skeleton className="h-9 w-48 rounded-lg sm:h-10 sm:w-56" />
         <Skeleton className="h-4 w-full max-w-md rounded-md" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton
             key={i}
             className="h-28 w-full rounded-2xl sm:h-32"

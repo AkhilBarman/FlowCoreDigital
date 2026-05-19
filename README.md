@@ -77,9 +77,9 @@ JSON body fields: `name`, `phone` (optional), `email` (optional), `service`, `so
 
 Follow-up rows (Day 1 and Day 3) are created for new leads while `automationActive` is true. The platform sets `automationActive` to false and cancels pending follow-ups when **any** of the following is true:
 
-- `appointmentBooked` is true
 - `joined` is true
 - `status` is `JOINED`
+- `status` is `NOT_INTERESTED`
 
 When automation transitions from active to stopped, FlowCore optionally calls the organization `makeStopWebhookUrl` (Make.com) so downstream scenarios can branch.
 

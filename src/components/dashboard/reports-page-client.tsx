@@ -18,17 +18,15 @@ export type ReportRowSerializable = {
   id: string;
   reportDate: string;
   totalLeads: number;
-  appointmentsBooked: number;
+  contactedLeads: number;
   joinedCustomers: number;
-  pendingFollowUps: number;
 };
 
 export type LiveMetricsSerializable = {
   totalLeads: number;
-  appointmentsBooked: number;
+  contactedLeads: number;
   joinedCustomers: number;
-  pendingFollowUps: number;
-  appointmentRate: number;
+  contactedRate: number;
   conversionRate: number;
 };
 
@@ -67,9 +65,8 @@ export function ReportsPageClient({
     return snapAsc.map((r) => ({
       label: format(parseISO(r.reportDate), "MMM d"),
       total: r.totalLeads,
-      appointments: r.appointmentsBooked,
+      contacted: r.contactedLeads,
       joined: r.joinedCustomers,
-      pending: r.pendingFollowUps,
     }));
   }, [reports]);
 
@@ -92,19 +89,14 @@ export function ReportsPageClient({
         sub: "Live workspace",
       },
       {
-        label: "Appointments",
-        value: liveMetrics.appointmentsBooked.toLocaleString(),
-        sub: pct(liveMetrics.appointmentRate) + " of pipeline",
+        label: "Contacted",
+        value: liveMetrics.contactedLeads.toLocaleString(),
+        sub: pct(liveMetrics.contactedRate) + " of pipeline",
       },
       {
         label: "Joined",
         value: liveMetrics.joinedCustomers.toLocaleString(),
         sub: pct(liveMetrics.conversionRate) + " conversion",
-      },
-      {
-        label: "Pending follow-ups",
-        value: liveMetrics.pendingFollowUps.toLocaleString(),
-        sub: "Automation queue",
       },
       {
         label: "Snapshot days",
@@ -124,7 +116,7 @@ export function ReportsPageClient({
         </p>
       </div>
 
-      <div className="grid animate-in fade-in slide-in-from-bottom-1 duration-200 grid-cols-2 gap-3 delay-75 lg:grid-cols-5">
+      <div className="grid animate-in fade-in slide-in-from-bottom-1 duration-200 grid-cols-2 gap-3 delay-75 lg:grid-cols-4">
         {kpiItems.map((k) => (
           <div
             key={k.label}
@@ -174,20 +166,17 @@ export function ReportsPageClient({
                   Total leads
                 </TableHead>
                 <TableHead className="bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Appointments
+                  Contacted
                 </TableHead>
                 <TableHead className="bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Joined
-                </TableHead>
-                <TableHead className="bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Pending follow-ups
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-14 text-center">
+                  <TableCell colSpan={4} className="py-14 text-center">
                     <div className="mx-auto max-w-sm space-y-2">
                       <p className="text-sm font-medium text-foreground">No snapshots stored</p>
                       <p className="text-xs leading-relaxed text-muted-foreground">
@@ -207,9 +196,8 @@ export function ReportsPageClient({
                       {format(parseISO(r.reportDate), "yyyy-MM-dd")}
                     </TableCell>
                     <TableCell className="tabular-nums">{r.totalLeads}</TableCell>
-                    <TableCell className="tabular-nums">{r.appointmentsBooked}</TableCell>
+                    <TableCell className="tabular-nums">{r.contactedLeads}</TableCell>
                     <TableCell className="tabular-nums">{r.joinedCustomers}</TableCell>
-                    <TableCell className="tabular-nums">{r.pendingFollowUps}</TableCell>
                   </TableRow>
                 ))
               )}
