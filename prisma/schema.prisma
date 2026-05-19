@@ -38,8 +38,7 @@ model Organization {
   webhookSecret      String
   ownerEmail         String
   allowedEmails      String[]  @default([])
-  makeWebhookUrl     String?
-  makeStopWebhookUrl String?
+  s1AutomationWebhookUrl String?
   onboardingNotes    String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

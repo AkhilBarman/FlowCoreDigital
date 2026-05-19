@@ -1,6 +1,6 @@
 # FlowCore Digital
 
-Multi-tenant lead operations MVP for service businesses: Clerk auth, Prisma + PostgreSQL (Neon), webhook ingestion, Make.com hooks, Resend owner alerts, and a Super Admin control plane.
+Multi-tenant lead operations MVP for service businesses: Clerk auth, Prisma + PostgreSQL (Neon), public lead intake, S1 automation webhooks, Resend owner alerts, and a Super Admin control plane.
 
 ## Stack
 
@@ -62,17 +62,34 @@ Multi-tenant lead operations MVP for service businesses: Clerk auth, Prisma + Po
 | Marketing | `/` |
 | Client dashboard | `/dashboard`, `/dashboard/leads`, `/dashboard/reports` |
 | Super Admin | `/admin`, `/admin/organizations/*` (Manage → org leads; settings & webhook on org page) |
-| Lead webhook | `POST /api/webhook/leads` |
+| Public lead intake | `POST /api/intake` |
+| Protected lead webhook | `POST /api/webhook/leads` |
 | Daily reports cron | `GET /api/cron/daily-reports` (requires `Authorization: Bearer $CRON_SECRET`) |
 
-## Webhook contract
+## Public intake (`POST /api/intake`)
 
-Headers (required):
+JSON body: `organizationSlug`, `name`, `phone` (optional), `email` (optional), `service`, `source` (optional, defaults to `Website Form`).
 
-- `X-FlowCore-Organization-Slug`: organization slug from the admin console
-- `X-FlowCore-Webhook-Secret`: secret shown on the organization record
+After a successful save, FlowCore optionally POSTs to the organization **S1 Automation Webhook URL** (configured in admin):
 
-JSON body fields: `name`, `phone` (optional), `email` (optional), `service`, `source` (optional, defaults to `Website Form`).
+```json
+{
+  "leadId": "...",
+  "organizationName": "...",
+  "name": "...",
+  "email": "...",
+  "phone": "...",
+  "service": "...",
+  "source": "...",
+  "createdAt": "2026-05-21T12:00:00.000Z"
+}
+```
+
+Lead creation always succeeds even if S1 fails (errors are logged server-side).
+
+## Protected webhook (`POST /api/webhook/leads`)
+
+For server-to-server integrations only. Headers: `X-FlowCore-Organization-Slug`, `X-FlowCore-Webhook-Secret`. Body: lead fields only (no slug in body).
 
 ## Automation stopping rules
 
@@ -81,8 +98,6 @@ Follow-up rows (Day 1 and Day 3) are created for new leads while `automationActi
 - `joined` is true
 - `status` is `JOINED`
 - `status` is `NOT_INTERESTED`
-
-When automation transitions from active to stopped, FlowCore optionally calls the organization `makeStopWebhookUrl` (Make.com) so downstream scenarios can branch.
 
 ## Vercel
 
@@ -94,5 +109,5 @@ When automation transitions from active to stopped, FlowCore optionally calls th
 
 - `src/app` — routes (marketing, dashboard, admin, auth, API)
 - `src/components` — UI primitives (`ui/`) and feature components (`dashboard/`, `admin/`, `leads/`)
-- `src/lib` — Prisma client, RBAC, lead pipeline, Make/Resend helpers, validations
+- `src/lib` — Prisma client, RBAC, lead pipeline, S1 automation/Resend helpers, validations
 - `prisma` — schema and SQL migrations

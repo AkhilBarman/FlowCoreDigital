@@ -9,15 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-/** Settings form only needs editable columns (not counts / slug / webhook). */
+/** Settings form only needs editable columns (not counts / slug / webhook secret). */
 export type OrganizationSettingsFormModel = Pick<
   Organization,
   | "id"
   | "name"
   | "ownerEmail"
   | "allowedEmails"
-  | "makeWebhookUrl"
-  | "makeStopWebhookUrl"
+  | "s1AutomationWebhookUrl"
   | "onboardingNotes"
 >;
 
@@ -44,9 +43,8 @@ export function OrgSettingsForm({
           .split(",")
           .map((e) => e.trim())
           .filter(Boolean),
-        makeWebhookUrl: String(formData.get("makeWebhookUrl") ?? "").trim() || null,
-        makeStopWebhookUrl:
-          String(formData.get("makeStopWebhookUrl") ?? "").trim() || null,
+        s1AutomationWebhookUrl:
+          String(formData.get("s1AutomationWebhookUrl") ?? "").trim() || null,
         onboardingNotes:
           String(formData.get("onboardingNotes") ?? "").trim() || null,
       };
@@ -101,23 +99,19 @@ export function OrgSettingsForm({
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="makeWebhookUrl">Make.com new-lead webhook URL</Label>
-          <Input
-            id="makeWebhookUrl"
-            name="makeWebhookUrl"
-            defaultValue={organization.makeWebhookUrl ?? ""}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="makeStopWebhookUrl">Make.com stop-automation webhook URL</Label>
-          <Input
-            id="makeStopWebhookUrl"
-            name="makeStopWebhookUrl"
-            defaultValue={organization.makeStopWebhookUrl ?? ""}
-          />
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="s1AutomationWebhookUrl">S1 Automation Webhook URL</Label>
+        <Input
+          id="s1AutomationWebhookUrl"
+          name="s1AutomationWebhookUrl"
+          type="url"
+          placeholder="https://hook.make.com/..."
+          defaultValue={organization.s1AutomationWebhookUrl ?? ""}
+        />
+        <p className="text-xs text-muted-foreground">
+          FlowCore calls this after a lead is saved via public intake. Leave empty to
+          skip outbound automation.
+        </p>
       </div>
 
       <div className="space-y-2">

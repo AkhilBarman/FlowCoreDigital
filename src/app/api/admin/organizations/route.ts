@@ -55,8 +55,7 @@ export async function POST(req: Request) {
       webhookSecret: randomBytes(24).toString("hex"),
       ownerEmail: data.ownerEmail.trim().toLowerCase(),
       allowedEmails,
-      makeWebhookUrl: data.makeWebhookUrl ?? null,
-      makeStopWebhookUrl: data.makeStopWebhookUrl ?? null,
+      s1AutomationWebhookUrl: data.s1AutomationWebhookUrl ?? null,
       onboardingNotes: data.onboardingNotes ?? null,
     },
   });

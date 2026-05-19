@@ -22,9 +22,8 @@ export default function NewOrganizationPage() {
           .split(",")
           .map((e) => e.trim())
           .filter(Boolean),
-        makeWebhookUrl: String(formData.get("makeWebhookUrl") ?? "").trim() || null,
-        makeStopWebhookUrl:
-          String(formData.get("makeStopWebhookUrl") ?? "").trim() || null,
+        s1AutomationWebhookUrl:
+          String(formData.get("s1AutomationWebhookUrl") ?? "").trim() || null,
         onboardingNotes:
           String(formData.get("onboardingNotes") ?? "").trim() || null,
       };
@@ -86,20 +85,16 @@ export default function NewOrganizationPage() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="makeWebhookUrl">Make.com new-lead webhook URL</Label>
+          <Label htmlFor="s1AutomationWebhookUrl">S1 Automation Webhook URL</Label>
           <Input
-            id="makeWebhookUrl"
-            name="makeWebhookUrl"
+            id="s1AutomationWebhookUrl"
+            name="s1AutomationWebhookUrl"
+            type="url"
             placeholder="https://hook.make.com/..."
           />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="makeStopWebhookUrl">Make.com stop-automation webhook URL</Label>
-          <Input
-            id="makeStopWebhookUrl"
-            name="makeStopWebhookUrl"
-            placeholder="https://hook.make.com/..."
-          />
+          <p className="text-xs text-muted-foreground">
+            FlowCore POSTs new leads here after public intake saves to the database.
+          </p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="onboardingNotes">Onboarding notes (internal)</Label>

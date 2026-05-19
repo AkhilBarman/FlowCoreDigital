@@ -18,8 +18,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
       webhookSecret: true,
       ownerEmail: true,
       allowedEmails: true,
-      makeWebhookUrl: true,
-      makeStopWebhookUrl: true,
+      s1AutomationWebhookUrl: true,
       onboardingNotes: true,
       _count: { select: { leads: true, users: true, reports: true } },
     },
@@ -38,7 +37,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{organization.name}</h1>
           <p className="text-sm text-muted-foreground">
-            Tenant controls, webhook credentials, and automation endpoints.
+            Tenant controls, public intake, and S1 automation.
           </p>
         </div>
         <Link
@@ -52,18 +51,18 @@ export default async function OrganizationDetailPage({ params }: Props) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-5">
-          <div className="text-sm font-medium">Webhook ingestion</div>
+          <div className="text-sm font-medium">Public lead intake</div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Point your existing website enquiry form at this endpoint. Headers are
-            required for tenant routing and authentication.
+            Point client website forms here. Include the organization slug in the JSON
+            body. FlowCore saves the lead, updates the dashboard, then triggers S1 if
+            configured in settings.
           </p>
           <pre className="mt-4 overflow-x-auto rounded-lg bg-muted p-3 text-xs leading-relaxed">
-{`POST ${baseUrl}/api/webhook/leads
+{`POST ${baseUrl}/api/intake
 Content-Type: application/json
-X-FlowCore-Organization-Slug: ${organization.slug}
-X-FlowCore-Webhook-Secret: ${organization.webhookSecret}
 
 {
+  "organizationSlug": "${organization.slug}",
   "name": "Rahul Sharma",
   "phone": "+919999999999",
   "email": "rahul@gmail.com",

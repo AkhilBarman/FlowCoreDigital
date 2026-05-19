@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { AUTOMATION_CANCEL_REASON, shouldStopFollowUpAutomations } from "@/lib/lead-rules";
 import { applyLeadStatusPatch } from "@/lib/lead-patch";
-import { notifyMakeAutomationStopped, notifyMakeNewLead } from "@/lib/make";
+import { triggerS1Automation } from "@/lib/s1-automation";
 import { sendOwnerNewLeadEmail } from "@/lib/email";
 import { upsertOrgReportForUtcDate } from "@/lib/reports-service";
 
@@ -94,7 +94,7 @@ export async function createLeadPipeline(input: NewLeadInput) {
   });
 
   await Promise.allSettled([
-    notifyMakeNewLead(org, lead),
+    triggerS1Automation(org, lead),
     sendOwnerNewLeadEmail(org, lead),
   ]);
 
@@ -153,7 +153,6 @@ export async function updateLeadForOrganization(
     status: nextStatus,
   });
 
-  const wasActive = existing.automationActive;
   const lastFollowUpAt =
     patch.lastFollowUpAt === undefined
       ? existing.lastFollowUpAt
@@ -183,17 +182,6 @@ export async function updateLeadForOrganization(
 
     return updated;
   });
-
-  if (wasActive && !automationActive) {
-    after(async () => {
-      const org = await prisma.organization.findUnique({
-        where: { id: organizationId },
-      });
-      if (org) {
-        await notifyMakeAutomationStopped(org, lead);
-      }
-    });
-  }
 
   after(() => {
     void upsertOrgReportForUtcDate(organizationId, new Date()).catch((e) => {

@@ -42,11 +42,8 @@ export async function PATCH(req: Request, ctx: Params) {
       ...(data.allowedEmails !== undefined
         ? { allowedEmails: data.allowedEmails.map((e) => e.toLowerCase()) }
         : {}),
-      ...(data.makeWebhookUrl !== undefined
-        ? { makeWebhookUrl: data.makeWebhookUrl }
-        : {}),
-      ...(data.makeStopWebhookUrl !== undefined
-        ? { makeStopWebhookUrl: data.makeStopWebhookUrl }
+      ...(data.s1AutomationWebhookUrl !== undefined
+        ? { s1AutomationWebhookUrl: data.s1AutomationWebhookUrl }
         : {}),
       ...(data.onboardingNotes !== undefined
         ? { onboardingNotes: data.onboardingNotes }

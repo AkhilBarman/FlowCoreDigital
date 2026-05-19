@@ -30,8 +30,7 @@ export const createOrganizationSchema = z.object({
   name: z.string().min(1).max(120),
   ownerEmail: z.string().email(),
   allowedEmails: z.array(z.string().email()).optional(),
-  makeWebhookUrl: z.string().url().optional().nullable(),
-  makeStopWebhookUrl: z.string().url().optional().nullable(),
+  s1AutomationWebhookUrl: z.string().url().optional().nullable(),
   onboardingNotes: z.string().max(2000).optional().nullable(),
 });
 
@@ -39,8 +38,7 @@ export const patchOrganizationSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   ownerEmail: z.string().email().optional(),
   allowedEmails: z.array(z.string().email()).optional(),
-  makeWebhookUrl: z.string().url().nullable().optional(),
-  makeStopWebhookUrl: z.string().url().nullable().optional(),
+  s1AutomationWebhookUrl: z.string().url().nullable().optional(),
   onboardingNotes: z.string().max(2000).nullable().optional(),
 });
 
