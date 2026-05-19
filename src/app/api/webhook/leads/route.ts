@@ -1,21 +1,12 @@
-import { NextResponse } from "next/server";
+import { corsJsonResponse, corsPreflightResponse } from "@/lib/api-cors";
 import { prisma } from "@/lib/prisma";
-import { inboundLeadSchema } from "@/lib/validations";
 import { createLeadPipeline } from "@/lib/leads-service";
+import { inboundLeadSchema } from "@/lib/validations";
 
 export const runtime = "nodejs";
 
-function corsHeaders() {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers":
-      "Content-Type, X-FlowCore-Organization-Slug, X-FlowCore-Webhook-Secret",
-  };
-}
-
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders() });
+export function OPTIONS() {
+  return corsPreflightResponse();
 }
 
 export async function POST(req: Request) {
@@ -23,29 +14,29 @@ export async function POST(req: Request) {
   const secret = req.headers.get("x-flowcore-webhook-secret");
 
   if (!slug || !secret) {
-    return NextResponse.json(
+    return corsJsonResponse(
       { error: "Missing X-FlowCore-Organization-Slug or X-FlowCore-Webhook-Secret" },
-      { status: 401, headers: corsHeaders() },
+      { status: 401 },
     );
   }
 
   const org = await prisma.organization.findUnique({ where: { slug } });
   if (!org || org.webhookSecret !== secret) {
-    return NextResponse.json({ error: "Invalid credentials" }, { status: 401, headers: corsHeaders() });
+    return corsJsonResponse({ error: "Invalid credentials" }, { status: 401 });
   }
 
   let json: unknown;
   try {
     json = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400, headers: corsHeaders() });
+    return corsJsonResponse({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const parsed = inboundLeadSchema.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json(
+    return corsJsonResponse(
       { error: "Validation failed", issues: parsed.error.flatten() },
-      { status: 400, headers: corsHeaders() },
+      { status: 400 },
     );
   }
 
@@ -57,7 +48,7 @@ export async function POST(req: Request) {
       : null;
 
   if (phone && phone.length < 5) {
-    return NextResponse.json({ error: "Phone is too short" }, { status: 400, headers: corsHeaders() });
+    return corsJsonResponse({ error: "Phone is too short" }, { status: 400 });
   }
 
   const lead = await createLeadPipeline({
@@ -69,12 +60,12 @@ export async function POST(req: Request) {
     source: payload.source.trim(),
   });
 
-  return NextResponse.json(
+  return corsJsonResponse(
     {
       ok: true,
       leadId: lead.id,
       automationActive: lead.automationActive,
     },
-    { status: 201, headers: corsHeaders() },
+    { status: 201 },
   );
 }
