@@ -46,6 +46,7 @@ Multi-tenant lead operations MVP for service businesses: Clerk auth, Prisma + Po
 
    - `NEXT_PUBLIC_CLERK_SIGN_IN_URL` must be **`/sign-in`**, not `/dashboard`. `NEXT_PUBLIC_CLERK_SIGN_UP_URL` must be **`/sign-up`**, not `/admin`. Wrong values cause Clerk redirect loops with middleware.
    - Publishable keys must match **Clerk Dashboard → API Keys** exactly (same app as `CLERK_SECRET_KEY`). Development keys look like `pk_test_<unpadded-base64>` and often end with a letter such as `Q`—do not “fix” padding unless you are pasting the full key from the dashboard.
+   - **Blank `/sign-in` on `*.vercel.app` with live keys:** Clerk auto-proxies scripts through `/__clerk/*`. Middleware must include that path (see `src/middleware.ts`); otherwise `clerk.browser.js` 404s and the page stays white. `npm run dev` with `pk_test` does not enable this proxy, so the bug only shows on Vercel/`next start` with production keys.
 
 8. Run the app:
 

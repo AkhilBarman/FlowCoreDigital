@@ -32,6 +32,9 @@ export default clerkMiddleware(
 
 export const config = {
   matcher: [
+    // Clerk auto-proxy on *.vercel.app (live keys) serves clerk-js/ui from /__clerk/*.
+    // Those URLs end in .js — they must not be excluded by the static-file skip below.
+    "/__clerk/:path*",
     "/((?!.+\\.[\\w]+$|_next).*)",
     "/",
     "/(api|trpc)(.*)",
