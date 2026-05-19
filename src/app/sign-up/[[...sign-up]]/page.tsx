@@ -8,13 +8,6 @@ export default function SignUpPage() {
         path="/sign-up"
         signInUrl="/sign-in"
         fallbackRedirectUrl="/dashboard"
-        appearance={{
-          baseTheme: "light",
-          variables: {
-            colorBackground: "hsl(0 0% 100%)",
-            colorInputBackground: "hsl(0 0% 100%)",
-          },
-        }}
       />
     </div>
   );
