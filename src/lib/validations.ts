@@ -19,6 +19,13 @@ export const inboundLeadSchema = z.object({
 
 export type InboundLeadPayload = z.infer<typeof inboundLeadSchema>;
 
+/** Public browser/embed intake — org slug in body, no webhook secret. */
+export const publicIntakeSchema = inboundLeadSchema.extend({
+  organizationSlug: z.string().min(1).max(120),
+});
+
+export type PublicIntakePayload = z.infer<typeof publicIntakeSchema>;
+
 export const createOrganizationSchema = z.object({
   name: z.string().min(1).max(120),
   ownerEmail: z.string().email(),
