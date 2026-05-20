@@ -11,12 +11,75 @@ export async function GET(req: Request, ctx: Params) {
 
   const apiKey = req.headers.get("x-api-key");
 
-  return NextResponse.json({
-    success: true,
-    leadId: id,
-    receivedApiKey: apiKey,
-    expectedApiKey: process.env.MAKE_API_KEY,
-  });
+  if (apiKey !== process.env.MAKE_API_KEY) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  let organizationId: string | null = null;
+
+  // Try Make.com organization header first
+  const slug = req.headers.get("x-flowcore-organization-slug");
+
+  if (slug) {
+    const org = await prisma.organization.findUnique({
+      where: { slug },
+    });
+
+    if (!org) {
+      return NextResponse.json(
+        { error: "Invalid organization slug" },
+        { status: 401 }
+      );
+    }
+
+    organizationId = org.id;
+  } else {
+    try {
+      const user = await requireOrgUser();
+      organizationId = user.organizationId;
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unauthorized";
+
+      const status =
+        message === "No organization" ? 403 : 401;
+
+      return NextResponse.json(
+        { error: message },
+        { status }
+      );
+    }
+  }
+
+  try {
+    const lead = await prisma.lead.findFirst({
+      where: {
+        id,
+        organizationId,
+      },
+    });
+
+    if (!lead) {
+      return NextResponse.json(
+        { error: "Lead not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      lead,
+    });
+  } catch (error) {
+    console.error("Error fetching lead:", error);
+
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
 }
 
 
