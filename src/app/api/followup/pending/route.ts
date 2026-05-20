@@ -19,10 +19,6 @@ export async function GET(req: Request) {
     // Time calculations
     const now = new Date();
 
-    const day1Cutoff = new Date(
-      now.getTime() - 24 * 60 * 60 * 1000
-    );
-
     const day3Cutoff = new Date(
       now.getTime() - 48 * 60 * 60 * 1000
     );

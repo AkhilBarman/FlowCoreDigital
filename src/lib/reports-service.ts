@@ -49,7 +49,7 @@ export async function computeOrgReportMetrics(
     prisma.lead.count({
       where: {
         organizationId,
-        OR: [{ joined: true }, { status: LeadStatus.JOINED }],
+        status: LeadStatus.JOINED,
       },
     }),
   ]);

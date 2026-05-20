@@ -2,7 +2,6 @@ import { subDays } from "date-fns";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
-  computeOrgReportMetrics,
   upsertOrgReportForUtcDate,
 } from "@/lib/reports-service";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
@@ -10,20 +9,33 @@ import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 export async function DashboardOrgOverview({ orgId }: { orgId: string }) {
   const since = subDays(new Date(), 7);
 
-  const [newLeads, metrics] = await Promise.all([
+  const [totalLeads, newLeads, contactedLeads, joinedCustomers] = await Promise.all([
+    prisma.lead.count({
+      where: { organizationId: orgId },
+    }),
     prisma.lead.count({
       where: {
         organizationId: orgId,
         createdAt: { gte: since },
       },
     }),
-    computeOrgReportMetrics(orgId),
+    prisma.lead.count({
+      where: {
+        organizationId: orgId,
+        status: "CONTACTED",
+      },
+    }),
+    prisma.lead.count({
+      where: {
+        organizationId: orgId,
+        status: "JOINED",
+      },
+    }),
   ]);
-
-  const { totalLeads, contactedLeads, joinedCustomers } = metrics;
 
   if (totalLeads > 0) {
     after(() => {
+      const metrics = { totalLeads, contactedLeads, joinedCustomers };
       void upsertOrgReportForUtcDate(orgId, new Date(), metrics).catch(() => {});
     });
   }
