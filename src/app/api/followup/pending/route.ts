@@ -62,10 +62,16 @@ export async function GET(req: Request) {
         createdAt: true,
         lastFollowUpAt: true,
         automationActive: true,
+        organization: {
+          select: {
+            name: true,
+          },
+        },
       },
 
       orderBy: {
         createdAt: "asc",
+
       },
     });
 
