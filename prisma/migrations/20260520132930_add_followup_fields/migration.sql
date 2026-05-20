@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Lead" ADD COLUMN     "followUpCount" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "followUpStage" INTEGER NOT NULL DEFAULT 0;

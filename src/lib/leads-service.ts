@@ -19,6 +19,8 @@ const leadRowSelect = {
   status: true,
   joined: true,
   lastFollowUpAt: true,
+  followUpStage: true,
+  followUpCount: true,
   automationActive: true,
   createdAt: true,
   updatedAt: true,
