@@ -71,9 +71,6 @@ export async function GET(req: Request) {
         OR: [
           {
             followUpStage: 0,
-            createdAt: {
-              lt: day1Cutoff,
-            },
           },
 
           {
