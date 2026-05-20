@@ -58,35 +58,7 @@ export async function GET(req: Request) {
     const leads = await prisma.lead.findMany({
       where: {
         organizationId: organization.id,
-
-        automationActive: true,
-
-        status: {
-          in: [
-            LeadStatus.NEW_LEAD,
-            LeadStatus.CONTACTED,
-          ],
-        },
-
-        OR: [
-          // Day 1 followup
-          {
-            followUpStage: 0,
-            createdAt: {
-              lt: day1Cutoff,
-            },
-          },
-
-          // Day 3 followup
-          {
-            followUpStage: 1,
-            lastFollowUpAt: {
-              lt: day3Cutoff,
-            },
-          },
-        ],
       },
-
       select: {
         id: true,
         name: true,
@@ -95,6 +67,7 @@ export async function GET(req: Request) {
         followUpStage: true,
         createdAt: true,
         lastFollowUpAt: true,
+        automationActive: true,
       },
 
       orderBy: {
