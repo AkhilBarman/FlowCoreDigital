@@ -8,6 +8,14 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function GET(req: Request, ctx: Params) {
   const { id } = await ctx.params;
+  const apiKey = req.headers.get("x-api-key");
+
+  if (apiKey !== process.env.MAKE_API_KEY) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
 
   let organizationId: string | null = null;
 
