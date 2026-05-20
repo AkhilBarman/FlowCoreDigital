@@ -15,33 +15,6 @@ export async function GET(req: Request) {
       );
     }
 
-    // Organization name from query params
-    const organizationName =
-      new URL(req.url).searchParams.get(
-        "organizationName"
-      );
-
-    if (!organizationName) {
-      return NextResponse.json(
-        { error: "Organization name required" },
-        { status: 400 }
-      );
-    }
-
-    // Find organization
-    const organization =
-      await prisma.organization.findFirst({
-        where: {
-          name: organizationName,
-        },
-      });
-
-    if (!organization) {
-      return NextResponse.json(
-        { error: "Organization not found" },
-        { status: 404 }
-      );
-    }
 
     // Time calculations
     const now = new Date();
@@ -57,7 +30,6 @@ export async function GET(req: Request) {
     // Fetch eligible leads
     const leads = await prisma.lead.findMany({
       where: {
-        organizationId: organization.id,
 
         automationActive: true,
 
