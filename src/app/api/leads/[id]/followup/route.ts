@@ -36,6 +36,11 @@ export async function PATCH(
       data: {
         followUpStage,
         lastFollowUpAt: new Date(),
+
+        ...(followUpStage >= 2 && {
+          status: "NOT_INTERESTED",
+          automationActive: false,
+        }),
       },
     });
 
