@@ -7,6 +7,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/webhook/leads",
   "/api/intake",
   "/api/cron/daily-reports",
+  "/api/leads/:id",
 ]);
 
 /** Allow local clock drift vs Clerk servers (ms). Default 5s is too small when OS time is behind. */
