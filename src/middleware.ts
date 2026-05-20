@@ -8,6 +8,8 @@ const isPublicRoute = createRouteMatcher([
   "/api/intake",
   "/api/cron/daily-reports",
   "/api/leads/:id",
+  "/api/leads/:id/followup",
+  "/api/followup/pending",
 ]);
 
 /** Allow local clock drift vs Clerk servers (ms). Default 5s is too small when OS time is behind. */
