@@ -1,98 +1,58 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireOrgUser } from "@/lib/user-sync";
 
-type Params = { params: Promise<{ id: string }> };
+type Params = {
+  params: Promise<{ id: string }>;
+};
 
-export async function PATCH(req: Request, ctx: Params) {
-  const { id } = await ctx.params;
+export async function PATCH(
+  req: Request,
+  ctx: Params
+) {
+  try {
+    // API key auth
+    const apiKey =
+      new URL(req.url).searchParams.get("apiKey");
 
-  // Secure Make.com API authentication
-  const apiKey = req.headers.get("x-api-key");
-
-  if (apiKey !== process.env.MAKE_API_KEY) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-
-  let organizationId: string | null = null;
-
-  // Try Make.com organization header first
-  const organizationName = req.headers.get(
-    "x-flowcore-organization-name"
-  );
-
-  if (organizationName) {
-    const org = await prisma.organization.findFirst({
-      where: {
-        name: organizationName,
-      },
-    });
-
-    if (!org) {
+    if (apiKey !== process.env.MAKE_API_KEY) {
       return NextResponse.json(
-        { error: "Invalid organization name" },
+        { error: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    organizationId = org.id;
-  } else {
-    // Fallback to dashboard logged-in user auth
-    try {
-      const user = await requireOrgUser();
-      organizationId = user.organizationId;
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unauthorized";
+    const { id } = await ctx.params;
 
-      const status =
-        message === "No organization" ? 403 : 401;
+    const body = await req.json();
 
-      return NextResponse.json(
-        { error: message },
-        { status }
-      );
-    }
-  }
+    const followUpStage =
+      Number(body.followUpStage);
 
-  try {
-    // Verify lead exists and belongs to organization
-    const lead = await prisma.lead.findFirst({
+    const lead = await prisma.lead.update({
       where: {
         id,
-        organizationId,
       },
-    });
 
-    if (!lead) {
-      return NextResponse.json(
-        { error: "Lead not found" },
-        { status: 404 }
-      );
-    }
-
-    // Update follow-up metadata
-    const updated = await prisma.lead.update({
-      where: { id },
       data: {
-        followUpStage: {
-          increment: 1,
-        },
-        followUpCount: {
-          increment: 1,
-        },
+        followUpStage,
         lastFollowUpAt: new Date(),
       },
     });
 
-    return NextResponse.json({ lead: updated });
+    return NextResponse.json({
+      success: true,
+      lead,
+    });
   } catch (error) {
-    console.error("Error updating lead follow-up:", error);
+    console.error(
+      "Followup update error:",
+      error
+    );
+
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: "Internal server error",
+      },
       { status: 500 }
     );
   }
