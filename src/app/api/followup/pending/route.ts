@@ -83,7 +83,7 @@ export async function GET(req: Request) {
             lastFollowUpAt: {
               lt: day3Cutoff,
             },
-          },
+          },// redeploy trigger
         ],
       },
       select: {
