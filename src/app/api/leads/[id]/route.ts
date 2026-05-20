@@ -9,6 +9,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(req: Request, ctx: Params) {
   const { id } = await ctx.params;
 
+  // Secure Make.com API authentication
   const apiKey = req.headers.get("x-api-key");
 
   if (apiKey !== process.env.MAKE_API_KEY) {
@@ -21,22 +22,27 @@ export async function GET(req: Request, ctx: Params) {
   let organizationId: string | null = null;
 
   // Try Make.com organization header first
-  const slug = req.headers.get("x-flowcore-organization-slug");
+  const organizationName = req.headers.get(
+    "x-flowcore-organization-name"
+  );
 
-  if (slug) {
-    const org = await prisma.organization.findUnique({
-      where: { slug },
+  if (organizationName) {
+    const org = await prisma.organization.findFirst({
+      where: {
+        name: organizationName,
+      },
     });
 
     if (!org) {
       return NextResponse.json(
-        { error: "Invalid organization slug" },
+        { error: "Invalid organization name" },
         { status: 401 }
       );
     }
 
     organizationId = org.id;
   } else {
+    // Fallback to dashboard logged-in user auth
     try {
       const user = await requireOrgUser();
       organizationId = user.organizationId;
@@ -54,6 +60,7 @@ export async function GET(req: Request, ctx: Params) {
     }
   }
 
+  // Fetch latest lead from DB
   try {
     const lead = await prisma.lead.findFirst({
       where: {
@@ -81,7 +88,6 @@ export async function GET(req: Request, ctx: Params) {
     );
   }
 }
-
 
 export async function PATCH(req: Request, ctx: Params) {
   let user;
