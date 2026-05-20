@@ -86,12 +86,25 @@ export async function GET(req: Request) {
           },
         ],
       },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        status: true,
+        followUpStage: true,
+        createdAt: true,
+        lastFollowUpAt: true,
+        organizationId: true,
+      },
       orderBy: {
         createdAt: "asc",
       },
     });
 
-    return NextResponse.json({ leads });
+    return NextResponse.json({
+      success: true,
+      leads,
+    });
   } catch (error) {
     console.error("Error fetching pending followups:", error);
     return NextResponse.json(
