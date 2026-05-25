@@ -50,7 +50,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="text-sm font-medium">Public lead intake</div>
           <p className="mt-2 text-xs text-muted-foreground">
             Point client website forms here. Include the organization slug in the JSON
@@ -72,7 +72,7 @@ Content-Type: application/json
           </pre>
         </div>
 
-        <div className="rounded-xl border bg-card p-5">
+        <div className="rounded-xl border bg-card p-4 sm:p-5">
           <div className="text-sm font-medium">Operational snapshot</div>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div>

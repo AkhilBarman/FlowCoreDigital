@@ -160,6 +160,126 @@ const LeadRowView = memo(function LeadRowView({
 
 LeadRowView.displayName = "LeadRowView";
 
+const LeadCardView = memo(function LeadCardView({
+  lead,
+  saving,
+  onStatusChange,
+}: LeadRowViewProps) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border border-border/50 bg-card/50 p-5 shadow-sm backdrop-blur-md space-y-4 transition-colors duration-150",
+        saving && "bg-muted/30"
+      )}
+    >
+      {/* Top section: name & automation state */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-semibold text-foreground truncate text-base">
+            {lead.name}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Created {format(lead.createdAt, "MMM d, yyyy")}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge
+            variant={lead.automationActive ? "default" : "secondary"}
+            className={cn(
+              "rounded-full px-2.5 font-medium shadow-sm transition-colors duration-150 text-[11px]",
+              lead.automationActive &&
+                "bg-primary/90 shadow-primary/20 hover:bg-primary/80"
+            )}
+          >
+            {lead.automationActive ? "Active" : "Stopped"}
+          </Badge>
+          {saving ? (
+            <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label="Saving" />
+          ) : null}
+        </div>
+      </div>
+
+      {/* Middle section: contact details & other fields */}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 text-sm pt-3.5 border-t border-border/40">
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Phone</span>
+          {lead.phone ? (
+            <a
+              href={`tel:${lead.phone}`}
+              className="mt-0.5 block text-foreground font-medium hover:underline text-xs sm:text-sm"
+            >
+              {lead.phone}
+            </a>
+          ) : (
+            <span className="mt-0.5 block text-muted-foreground text-xs sm:text-sm">—</span>
+          )}
+        </div>
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Email</span>
+          {lead.email ? (
+            <a
+              href={`mailto:${lead.email}`}
+              className="mt-0.5 block text-foreground font-medium hover:underline truncate text-xs sm:text-sm"
+              title={lead.email}
+            >
+              {lead.email}
+            </a>
+          ) : (
+            <span className="mt-0.5 block text-muted-foreground text-xs sm:text-sm">—</span>
+          )}
+        </div>
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Service</span>
+          <span className="mt-0.5 block text-foreground font-medium truncate text-xs sm:text-sm" title={lead.serviceInterested}>
+            {lead.serviceInterested}
+          </span>
+        </div>
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Source</span>
+          <span className="mt-0.5 block text-muted-foreground text-xs sm:text-sm truncate" title={lead.source}>
+            {lead.source}
+          </span>
+        </div>
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Last Follow-up</span>
+          <span className="mt-0.5 block text-muted-foreground text-xs sm:text-sm">
+            {lead.lastFollowUpAt ? format(lead.lastFollowUpAt, "MMM d, yyyy") : "—"}
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom section: status management */}
+      <div className="flex flex-col gap-2.5 pt-3 border-t border-border/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">Status:</span>
+          <span
+            className={cn(
+              "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 transition-colors duration-150",
+              STATUS_PILL[lead.status],
+            )}
+          >
+            {LEAD_STATUS_LABEL[lead.status]}
+          </span>
+        </div>
+        <Select
+          value={lead.status}
+          disabled={saving}
+          onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
+        >
+          <SelectTrigger className="h-9 w-full border-border/70 bg-background/80 text-left text-sm shadow-sm backdrop-blur-sm sm:w-[200px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="backdrop-blur-xl">
+            {statusSelectItems(lead.status)}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
+});
+
+LeadCardView.displayName = "LeadCardView";
+
 export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
   const [leads, setLeads] = useState(initialLeads);
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
@@ -203,7 +323,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
     <div className="animate-in fade-in duration-200 space-y-5">
       <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/25 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm sm:px-5">
         <p className="max-w-3xl leading-relaxed">
-          Set status to move the lead through your pipeline—
+          Set status to move the lead through your pipeline—{" "}
           <span className="font-medium text-foreground">New Lead</span> and{" "}
           <span className="font-medium text-foreground">Contacted</span> keep follow-ups
           running. <span className="font-medium text-foreground">Joined</span> or{" "}
@@ -212,7 +332,8 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm backdrop-blur-md">
+      {/* Desktop/Tablet Table View */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm backdrop-blur-md">
         <ScrollArea className="w-full">
           <Table>
             <TableHeader>
@@ -278,6 +399,34 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
           </Table>
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
+      </div>
+
+      {/* Mobile Stacked Card View */}
+      <div className="md:hidden space-y-4">
+        {leads.length === 0 ? (
+          <div className="rounded-2xl border border-border/60 bg-card/50 p-12 shadow-sm backdrop-blur-md">
+            <div className="flex flex-col items-center justify-center gap-3 text-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                <Inbox className="size-7" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">No leads yet</p>
+                <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+                  New enquiries will appear here as soon as they arrive.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          leads.map((lead) => (
+            <LeadCardView
+              key={lead.id}
+              lead={lead}
+              saving={savingIds.has(lead.id)}
+              onStatusChange={onStatusChange}
+            />
+          ))
+        )}
       </div>
     </div>
   );

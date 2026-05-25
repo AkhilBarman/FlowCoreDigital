@@ -58,7 +58,7 @@ export default function NewOrganizationPage() {
         </p>
       </div>
 
-      <form action={onSubmit} className="space-y-5 rounded-xl border bg-card p-6">
+      <form action={onSubmit} className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
         <div className="space-y-2">
           <Label htmlFor="name">Business name</Label>
           <Input id="name" name="name" required placeholder="Apex Fitness Studio" />

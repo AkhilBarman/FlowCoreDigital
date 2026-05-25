@@ -107,7 +107,7 @@ export function OrgSettingsForm({
 
   return (
     <div className="space-y-6">
-      <form action={onSubmit} className="space-y-5 rounded-xl border bg-card p-6">
+      <form action={onSubmit} className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
         <div className="text-sm font-medium">Organization settings</div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -167,7 +167,7 @@ export function OrgSettingsForm({
       </form>
 
       {/* Danger Zone */}
-      <div className="rounded-xl border border-destructive/30 bg-destructive/[0.01] p-6 space-y-4">
+      <div className="rounded-xl border border-destructive/30 bg-destructive/[0.01] p-4 sm:p-6 space-y-4">
         <div>
           <h3 className="text-sm font-semibold text-destructive">Danger Zone</h3>
           <p className="text-xs text-muted-foreground mt-1">
