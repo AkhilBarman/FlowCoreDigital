@@ -7,6 +7,7 @@ import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WebsiteIntegration } from "./website-integration";
 
 export const dynamic = "force-dynamic";
 
@@ -87,16 +88,24 @@ async function SettingsContent({
     );
   }
 
-  // Fetch only the non-sensitive fields from the database to ensure tokens never touch the client layer
-  const integration = await prisma.emailIntegration.findUnique({
-    where: { organizationId: user.organizationId },
-    select: {
-      id: true,
-      email: true,
-      provider: true,
-      updatedAt: true,
-    },
-  });
+  // Fetch integration and organization slug concurrently to maximize performance
+  const [integration, org] = await Promise.all([
+    prisma.emailIntegration.findUnique({
+      where: { organizationId: user.organizationId },
+      select: {
+        id: true,
+        email: true,
+        provider: true,
+        updatedAt: true,
+      },
+    }),
+    prisma.organization.findUnique({
+      where: { id: user.organizationId },
+      select: {
+        slug: true,
+      },
+    }),
+  ]);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -269,6 +278,11 @@ async function SettingsContent({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Website Integration Card (Full width on Desktop) */}
+        <div className="md:col-span-2 animate-in fade-in slide-in-from-bottom-1 delay-200 duration-200 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-sm backdrop-blur-md">
+          <WebsiteIntegration slug={org?.slug ?? null} />
         </div>
       </div>
     </div>
