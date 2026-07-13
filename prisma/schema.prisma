@@ -45,6 +45,7 @@ model Organization {
   users              User[]
   leads              Lead[]
   reports            Report[]
+  emailIntegration   EmailIntegration?
 }
 
 model User {
@@ -112,3 +113,16 @@ model Report {
 
   @@unique([organizationId, reportDate])
 }
+
+model EmailIntegration {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider       String       // e.g. "gmail"
+  email          String
+  accessToken    String
+  refreshToken   String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
