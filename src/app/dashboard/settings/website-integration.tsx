@@ -32,11 +32,11 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
   };
 
   return (
-    <div className="flex items-start gap-4">
+    <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
       <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
         <Code className="size-5" />
       </div>
-      <div className="min-w-0 flex-1 space-y-6">
+      <div className="min-w-0 flex-1 space-y-6 w-full">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-foreground">Website Integration</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -49,8 +49,8 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
           <label htmlFor="org-slug-field" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
             Organization Slug
           </label>
-          <div className="flex items-center gap-2 max-w-md">
-            <div className="relative flex-1 flex items-center rounded-lg border border-border/60 bg-muted/20 px-3 py-1.5 font-mono text-sm text-foreground select-all truncate">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md w-full">
+            <div className="relative flex-1 flex items-center rounded-lg border border-border/60 bg-muted/20 px-3 py-1.5 font-mono text-sm text-foreground select-all truncate w-full">
               <span id="org-slug-field" className="truncate">{slug}</span>
             </div>
             <Button
@@ -58,7 +58,7 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
               variant="outline"
               size="sm"
               onClick={handleCopySlug}
-              className="flex items-center gap-1.5 cursor-pointer shadow-sm min-w-[85px] justify-center transition-all active:translate-y-px"
+              className="flex items-center gap-1.5 cursor-pointer shadow-sm w-full sm:w-auto sm:min-w-[85px] justify-center transition-all active:translate-y-px"
               aria-label="Copy Organization Slug"
             >
               {copiedSlug ? (
@@ -84,8 +84,8 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
             </span>
           </div>
 
-          <div className="relative group/code">
-            <pre className="rounded-xl border border-border/60 bg-zinc-950 p-4 font-mono text-[11px] sm:text-xs text-zinc-300 overflow-x-auto leading-relaxed shadow-inner">
+          <div className="relative group/code w-full">
+            <pre className="rounded-xl border border-border/60 bg-zinc-950 p-4 font-mono text-[11px] sm:text-xs text-zinc-300 overflow-x-auto leading-relaxed shadow-inner max-w-full">
               <code className="select-all">
                 {/* Script Loader tag */}
                 <span className="text-zinc-500">&lt;</span>

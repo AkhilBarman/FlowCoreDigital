@@ -79,7 +79,7 @@ async function SettingsContent({
 
   if (!user.organizationId) {
     return (
-      <div className="rounded-2xl border border-border/60 bg-card/60 p-8 text-center shadow-sm backdrop-blur-md">
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-6 sm:p-8 text-center shadow-sm backdrop-blur-md w-full">
         <p className="text-sm font-medium text-foreground">Settings unlock after onboarding</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Once your account is linked to an active workspace organization, you will be able to configure integrations here.
@@ -108,17 +108,17 @@ async function SettingsContent({
   ]);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8 w-full max-w-full">
       <StatusMessage success={success} error={error} />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+      <div className="grid gap-6 md:grid-cols-2 lg:gap-8 w-full max-w-full">
         {/* Email Delivery Card */}
-        <div className="animate-in fade-in slide-in-from-bottom-1 delay-75 duration-200 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-sm backdrop-blur-md">
-          <div className="flex items-start gap-4">
+        <div className="animate-in fade-in slide-in-from-bottom-1 delay-75 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
+          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 w-full">
             <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
               <Mail className="size-5" />
             </div>
-            <div className="min-w-0 flex-1 space-y-4">
+            <div className="min-w-0 flex-1 space-y-4 w-full">
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-foreground">Email Delivery</h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -128,9 +128,9 @@ async function SettingsContent({
 
               {integration ? (
                 // Connected State
-                <div className="space-y-4 pt-2">
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.02] p-4 space-y-4">
-                    <div className="flex items-center justify-between">
+                <div className="space-y-4 pt-2 w-full">
+                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.02] p-4 space-y-4 w-full">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
                       <div className="flex items-center gap-2">
                         <span className="relative flex size-2">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -147,7 +147,7 @@ async function SettingsContent({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 w-full min-w-0">
                       {/* Google Icon SVG */}
                       <div className="rounded-lg border border-border/60 bg-background p-2.5 shrink-0">
                         <svg className="size-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -159,13 +159,13 @@ async function SettingsContent({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs text-muted-foreground">Sending Emails As</div>
-                        <div className="text-sm font-medium text-foreground truncate select-all" title={integration.email}>
+                        <div className="text-sm font-medium text-foreground break-all select-all" title={integration.email}>
                           {integration.email}
                         </div>
                       </div>
                     </div>
 
-                    <form action="/api/oauth/google/disconnect" method="POST" className="pt-2">
+                    <form action="/api/oauth/google/disconnect" method="POST" className="pt-2 w-full">
                       <Button
                         type="submit"
                         variant="destructive"
@@ -181,8 +181,8 @@ async function SettingsContent({
                 </div>
               ) : (
                 // Disconnected State
-                <div className="space-y-4 pt-2">
-                  <div className="rounded-xl border border-dashed border-border/80 bg-muted/10 p-6 flex flex-col items-center text-center space-y-3">
+                <div className="space-y-4 pt-2 w-full">
+                  <div className="rounded-xl border border-dashed border-border/80 bg-muted/10 p-4 sm:p-6 flex flex-col items-center text-center space-y-3 w-full">
                     <div className="rounded-full bg-muted p-3 text-muted-foreground ring-1 ring-border/60">
                       <svg className="size-6 opacity-75" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -218,12 +218,12 @@ async function SettingsContent({
         </div>
 
         {/* Security Card */}
-        <div className="animate-in fade-in slide-in-from-bottom-1 delay-150 duration-200 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-sm backdrop-blur-md">
-          <div className="flex items-start gap-4">
+        <div className="animate-in fade-in slide-in-from-bottom-1 delay-150 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
+          <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 w-full">
             <div className="rounded-xl bg-muted p-2.5 text-foreground ring-1 ring-border/60 shrink-0">
               <ShieldCheck className="size-5 opacity-80" />
             </div>
-            <div className="min-w-0 flex-1 space-y-4">
+            <div className="min-w-0 flex-1 space-y-4 w-full">
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-foreground">Security</h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -231,9 +231,9 @@ async function SettingsContent({
                 </p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 pt-2">
+              <div className="grid gap-3 sm:grid-cols-2 pt-2 w-full">
                 {/* Security Feature 1 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1 transition-colors hover:bg-muted/30">
+                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
                   <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                     <ShieldCheck className="size-4 shrink-0" />
                     <span className="text-xs font-semibold text-foreground">OAuth 2.0 Authentication</span>
@@ -244,7 +244,7 @@ async function SettingsContent({
                 </div>
 
                 {/* Security Feature 2 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1 transition-colors hover:bg-muted/30">
+                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
                   <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span className="text-xs font-semibold text-foreground">Secure Token Storage</span>
@@ -255,7 +255,7 @@ async function SettingsContent({
                 </div>
 
                 {/* Security Feature 3 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1 transition-colors hover:bg-muted/30">
+                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
                   <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span className="text-xs font-semibold text-foreground">Automatic Token Refresh</span>
@@ -266,7 +266,7 @@ async function SettingsContent({
                 </div>
 
                 {/* Security Feature 4 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1 transition-colors hover:bg-muted/30">
+                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
                   <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span className="text-xs font-semibold text-foreground">Least Privilege Gmail Scope</span>
@@ -281,7 +281,7 @@ async function SettingsContent({
         </div>
 
         {/* Website Integration Card (Full width on Desktop) */}
-        <div className="md:col-span-2 animate-in fade-in slide-in-from-bottom-1 delay-200 duration-200 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-sm backdrop-blur-md">
+        <div className="md:col-span-2 animate-in fade-in slide-in-from-bottom-1 delay-200 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
           <WebsiteIntegration slug={org?.slug ?? null} />
         </div>
       </div>
@@ -291,7 +291,7 @@ async function SettingsContent({
 
 export default function SettingsPage({ searchParams }: SettingsPageProps) {
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-8 sm:space-y-10 w-full max-w-full">
       <div className="animate-in fade-in duration-200">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
