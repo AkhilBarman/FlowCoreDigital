@@ -14,7 +14,16 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   Users,
   MessageSquare,
@@ -29,8 +38,13 @@ import {
   Phone,
   CheckCircle2,
   Lock,
+  FileSpreadsheet,
+  FileText,
+  ChevronDown,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { exportToExcel, exportToPdf } from "@/lib/report-export";
 
 export type ReportRowSerializable = {
   id: string;
@@ -94,6 +108,7 @@ export function ReportsPageClient({
 }) {
   const [activeFilter, setActiveFilter] = useState("All Time");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isExporting, setIsExporting] = useState<"excel" | "pdf" | null>(null);
   const [lastUpdated, setLastUpdated] = useState("");
 
   useEffect(() => {
@@ -105,6 +120,32 @@ export function ReportsPageClient({
     setTimeout(() => {
       window.location.reload();
     }, 500);
+  };
+
+  const handleExportExcel = async () => {
+    setIsExporting("excel");
+    try {
+      await exportToExcel(reports, liveMetrics, newLeadsByDay);
+      toast.success("Excel report downloaded");
+    } catch (e) {
+      console.error("[reports] excel export failed", e);
+      toast.error("Could not export Excel report");
+    } finally {
+      setIsExporting(null);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    setIsExporting("pdf");
+    try {
+      await exportToPdf(reports, liveMetrics, newLeadsByDay);
+      toast.success("PDF report downloaded");
+    } catch (e) {
+      console.error("[reports] pdf export failed", e);
+      toast.error("Could not export PDF report");
+    } finally {
+      setIsExporting(null);
+    }
   };
 
   const hasAnyLeads =
@@ -195,14 +236,61 @@ export function ReportsPageClient({
             <RefreshCw className={cn("size-3.5 mr-1.5", isRefreshing && "animate-spin")} />
             Refresh
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 border-border/60 bg-background/50 hover:bg-muted"
-          >
-            <Download className="size-3.5 mr-1.5" />
-            Export
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              disabled={isExporting !== null}
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 border-border/60 bg-background/50 hover:bg-muted"
+                  disabled={isExporting !== null}
+                />
+              }
+            >
+              {isExporting !== null ? (
+                <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="size-3.5 mr-1.5" />
+              )}
+              Export
+              <ChevronDown className="size-3 ml-1 opacity-60" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-52">
+              <DropdownMenuLabel>Choose format</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={isExporting !== null}
+                onClick={() => {
+                  void handleExportExcel();
+                }}
+                className="cursor-pointer gap-2"
+              >
+                <FileSpreadsheet className="size-4 text-emerald-500" />
+                <div>
+                  <p className="text-sm font-medium">Excel (.xlsx)</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    KPIs, snapshots, and enquiries
+                  </p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={isExporting !== null}
+                onClick={() => {
+                  void handleExportPdf();
+                }}
+                className="cursor-pointer gap-2"
+              >
+                <FileText className="size-4 text-rose-500" />
+                <div>
+                  <p className="text-sm font-medium">PDF Report</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    Formatted A4 with all data
+                  </p>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
