@@ -5,7 +5,17 @@ import type { Lead } from "@prisma/client";
 import { LeadStatus } from "@prisma/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { Inbox, Loader2 } from "lucide-react";
+import { Inbox, Loader2, Trash2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { applyLeadStatusPatch } from "@/lib/lead-patch";
 import { LEAD_STATUS_DROPDOWN_ORDER, LEAD_STATUS_LABEL } from "@/lib/lead-labels";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +69,10 @@ type LeadRowViewProps = {
   lead: LeadRow;
   saving: boolean;
   onStatusChange: (id: string, status: LeadStatus) => void;
+  onDeleteClick: (id: string) => void;
 };
+
+const MotionTableRow = motion.create(TableRow);
 
 function statusSelectItems(current: LeadStatus) {
   const showCurrentOutsideDropdown =
@@ -84,9 +97,13 @@ const LeadRowView = memo(function LeadRowView({
   lead,
   saving,
   onStatusChange,
+  onDeleteClick,
 }: LeadRowViewProps) {
   return (
-    <TableRow
+    <MotionTableRow
+      initial={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97, y: -12 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
         "border-border/50 transition-colors duration-150",
         "hover:bg-muted/50",
@@ -154,7 +171,20 @@ const LeadRowView = memo(function LeadRowView({
           ) : null}
         </div>
       </TableCell>
-    </TableRow>
+      <TableCell>
+        <Button
+          variant="outline"
+          size="icon"
+          className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
+          onClick={() => onDeleteClick(lead.id)}
+          disabled={saving}
+          title="Delete Lead"
+        >
+          <Trash2 className="size-4" />
+          <span className="sr-only">Delete</span>
+        </Button>
+      </TableCell>
+    </MotionTableRow>
   );
 });
 
@@ -164,9 +194,13 @@ const LeadCardView = memo(function LeadCardView({
   lead,
   saving,
   onStatusChange,
+  onDeleteClick,
 }: LeadRowViewProps) {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97, y: -12 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
         "rounded-2xl border border-border/50 bg-card/50 p-5 shadow-sm backdrop-blur-md space-y-4 transition-colors duration-150",
         saving && "bg-muted/30"
@@ -248,7 +282,7 @@ const LeadCardView = memo(function LeadCardView({
         </div>
       </div>
 
-      {/* Bottom section: status management */}
+      {/* Bottom section: status & deletion */}
       <div className="flex flex-col gap-2.5 pt-3 border-t border-border/40 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground">Status:</span>
@@ -261,20 +295,34 @@ const LeadCardView = memo(function LeadCardView({
             {LEAD_STATUS_LABEL[lead.status]}
           </span>
         </div>
-        <Select
-          value={lead.status}
-          disabled={saving}
-          onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
-        >
-          <SelectTrigger className="h-9 w-full border-border/70 bg-background/80 text-left text-sm shadow-sm backdrop-blur-sm sm:w-[200px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="backdrop-blur-xl">
-            {statusSelectItems(lead.status)}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex-1 sm:flex-none">
+            <Select
+              value={lead.status}
+              disabled={saving}
+              onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
+            >
+              <SelectTrigger className="h-9 w-full border-border/70 bg-background/80 text-left text-sm shadow-sm backdrop-blur-sm sm:w-[200px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="backdrop-blur-xl">
+                {statusSelectItems(lead.status)}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            variant="outline"
+            size="default"
+            className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50 shrink-0"
+            onClick={() => onDeleteClick(lead.id)}
+            disabled={saving}
+          >
+            <Trash2 className="size-4 mr-1.5" />
+            Delete
+          </Button>
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 });
 
@@ -283,6 +331,8 @@ LeadCardView.displayName = "LeadCardView";
 export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
   const [leads, setLeads] = useState(initialLeads);
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const leadsRef = useRef(leads);
 
   useEffect(() => {
@@ -318,6 +368,40 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
       }
     })();
   }, []);
+
+  const onDeleteClick = useCallback((id: string) => {
+    setDeleteId(id);
+  }, []);
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/leads/${deleteId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.error ?? "Request failed");
+      }
+
+      setLeads((prev) => prev.filter((l) => l.id !== deleteId));
+      toast.success("Lead deleted successfully.");
+      setDeleteId(null);
+    } catch (e) {
+      const errorDetail = e instanceof Error ? e.message : "An unknown error occurred";
+      toast.error(`Unable to delete lead. ${errorDetail}`);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !isDeleting) {
+      e.preventDefault();
+      void handleDelete();
+    }
+  };
 
   return (
     <div className="animate-in fade-in duration-200 space-y-5">
@@ -365,36 +449,47 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                 <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Automation
                 </TableHead>
+                <TableHead className="w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {leads.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="py-16">
-                    <div className="flex flex-col items-center justify-center gap-3 text-center">
-                      <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                        <Inbox className="size-7" />
+              <AnimatePresence>
+                {leads.length === 0 ? (
+                  <motion.tr
+                    key="empty"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="hover:bg-transparent"
+                  >
+                    <TableCell colSpan={10} className="py-16">
+                      <div className="flex flex-col items-center justify-center gap-3 text-center">
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                          <Inbox className="size-7" />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm font-semibold text-foreground">No leads yet</p>
+                          <p className="mx-auto max-w-md text-sm text-muted-foreground">
+                            New enquiries will appear here as soon as they arrive—your team can
+                            respond from one place.
+                          </p>
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-foreground">No leads yet</p>
-                        <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                          New enquiries will appear here as soon as they arrive—your team can
-                          respond from one place.
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                leads.map((lead) => (
-                  <LeadRowView
-                    key={lead.id}
-                    lead={lead}
-                    saving={savingIds.has(lead.id)}
-                    onStatusChange={onStatusChange}
-                  />
-                ))
-              )}
+                    </TableCell>
+                  </motion.tr>
+                ) : (
+                  leads.map((lead) => (
+                    <LeadRowView
+                      key={lead.id}
+                      lead={lead}
+                      saving={savingIds.has(lead.id)}
+                      onStatusChange={onStatusChange}
+                      onDeleteClick={onDeleteClick}
+                    />
+                  ))
+                )}
+              </AnimatePresence>
             </TableBody>
           </Table>
           <ScrollBar orientation="horizontal" />
@@ -403,31 +498,69 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
 
       {/* Mobile Stacked Card View */}
       <div className="md:hidden space-y-4">
-        {leads.length === 0 ? (
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-12 shadow-sm backdrop-blur-md">
-            <div className="flex flex-col items-center justify-center gap-3 text-center">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                <Inbox className="size-7" />
+        <AnimatePresence>
+          {leads.length === 0 ? (
+            <motion.div
+              key="empty-mobile"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="rounded-2xl border border-border/60 bg-card/50 p-12 shadow-sm backdrop-blur-md"
+            >
+              <div className="flex flex-col items-center justify-center gap-3 text-center">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                  <Inbox className="size-7" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-foreground">No leads yet</p>
+                  <p className="mx-auto max-w-sm text-sm text-muted-foreground">
+                    New enquiries will appear here as soon as they arrive.
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">No leads yet</p>
-                <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-                  New enquiries will appear here as soon as they arrive.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          leads.map((lead) => (
-            <LeadCardView
-              key={lead.id}
-              lead={lead}
-              saving={savingIds.has(lead.id)}
-              onStatusChange={onStatusChange}
-            />
-          ))
-        )}
+            </motion.div>
+          ) : (
+            leads.map((lead) => (
+              <LeadCardView
+                key={lead.id}
+                lead={lead}
+                saving={savingIds.has(lead.id)}
+                onStatusChange={onStatusChange}
+                onDeleteClick={onDeleteClick}
+              />
+            ))
+          )}
+        </AnimatePresence>
       </div>
+
+      {/* Confirmation Dialog */}
+      <Dialog open={deleteId !== null} onOpenChange={(open) => { if (!open && !isDeleting) setDeleteId(null); }}>
+        <DialogContent className="sm:max-w-sm" onKeyDown={handleKeyDown}>
+          <DialogHeader>
+            <DialogTitle>Delete Lead?</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. This lead will be permanently removed.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => setDeleteId(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={handleDelete}
+            >
+              {isDeleting ? "Deleting..." : "Delete Lead"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

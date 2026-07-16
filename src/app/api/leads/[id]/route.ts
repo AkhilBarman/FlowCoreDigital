@@ -136,3 +136,43 @@ export async function PATCH(req: Request, ctx: Params) {
   return NextResponse.json({ lead: updated });
 }
 
+export async function DELETE(req: Request, ctx: Params) {
+  let user;
+  try {
+    user = await requireOrgUser();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unauthorized";
+    const status = message === "No organization" ? 403 : 401;
+    return NextResponse.json({ error: message }, { status });
+  }
+
+  const { id } = await ctx.params;
+
+  try {
+    const lead = await prisma.lead.findUnique({
+      where: { id },
+    });
+
+    if (!lead) {
+      return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+    }
+
+    if (lead.organizationId !== user.organizationId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    await prisma.lead.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting lead:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+
