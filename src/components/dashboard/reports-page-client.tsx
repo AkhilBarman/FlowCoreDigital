@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { format, parseISO } from "date-fns";
 import {
   Table,
@@ -14,14 +14,6 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -109,11 +101,27 @@ export function ReportsPageClient({
   const [activeFilter, setActiveFilter] = useState("All Time");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isExporting, setIsExporting] = useState<"excel" | "pdf" | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [lastUpdated, setLastUpdated] = useState("");
+  const exportMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLastUpdated(format(new Date(), "MMM d, yyyy h:mm a"));
   }, []);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        exportMenuRef.current &&
+        !exportMenuRef.current.contains(event.target as Node)
+      ) {
+        setExportOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [exportOpen]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -123,6 +131,7 @@ export function ReportsPageClient({
   };
 
   const handleExportExcel = async () => {
+    setExportOpen(false);
     setIsExporting("excel");
     try {
       await exportToExcel(reports, liveMetrics, newLeadsByDay);
@@ -136,6 +145,7 @@ export function ReportsPageClient({
   };
 
   const handleExportPdf = async () => {
+    setExportOpen(false);
     setIsExporting("pdf");
     try {
       await exportToPdf(reports, liveMetrics, newLeadsByDay);
@@ -236,17 +246,16 @@ export function ReportsPageClient({
             <RefreshCw className={cn("size-3.5 mr-1.5", isRefreshing && "animate-spin")} />
             Refresh
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <div className="relative" ref={exportMenuRef}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 border-border/60 bg-background/50 hover:bg-muted"
               disabled={isExporting !== null}
-              render={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 border-border/60 bg-background/50 hover:bg-muted"
-                  disabled={isExporting !== null}
-                />
-              }
+              aria-expanded={exportOpen}
+              aria-haspopup="menu"
+              onClick={() => setExportOpen((open) => !open)}
             >
               {isExporting !== null ? (
                 <Loader2 className="size-3.5 mr-1.5 animate-spin" />
@@ -255,42 +264,53 @@ export function ReportsPageClient({
               )}
               Export
               <ChevronDown className="size-3 ml-1 opacity-60" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-52">
-              <DropdownMenuLabel>Choose format</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={isExporting !== null}
-                onClick={() => {
-                  void handleExportExcel();
-                }}
-                className="cursor-pointer gap-2"
+            </Button>
+            {exportOpen ? (
+              <div
+                role="menu"
+                className="absolute right-0 z-50 mt-1.5 w-56 overflow-hidden rounded-lg border border-border/60 bg-popover p-1 text-popover-foreground shadow-md"
               >
-                <FileSpreadsheet className="size-4 text-emerald-500" />
-                <div>
-                  <p className="text-sm font-medium">Excel (.xlsx)</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    KPIs, snapshots, and enquiries
-                  </p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={isExporting !== null}
-                onClick={() => {
-                  void handleExportPdf();
-                }}
-                className="cursor-pointer gap-2"
-              >
-                <FileText className="size-4 text-rose-500" />
-                <div>
-                  <p className="text-sm font-medium">PDF Report</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Formatted A4 with all data
-                  </p>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <p className="px-2 py-1.5 text-[11px] font-medium text-muted-foreground">
+                  Choose format
+                </p>
+                <div className="my-1 h-px bg-border" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isExporting !== null}
+                  onClick={() => {
+                    void handleExportExcel();
+                  }}
+                  className="flex w-full cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <FileSpreadsheet className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                  <span>
+                    <span className="block text-sm font-medium">Excel (.xlsx)</span>
+                    <span className="block text-[10px] text-muted-foreground">
+                      KPIs, snapshots, and enquiries
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isExporting !== null}
+                  onClick={() => {
+                    void handleExportPdf();
+                  }}
+                  className="flex w-full cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <FileText className="mt-0.5 size-4 shrink-0 text-rose-500" />
+                  <span>
+                    <span className="block text-sm font-medium">PDF Report</span>
+                    <span className="block text-[10px] text-muted-foreground">
+                      Formatted A4 with all data
+                    </span>
+                  </span>
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
 
