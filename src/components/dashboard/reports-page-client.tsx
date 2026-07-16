@@ -14,14 +14,6 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -37,13 +29,8 @@ import {
   Phone,
   CheckCircle2,
   Lock,
-  FileSpreadsheet,
-  FileText,
-  ChevronDown,
-  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { exportToExcel, exportToPdf } from "@/lib/report-export";
 
 export type ReportRowSerializable = {
   id: string;
@@ -107,7 +94,6 @@ export function ReportsPageClient({
 }) {
   const [activeFilter, setActiveFilter] = useState("All Time");
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isExporting, setIsExporting] = useState<"excel" | "pdf" | null>(null);
   const [lastUpdated, setLastUpdated] = useState("");
 
   useEffect(() => {
@@ -119,24 +105,6 @@ export function ReportsPageClient({
     setTimeout(() => {
       window.location.reload();
     }, 500);
-  };
-
-  const handleExportExcel = async () => {
-    setIsExporting("excel");
-    try {
-      await exportToExcel(reports, liveMetrics, newLeadsByDay);
-    } finally {
-      setIsExporting(null);
-    }
-  };
-
-  const handleExportPdf = async () => {
-    setIsExporting("pdf");
-    try {
-      await exportToPdf(reports, liveMetrics, newLeadsByDay);
-    } finally {
-      setIsExporting(null);
-    }
   };
 
   const hasAnyLeads =
@@ -227,52 +195,14 @@ export function ReportsPageClient({
             <RefreshCw className={cn("size-3.5 mr-1.5", isRefreshing && "animate-spin")} />
             Refresh
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 border-border/60 bg-background/50 hover:bg-muted"
-                disabled={isExporting !== null}
-              >
-                {isExporting !== null ? (
-                  <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-                ) : (
-                  <Download className="size-3.5 mr-1.5" />
-                )}
-                Export
-                <ChevronDown className="size-3 ml-1 opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-                Choose format
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={handleExportExcel}
-                disabled={isExporting !== null}
-                className="cursor-pointer gap-2"
-              >
-                <FileSpreadsheet className="size-4 text-emerald-500" />
-                <div>
-                  <p className="text-sm font-medium">Excel (.xlsx)</p>
-                  <p className="text-[10px] text-muted-foreground">3 sheets — KPIs, Snapshots, Enquiries</p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={handleExportPdf}
-                disabled={isExporting !== null}
-                className="cursor-pointer gap-2"
-              >
-                <FileText className="size-4 text-rose-500" />
-                <div>
-                  <p className="text-sm font-medium">PDF Report</p>
-                  <p className="text-[10px] text-muted-foreground">Formatted A4 with all data</p>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 border-border/60 bg-background/50 hover:bg-muted"
+          >
+            <Download className="size-3.5 mr-1.5" />
+            Export
+          </Button>
         </div>
       </div>
 
