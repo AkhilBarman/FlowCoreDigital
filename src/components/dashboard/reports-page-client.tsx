@@ -24,13 +24,11 @@ import {
   Download,
   Activity,
   TrendingUp,
-  Brain,
   BarChart3,
   Mail,
   Phone,
   CheckCircle2,
   Lock,
-  Compass,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -426,71 +424,6 @@ export function ReportsPageClient({
           <div className="mt-4 pt-3.5 border-t border-border/30 text-[11px] text-muted-foreground flex items-center gap-1">
             <Lock className="size-3" />
             <span>Encrypted logs synced with CRM pipeline</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Future Placeholders Grid */}
-      <div className="border-t border-border/20 pt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-4">
-          Upcoming CRM Analytics Features
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* AI Insights Card */}
-          <div className="relative rounded-2xl border border-dashed border-border/60 bg-muted/5 p-5 shadow-xs flex flex-col justify-between min-h-[140px]">
-            <div>
-              <div className="flex items-start justify-between">
-                <h3 className="font-semibold text-foreground text-sm">AI Insights</h3>
-                <span className="text-[10px] font-semibold text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
-                  Coming Soon
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                Automated anomaly detection, predictive conversion rates, and conversational insights for your leads data.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 mt-4">
-              <Brain className="size-3.5" />
-              Powered by LLM analysis
-            </div>
-          </div>
-
-          {/* Conversion Funnel Card */}
-          <div className="relative rounded-2xl border border-dashed border-border/60 bg-muted/5 p-5 shadow-xs flex flex-col justify-between min-h-[140px]">
-            <div>
-              <div className="flex items-start justify-between">
-                <h3 className="font-semibold text-foreground text-sm">Conversion Funnel</h3>
-                <span className="text-[10px] font-semibold text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
-                  Coming Soon
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                Track conversion drops between stages: from new enquiries, to contacted, follow-ups, and customer acquisition.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 mt-4">
-              <BarChart3 className="size-3.5" />
-              Stage-by-stage diagnostics
-            </div>
-          </div>
-
-          {/* Lead Source Breakdown Card */}
-          <div className="relative rounded-2xl border border-dashed border-border/60 bg-muted/5 p-5 shadow-xs flex flex-col justify-between min-h-[140px]">
-            <div>
-              <div className="flex items-start justify-between">
-                <h3 className="font-semibold text-foreground text-sm">Lead Source Breakdown</h3>
-                <span className="text-[10px] font-semibold text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
-                  Coming Soon
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                Detailed breakdowns and visual representation of acquisition channels, conversion trends per campaign source.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 mt-4">
-              <Compass className="size-3.5" />
-              UTM and referral tracking
-            </div>
           </div>
         </div>
       </div>
