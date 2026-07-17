@@ -18,7 +18,7 @@ import {
 export default function NewOrganizationPage() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [businessType, setBusinessType] = useState("General");
+  const [businessType, setBusinessType] = useState<"Gym" | "Fitness_Studio" | "General">("General");
 
   async function onSubmit(formData: FormData) {
     setPending(true);
@@ -87,7 +87,14 @@ export default function NewOrganizationPage() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="businessType">Business Type</Label>
-          <Select value={businessType} onValueChange={(val) => setBusinessType(val as any)}>
+          <Select
+            value={businessType}
+            onValueChange={(val) => {
+              if (val === "Gym" || val === "Fitness_Studio" || val === "General") {
+                setBusinessType(val);
+              }
+            }}
+          >
             <SelectTrigger id="businessType" className="w-full">
               <SelectValue placeholder="Select business type" />
             </SelectTrigger>
