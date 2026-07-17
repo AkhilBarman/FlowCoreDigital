@@ -32,6 +32,7 @@ export const createOrganizationSchema = z.object({
   allowedEmails: z.array(z.string().email()).optional(),
   s1AutomationWebhookUrl: z.string().url().optional().nullable(),
   onboardingNotes: z.string().max(2000).optional().nullable(),
+  businessType: z.enum(["Gym", "Fitness_Studio", "General"]),
 });
 
 export const patchOrganizationSchema = z.object({
@@ -40,6 +41,7 @@ export const patchOrganizationSchema = z.object({
   allowedEmails: z.array(z.string().email()).optional(),
   s1AutomationWebhookUrl: z.string().url().nullable().optional(),
   onboardingNotes: z.string().max(2000).nullable().optional(),
+  businessType: z.enum(["Gym", "Fitness_Studio", "General"]).optional(),
 });
 
 export const patchLeadSchema = z.object({

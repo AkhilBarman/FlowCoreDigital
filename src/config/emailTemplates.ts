@@ -474,70 +474,31 @@ export function getTemplateContextForLead(
 ): EmailTemplateContext {
   const org = lead.organization;
   let businessType: BusinessType = "General";
+  if (org.businessType === "Fitness_Studio") {
+    businessType = "Fitness Studio";
+  } else if (org.businessType === "Gym") {
+    businessType = "Gym";
+  }
+
   let branding: OrganizationBranding = {};
 
-  // 1. Attempt JSON parse of onboardingNotes for explicit configuration
+  // 1. Attempt JSON parse of onboardingNotes ONLY for explicit branding configuration
   if (org.onboardingNotes) {
     try {
       const parsed = JSON.parse(org.onboardingNotes.trim());
       if (parsed && typeof parsed === "object") {
-        if (parsed.businessType) {
-          businessType = parsed.businessType as BusinessType;
-        }
         if (parsed.branding) {
           branding = parsed.branding as OrganizationBranding;
         }
       }
     } catch {
-      // Plain-text notes — proceed to heuristic detection below
+      // Plain-text notes — proceed
     }
   }
 
-  // 2. Keyword-based industry detection if still unresolved
-  if (businessType === "General") {
-    const haystack = `${org.name} ${org.onboardingNotes ?? ""}`.toLowerCase();
-
-    if (
-      haystack.includes("crossfit") ||
-      haystack.includes("fitness club") ||
-      (haystack.includes("gym") && !haystack.includes("studio"))
-    ) {
-      businessType = "Gym";
-    } else if (
-      haystack.includes("fitness studio") ||
-      haystack.includes("studio") ||
-      haystack.includes("yoga") ||
-      haystack.includes("pilates")
-    ) {
-      businessType = "Fitness Studio";
-    } else if (
-      haystack.includes("salon") ||
-      haystack.includes("spa") ||
-      haystack.includes("hair") ||
-      haystack.includes("beauty")
-    ) {
-      businessType = "Salon";
-    } else if (
-      haystack.includes("real estate") ||
-      haystack.includes("realty") ||
-      haystack.includes("properties") ||
-      haystack.includes("property")
-    ) {
-      businessType = "Real Estate";
-    } else if (
-      haystack.includes("clinic") ||
-      haystack.includes("dental") ||
-      haystack.includes("medical") ||
-      haystack.includes("health") ||
-      haystack.includes("orthodontic")
-    ) {
-      businessType = "Clinic";
-    }
-  }
-
-  // 3. Assign default primary color by industry if not already set via JSON config
+  // 2. Assign default primary color by industry if not already set via JSON config
   if (!branding.primaryColor) {
-    switch (businessType) {
+    switch (businessType as BusinessType) {
       case "Gym":
         branding.primaryColor = "#ef4444"; // Red
         break;

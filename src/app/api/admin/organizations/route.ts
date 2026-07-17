@@ -57,6 +57,7 @@ export async function POST(req: Request) {
       allowedEmails,
       s1AutomationWebhookUrl: data.s1AutomationWebhookUrl ?? null,
       onboardingNotes: data.onboardingNotes ?? null,
+      businessType: data.businessType,
     },
   });
 

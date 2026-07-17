@@ -7,10 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function NewOrganizationPage() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [businessType, setBusinessType] = useState("General");
 
   async function onSubmit(formData: FormData) {
     setPending(true);
@@ -26,6 +34,7 @@ export default function NewOrganizationPage() {
           String(formData.get("s1AutomationWebhookUrl") ?? "").trim() || null,
         onboardingNotes:
           String(formData.get("onboardingNotes") ?? "").trim() || null,
+        businessType: String(formData.get("businessType") ?? "General"),
       };
 
       const res = await fetch("/api/admin/organizations", {
@@ -75,6 +84,20 @@ export default function NewOrganizationPage() {
           <p className="text-xs text-muted-foreground">
             First Clerk user with this email is linked automatically on sign-in.
           </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="businessType">Business Type</Label>
+          <Select value={businessType} onValueChange={(val) => setBusinessType(val as any)}>
+            <SelectTrigger id="businessType" className="w-full">
+              <SelectValue placeholder="Select business type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Gym">Gym</SelectItem>
+              <SelectItem value="Fitness_Studio">Fitness Studio</SelectItem>
+              <SelectItem value="General">General</SelectItem>
+            </SelectContent>
+          </Select>
+          <input type="hidden" name="businessType" value={businessType} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="allowedEmails">Additional user emails (comma separated)</Label>

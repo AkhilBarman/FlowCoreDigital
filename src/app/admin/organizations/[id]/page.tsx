@@ -20,6 +20,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
       allowedEmails: true,
       s1AutomationWebhookUrl: true,
       onboardingNotes: true,
+      businessType: true,
       _count: { select: { leads: true, users: true, reports: true } },
     },
   });

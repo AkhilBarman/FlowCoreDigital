@@ -49,6 +49,9 @@ export async function PATCH(req: Request, ctx: Params) {
       ...(data.onboardingNotes !== undefined
         ? { onboardingNotes: data.onboardingNotes }
         : {}),
+      ...(data.businessType !== undefined
+        ? { businessType: data.businessType }
+        : {}),
     },
   });
 

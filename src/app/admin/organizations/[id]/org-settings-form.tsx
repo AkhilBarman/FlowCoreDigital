@@ -17,6 +17,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 /** Settings form only needs editable columns (not counts / slug / webhook secret). */
 export type OrganizationSettingsFormModel = Pick<
@@ -27,6 +34,7 @@ export type OrganizationSettingsFormModel = Pick<
   | "allowedEmails"
   | "s1AutomationWebhookUrl"
   | "onboardingNotes"
+  | "businessType"
 >;
 
 export function OrgSettingsForm({
@@ -39,6 +47,7 @@ export function OrgSettingsForm({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [confirmName, setConfirmName] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const [businessType, setBusinessType] = useState(organization.businessType ?? "General");
 
   const allowedEmailsInitial = useMemo(
     () => organization.allowedEmails.join(", "),
@@ -59,6 +68,7 @@ export function OrgSettingsForm({
           String(formData.get("s1AutomationWebhookUrl") ?? "").trim() || null,
         onboardingNotes:
           String(formData.get("onboardingNotes") ?? "").trim() || null,
+        businessType: String(formData.get("businessType") ?? "General"),
       };
 
       const res = await fetch(`/api/admin/organizations/${organization.id}`, {
@@ -110,7 +120,7 @@ export function OrgSettingsForm({
       <form action={onSubmit} className="space-y-5 rounded-xl border bg-card p-4 sm:p-6">
         <div className="text-sm font-medium">Organization settings</div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="name">Business name</Label>
             <Input id="name" name="name" required defaultValue={organization.name} />
@@ -124,6 +134,20 @@ export function OrgSettingsForm({
               required
               defaultValue={organization.ownerEmail}
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="businessType">Business Type</Label>
+            <Select value={businessType} onValueChange={(val) => setBusinessType(val as any)}>
+              <SelectTrigger id="businessType" className="w-full">
+                <SelectValue placeholder="Select business type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Gym">Gym</SelectItem>
+                <SelectItem value="Fitness_Studio">Fitness Studio</SelectItem>
+                <SelectItem value="General">General</SelectItem>
+              </SelectContent>
+            </Select>
+            <input type="hidden" name="businessType" value={businessType} />
           </div>
         </div>
 
