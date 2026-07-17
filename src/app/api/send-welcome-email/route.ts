@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { validateSenderAuth, sendMailThroughGmail } from "@/lib/email-engine";
+import { getTemplateContextForLead, generateWelcomeEmail } from "@/config/emailTemplates";
 
 export const runtime = "nodejs";
 
@@ -59,19 +60,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 6. Build the welcome email template
+    // 6. Build the welcome email template using centralized system
+    const context = getTemplateContextForLead(lead);
+    const { subject, html: bodyHtml } = generateWelcomeEmail(context);
     const orgName = lead.organization.name;
-    const subject = `Welcome to ${orgName}!`;
-    const bodyHtml = `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #333333; background-color: #ffffff;">
-        <h2 style="color: #111111; font-size: 20px; font-weight: 600; margin-top: 0; margin-bottom: 16px;">Hello ${lead.name},</h2>
-        <p style="margin-top: 0; margin-bottom: 16px; font-size: 15px;">Thank you for reaching out to <strong>${orgName}</strong>!</p>
-        <p style="margin-top: 0; margin-bottom: 24px; font-size: 15px;">We have received your enquiry regarding <strong>${lead.serviceInterested}</strong>. Our team is reviewing your information and will be in touch with you shortly.</p>
-        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 24px 0;" />
-        <p style="font-size: 12px; color: #888888; margin-top: 0; margin-bottom: 20px; line-height: 1.5;">This is an automated notification. If you did not request this info, you can safely ignore this message.</p>
-        <p style="font-size: 15px; font-weight: 600; margin-top: 0; margin-bottom: 0;">Best regards,<br/>The ${orgName} Team</p>
-      </div>
-    `;
 
     // 7. Send the email using the Gmail REST API (handles refresh automatically)
     const messageId = await sendMailThroughGmail(
