@@ -13,6 +13,9 @@ import { buttonVariants } from "@/components/ui/button";
 
 const links = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/leads", label: "Leads" },
+  { href: "/dashboard/reports", label: "Reports" },
+  { href: "/dashboard/settings", label: "Settings" },
 ] as const;
 
 export const DashboardChrome = memo(function DashboardChrome({
