@@ -1,4 +1,5 @@
 import type { Lead, Organization } from "@prisma/client";
+import { sanitizeHtml } from "@/lib/security";
 
 export interface OrganizationBranding {
   primaryColor?: string; // Hex color (e.g. "#4F46E5")
@@ -520,9 +521,9 @@ export function getTemplateContextForLead(
   }
 
   return {
-    leadName: lead.name,
-    serviceInterested: lead.serviceInterested || "our services",
-    organizationName: org.name,
+    leadName: sanitizeHtml(lead.name),
+    serviceInterested: sanitizeHtml(lead.serviceInterested || "our services"),
+    organizationName: sanitizeHtml(org.name),
     organizationBranding: branding,
     businessType,
   };

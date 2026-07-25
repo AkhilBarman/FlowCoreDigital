@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { timingSafeCompare } from "@/lib/security";
 
 export type AuthResult =
   | { ok: true; type: "global" }
@@ -14,13 +15,13 @@ export async function validateSenderAuth(req: Request): Promise<AuthResult> {
   const apiKeyQuery = url.searchParams.get("apiKey");
   
   const makeApiKey = process.env.MAKE_API_KEY;
-  const apiKeyHeader = req.headers.get("x-make-api-key") || req.headers.get("Authorization")?.replace("Bearer ", "");
+  const apiKeyHeader = req.headers.get("x-make-api-key") || req.headers.get("x-api-key") || req.headers.get("Authorization")?.replace("Bearer ", "");
   
   // 1. Check global scheduler authentication key (Make.com Scheduler)
   if (
     makeApiKey &&
-    ((apiKeyQuery && apiKeyQuery === makeApiKey) ||
-     (apiKeyHeader && apiKeyHeader === makeApiKey))
+    ((apiKeyQuery && timingSafeCompare(apiKeyQuery, makeApiKey)) ||
+     (apiKeyHeader && timingSafeCompare(apiKeyHeader, makeApiKey)))
   ) {
     return { ok: true, type: "global" };
   }
@@ -34,7 +35,7 @@ export async function validateSenderAuth(req: Request): Promise<AuthResult> {
       where: { slug },
       select: { id: true, webhookSecret: true },
     });
-    if (org && org.webhookSecret === secret) {
+    if (org && timingSafeCompare(org.webhookSecret, secret)) {
       return { ok: true, type: "org", orgId: org.id };
     }
   }

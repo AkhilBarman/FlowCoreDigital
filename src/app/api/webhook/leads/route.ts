@@ -9,6 +9,7 @@ import {
 } from "@/lib/inbound-lead";
 import { prisma } from "@/lib/prisma";
 import { inboundLeadSchema } from "@/lib/validations";
+import { checkRateLimit, getClientIp, rateLimitExceededResponse, timingSafeCompare } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,12 @@ export function OPTIONS() {
 
 /** Protected server-to-server ingestion (Make, backends) — requires webhook headers. */
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(`webhook-leads:${clientIp}`, 30, 60 * 1000);
+  if (!rateCheck.allowed) {
+    return rateLimitExceededResponse(rateCheck.resetMs);
+  }
+
   const slug = req.headers.get("x-flowcore-organization-slug");
   const secret = req.headers.get("x-flowcore-webhook-secret");
 
@@ -29,7 +36,7 @@ export async function POST(req: Request) {
   }
 
   const org = await prisma.organization.findUnique({ where: { slug } });
-  if (!org || org.webhookSecret !== secret) {
+  if (!org || !timingSafeCompare(org.webhookSecret, secret)) {
     return webhookCorsJsonResponse({ error: "Invalid credentials" }, { status: 401 });
   }
 

@@ -3,6 +3,7 @@ import { requireOrgUser } from "@/lib/user-sync";
 import { patchLeadSchema } from "@/lib/validations";
 import { updateLeadForOrganization } from "@/lib/leads-service";
 import { prisma } from "@/lib/prisma";
+import { timingSafeCompare } from "@/lib/security";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -10,9 +11,14 @@ export async function GET(req: Request, ctx: Params) {
   const { id } = await ctx.params;
 
   // Secure Make.com API authentication
-  const apiKey = req.headers.get("x-api-key");
+  const apiKey =
+    req.headers.get("x-api-key") ||
+    req.headers.get("x-make-api-key") ||
+    new URL(req.url).searchParams.get("apiKey");
 
-  if (apiKey !== process.env.MAKE_API_KEY) {
+  const expectedKey = process.env.MAKE_API_KEY;
+
+  if (!expectedKey || !timingSafeCompare(apiKey, expectedKey)) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }

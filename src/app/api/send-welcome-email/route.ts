@@ -2,11 +2,18 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { validateSenderAuth, sendMailThroughGmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateWelcomeEmail } from "@/config/emailTemplates";
+import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateCheck = checkRateLimit(`welcome-email:${clientIp}`, 15, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.resetMs);
+    }
+
     // 1. Authenticate caller (supports global key & org secrets)
     const authResult = await validateSenderAuth(req);
     if (!authResult.ok) {
@@ -87,7 +94,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[api:send-welcome-email] Unexpected error:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: "Internal Server Error", details: errorMessage }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

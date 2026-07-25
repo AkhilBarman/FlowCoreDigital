@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { upsertDailyReportsForUtcDate } from "@/lib/reports-service";
+import { timingSafeCompare } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
     ? authHeader.slice("Bearer ".length)
     : null;
 
-  if (!secret || bearer !== secret) {
+  if (!secret || !timingSafeCompare(bearer, secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

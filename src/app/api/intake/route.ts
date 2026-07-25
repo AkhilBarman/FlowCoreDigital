@@ -5,6 +5,7 @@ import {
 } from "@/lib/inbound-lead";
 import { prisma } from "@/lib/prisma";
 import { publicIntakeSchema } from "@/lib/validations";
+import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -15,6 +16,12 @@ export function OPTIONS() {
 
 /** Public lead intake — organizationSlug + lead fields in JSON body (no webhook secret). */
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(`intake:${clientIp}`, 30, 60 * 1000);
+  if (!rateCheck.allowed) {
+    return rateLimitExceededResponse(rateCheck.resetMs);
+  }
+
   let json: unknown;
   try {
     json = await req.json();

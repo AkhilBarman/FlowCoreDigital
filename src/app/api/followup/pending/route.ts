@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { LeadStatus } from "@prisma/client";
+import { checkRateLimit, getClientIp, rateLimitExceededResponse, timingSafeCompare } from "@/lib/security";
 
 export async function GET(req: Request) {
   try {
-    // API key validation
+    const clientIp = getClientIp(req);
+    const rateCheck = checkRateLimit(`pending-followup:${clientIp}`, 20, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.resetMs);
+    }
+
+    // API key validation (Header first, fallback to query string for backward compat)
     const apiKey =
+      req.headers.get("x-api-key") ||
+      req.headers.get("x-make-api-key") ||
       new URL(req.url).searchParams.get("apiKey");
 
-    if (apiKey !== process.env.MAKE_API_KEY) {
+    const expectedKey = process.env.MAKE_API_KEY;
+
+    if (!expectedKey || !timingSafeCompare(apiKey, expectedKey)) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }

@@ -3,11 +3,18 @@ import { prisma } from "@/lib/prisma";
 import { LeadStatus } from "@prisma/client";
 import { validateSenderAuth, sendMailThroughGmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateDay1Followup, generateDay3Followup } from "@/config/emailTemplates";
+import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateCheck = checkRateLimit(`followup-email:${clientIp}`, 15, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return rateLimitExceededResponse(rateCheck.resetMs);
+    }
+
     // 1. Authenticate caller
     const authResult = await validateSenderAuth(req);
     if (!authResult.ok) {
@@ -117,7 +124,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[api:send-followup-email] Unexpected error:", error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: "Internal Server Error", details: errorMessage }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
