@@ -4,6 +4,7 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
+  "/sso-callback(.*)",
   "/api/webhook/leads",
   "/api/intake",
   "/api/cron/daily-reports",
@@ -38,11 +39,8 @@ export default clerkMiddleware(
 
 export const config = {
   matcher: [
-    // Clerk auto-proxy on *.vercel.app (live keys) serves clerk-js/ui from /__clerk/*.
-    // Those URLs end in .js — they must not be excluded by the static-file skip below.
     "/__clerk/:path*",
-    "/((?!.+\\.[\\w]+$|_next).*)",
-    "/",
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jwt|webp|png|jpg|jpeg|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],
 };
