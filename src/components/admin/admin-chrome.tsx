@@ -16,7 +16,6 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
 
   const links = [
     { href: "/admin", label: "Organizations" },
-    { href: "/admin/organizations/new", label: "New organization" },
   ] as const;
 
   return (
