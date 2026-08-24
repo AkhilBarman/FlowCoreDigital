@@ -59,19 +59,17 @@ export const DashboardChrome = memo(function DashboardChrome({
                   l.href === "/dashboard"
                     ? pathname === "/dashboard"
                     : pathname.startsWith(l.href);
-                const disabled = !hasOrg && l.href !== "/dashboard";
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
-                    prefetch={!disabled}
+                    prefetch={true}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,box-shadow] duration-150 will-change-transform",
                       active
                         ? "bg-muted/95 text-foreground shadow-sm ring-1 ring-border/60"
                         : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-                      disabled && "pointer-events-none opacity-35",
                     )}
                   >
                     {l.label}
@@ -117,19 +115,17 @@ export const DashboardChrome = memo(function DashboardChrome({
                   l.href === "/dashboard"
                     ? pathname === "/dashboard"
                     : pathname.startsWith(l.href);
-                const disabled = !hasOrg && l.href !== "/dashboard";
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
-                    prefetch={!disabled}
+                    prefetch={true}
                     onClick={closeMobile}
                     className={cn(
                       "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150",
                       active
                         ? "bg-muted text-foreground ring-1 ring-border/50"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                      disabled && "pointer-events-none opacity-35",
                     )}
                   >
                     {l.label}
