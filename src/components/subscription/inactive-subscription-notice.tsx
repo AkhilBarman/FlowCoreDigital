@@ -1,6 +1,9 @@
 "use client";
 
-import { AlertTriangle, Mail, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowLeft, Mail, ShieldCheck } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * Shown when a client's organization subscription is SUSPENDED or access is
@@ -62,15 +65,27 @@ export function InactiveSubscriptionNotice() {
               </p>
             </div>
 
-            {/* CTA */}
-            <a
-              id="contact-support-btn"
-              href="mailto:support@flowcoredigital.com?subject=Account%20Reactivation%20Request"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-6 py-3 text-sm font-medium text-yellow-300 transition-all duration-200 hover:border-yellow-400/50 hover:bg-yellow-500/20 hover:text-yellow-200 focus:outline-none focus:ring-2 focus:ring-yellow-500/40"
-            >
-              <Mail className="h-4 w-4" />
-              Contact Support
-            </a>
+            {/* CTAs */}
+            <div className="flex w-full flex-col gap-3">
+              <a
+                id="contact-support-btn"
+                href="mailto:support@flowcoredigital.com?subject=Account%20Reactivation%20Request"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-6 py-3 text-sm font-medium text-yellow-300 transition-all duration-200 hover:border-yellow-400/50 hover:bg-yellow-500/20 hover:text-yellow-200 focus:outline-none focus:ring-2 focus:ring-yellow-500/40"
+              >
+                <Mail className="h-4 w-4" />
+                Contact Support
+              </a>
+              <Link
+                href="/"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "default" }),
+                  "w-full gap-2 border-border/60 bg-background/50",
+                )}
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to landing page
+              </Link>
+            </div>
 
             {/* Footer note */}
             <p className="mt-5 text-xs text-muted-foreground/70">
