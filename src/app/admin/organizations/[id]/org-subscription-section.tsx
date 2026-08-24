@@ -355,7 +355,7 @@ export function OrgSubscriptionSection({
           <DialogHeader>
             <DialogTitle>Mark Subscription Past Due</DialogTitle>
             <DialogDescription className="pt-2 text-muted-foreground">
-              Mark this organization's subscription as past due?
+              Mark this organization&apos;s subscription as past due?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
@@ -405,7 +405,7 @@ export function OrgSubscriptionSection({
             <DialogDescription className="pt-2 text-muted-foreground">
               {status === SubscriptionStatus.PAST_DUE
                 ? "Mark subscription as paid and reactivate organization?"
-                : "Reactivate this organization's subscription?"}
+                : "Reactivate this organization&apos;s subscription?"}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4">
@@ -429,7 +429,7 @@ export function OrgSubscriptionSection({
           <DialogHeader>
             <DialogTitle>Edit Subscription Dates</DialogTitle>
             <DialogDescription>
-              Manually adjust subscription lifecycle dates. Editing dates will not change the organization's subscription status.
+              Manually adjust subscription lifecycle dates. Editing dates will not change the organization&apos;s subscription status.
             </DialogDescription>
           </DialogHeader>
 
