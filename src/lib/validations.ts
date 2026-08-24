@@ -1,4 +1,4 @@
-import { LeadStatus } from "@prisma/client";
+import { LeadStatus, SubscriptionPlan, SubscriptionStatus } from "@prisma/client";
 import { z } from "zod";
 
 export const inboundLeadSchema = z.object({
@@ -33,6 +33,8 @@ export const createOrganizationSchema = z.object({
   s1AutomationWebhookUrl: z.string().url().optional().nullable(),
   onboardingNotes: z.string().max(2000).optional().nullable(),
   businessType: z.enum(["Gym", "Fitness_Studio", "General"]),
+  subscriptionPlan: z.nativeEnum(SubscriptionPlan).optional(),
+  subscriptionStatus: z.nativeEnum(SubscriptionStatus).optional(),
 });
 
 export const patchOrganizationSchema = z.object({
@@ -42,6 +44,8 @@ export const patchOrganizationSchema = z.object({
   s1AutomationWebhookUrl: z.string().url().nullable().optional(),
   onboardingNotes: z.string().max(2000).nullable().optional(),
   businessType: z.enum(["Gym", "Fitness_Studio", "General"]).optional(),
+  subscriptionPlan: z.nativeEnum(SubscriptionPlan).optional(),
+  subscriptionStatus: z.nativeEnum(SubscriptionStatus).optional(),
 });
 
 export const patchLeadSchema = z.object({

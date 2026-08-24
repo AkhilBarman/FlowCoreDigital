@@ -37,6 +37,18 @@ enum BusinessType {
   General
 }
 
+enum SubscriptionPlan {
+  GROWTH
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  EXPIRED
+}
+
 model Organization {
   id                 String    @id @default(cuid())
   name               String
@@ -47,6 +59,13 @@ model Organization {
   s1AutomationWebhookUrl String?
   onboardingNotes    String?
   businessType       BusinessType @default(General)
+  subscriptionPlan       SubscriptionPlan   @default(GROWTH)
+  subscriptionStatus     SubscriptionStatus @default(TRIAL)
+  subscriptionStartedAt  DateTime?          @default(now())
+  subscriptionExpiresAt  DateTime?
+  paymentDueAt           DateTime?
+  pastDueSince           DateTime?
+  suspendedAt            DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   users              User[]

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
+import { SubscriptionPlan, SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createOrganizationSchema } from "@/lib/validations";
 import { requireSuperAdmin } from "@/lib/user-sync";
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
       s1AutomationWebhookUrl: data.s1AutomationWebhookUrl ?? null,
       onboardingNotes: data.onboardingNotes ?? null,
       businessType: data.businessType,
+      subscriptionPlan: data.subscriptionPlan ?? SubscriptionPlan.GROWTH,
+      subscriptionStatus: data.subscriptionStatus ?? SubscriptionStatus.TRIAL,
+      subscriptionStartedAt: new Date(),
     },
   });
 
