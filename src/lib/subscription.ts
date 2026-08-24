@@ -48,7 +48,7 @@ function formatDateString(d: Date): string {
  * - TRIAL: "Trial period is currently active. Activate the subscription when the client begins their paid plan."
  * - ACTIVE: "Subscription is active until [formatted expiry date]."
  * - PAST_DUE: "Payment is overdue. The subscription has been marked as past due since [formatted date]."
- * - SUSPENDED: "This organization's subscription is currently suspended. Access enforcement will be added in Part 3."
+ * - SUSPENDED: "This organization's subscription is currently suspended."
  * - EXPIRED: "This subscription expired on [formatted expiry date]. Reactivate or extend the subscription to continue."
  */
 export function evaluateSubscriptionStatus(
@@ -71,7 +71,7 @@ export function evaluateSubscriptionStatus(
       isInGracePeriod: false,
       gracePeriodEndsAt: null,
       daysRemainingInGracePeriod: null,
-      reason: "This organization's subscription is currently suspended. Access enforcement will be added in Part 3.",
+      reason: "This organization's subscription is currently suspended.",
     };
   }
 
@@ -245,4 +245,75 @@ export function isSubscriptionActive(
   referenceDateInput?: Date | string
 ): boolean {
   return evaluateSubscriptionStatus(org, referenceDateInput).isAccessAllowed;
+}
+
+/**
+ * Computes what status the organization SHOULD be transitioned to based on
+ * the current date vs subscription dates. Returns null if no change is needed.
+ *
+ * This is used by the scheduled cron job to evaluate and automatically
+ * transition organization statuses (TRIAL/ACTIVE -> EXPIRED, PAST_DUE/EXPIRED -> SUSPENDED).
+ *
+ * The logic is idempotent: only computes a transition if the DB status would
+ * change, and only sets suspendedAt if transitioning TO SUSPENDED.
+ */
+export interface StatusTransition {
+  newStatus: SubscriptionStatus;
+  setSuspendedAt: boolean;
+}
+
+export function computeRequiredStatusTransition(
+  org: SubscriptionOrgInput,
+  referenceDateInput?: Date | string
+): StatusTransition | null {
+  const now = parseDate(referenceDateInput) ?? new Date();
+  const currentStatus = (org.subscriptionStatus as SubscriptionStatus) ?? SubscriptionStatus.TRIAL;
+
+  // SUSPENDED: no automatic transitions - only Super Admin can reactivate
+  if (currentStatus === SubscriptionStatus.SUSPENDED) return null;
+
+  const subscriptionExpiresAt = parseDate(org.subscriptionExpiresAt);
+  const pastDueSince = parseDate(org.pastDueSince);
+
+  // TRIAL: if expiry is set and has passed -> EXPIRED
+  if (currentStatus === SubscriptionStatus.TRIAL) {
+    if (subscriptionExpiresAt && now.getTime() > subscriptionExpiresAt.getTime()) {
+      return { newStatus: SubscriptionStatus.EXPIRED, setSuspendedAt: false };
+    }
+    return null;
+  }
+
+  // ACTIVE: check if expiry passed -> EXPIRED
+  if (currentStatus === SubscriptionStatus.ACTIVE) {
+    if (subscriptionExpiresAt && now.getTime() > subscriptionExpiresAt.getTime()) {
+      return { newStatus: SubscriptionStatus.EXPIRED, setSuspendedAt: false };
+    }
+    return null;
+  }
+
+  // PAST_DUE: check if grace period (5 days from pastDueSince or expiresAt) has ended -> SUSPENDED
+  if (currentStatus === SubscriptionStatus.PAST_DUE) {
+    const baseDate = pastDueSince ?? subscriptionExpiresAt;
+    if (baseDate) {
+      const gracePeriodEndsAt = new Date(baseDate.getTime() + GRACE_PERIOD_MS);
+      if (now.getTime() > gracePeriodEndsAt.getTime()) {
+        return { newStatus: SubscriptionStatus.SUSPENDED, setSuspendedAt: true };
+      }
+    }
+    return null;
+  }
+
+  // EXPIRED: check if grace period (5 days from expiresAt) has ended -> SUSPENDED
+  if (currentStatus === SubscriptionStatus.EXPIRED) {
+    const baseDate = subscriptionExpiresAt ?? parseDate(org.paymentDueAt);
+    if (baseDate) {
+      const gracePeriodEndsAt = new Date(baseDate.getTime() + GRACE_PERIOD_MS);
+      if (now.getTime() > gracePeriodEndsAt.getTime()) {
+        return { newStatus: SubscriptionStatus.SUSPENDED, setSuspendedAt: true };
+      }
+    }
+    return null;
+  }
+
+  return null;
 }

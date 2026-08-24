@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { UserRole } from "@prisma/client";
 import { syncAppUser } from "@/lib/user-sync";
 import {
   Card,
@@ -30,10 +28,6 @@ function AdminAccessNotice() {
 
 export default async function DashboardHomePage({ searchParams }: DashboardPageProps) {
   const [{ notice }, user] = await Promise.all([searchParams, syncAppUser()]);
-
-  if (user?.role === UserRole.SUPER_ADMIN) {
-    redirect("/admin");
-  }
 
   const showAdminAccessDenied = notice === "admin_access";
   const noticeEl = showAdminAccessDenied ? <AdminAccessNotice /> : null;

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
-import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import {
@@ -21,9 +20,6 @@ export async function ReportsContent() {
   const user = await syncAppUser();
   if (!user) {
     redirect("/sign-in");
-  }
-  if (user.role === UserRole.SUPER_ADMIN) {
-    redirect("/admin");
   }
   if (!user.organizationId) {
     return (

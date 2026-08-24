@@ -4,7 +4,8 @@ export type SubscriptionAuditAction =
   | "SUBSCRIPTION_MARKED_PAST_DUE"
   | "SUBSCRIPTION_SUSPENDED"
   | "SUBSCRIPTION_REACTIVATED"
-  | "SUBSCRIPTION_UPDATED";
+  | "SUBSCRIPTION_UPDATED"
+  | "SUBSCRIPTION_AUTO_EVALUATED";
 
 export interface AuditLogPayload {
   action: SubscriptionAuditAction;

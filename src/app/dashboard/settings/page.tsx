@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Mail, CheckCircle2, AlertTriangle, ShieldCheck, LogOut } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { UserRole } from "@prisma/client";
 import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
 import { Button } from "@/components/ui/button";
@@ -77,10 +76,6 @@ async function SettingsContent({
 
   if (!user) {
     redirect("/sign-in");
-  }
-
-  if (user.role === UserRole.SUPER_ADMIN) {
-    redirect("/admin");
   }
 
   if (!user.organizationId) {
