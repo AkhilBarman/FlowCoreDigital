@@ -61,7 +61,9 @@ export async function POST(req: Request) {
       businessType: data.businessType,
       subscriptionPlan: data.subscriptionPlan ?? SubscriptionPlan.GROWTH,
       subscriptionStatus: data.subscriptionStatus ?? SubscriptionStatus.TRIAL,
-      subscriptionStartedAt: new Date(),
+      subscriptionStartedAt: data.subscriptionStartedAt ? new Date(data.subscriptionStartedAt) : new Date(),
+      subscriptionExpiresAt: data.subscriptionExpiresAt ? new Date(data.subscriptionExpiresAt) : null,
+      paymentDueAt: data.paymentDueAt ? new Date(data.paymentDueAt) : null,
     },
   });
 

@@ -23,6 +23,9 @@ export default function NewOrganizationPage() {
   async function onSubmit(formData: FormData) {
     setPending(true);
     try {
+      const expiresRaw = String(formData.get("subscriptionExpiresAt") ?? "").trim();
+      const paymentRaw = String(formData.get("paymentDueAt") ?? "").trim();
+
       const payload = {
         name: String(formData.get("name") ?? ""),
         ownerEmail: String(formData.get("ownerEmail") ?? ""),
@@ -35,6 +38,8 @@ export default function NewOrganizationPage() {
         onboardingNotes:
           String(formData.get("onboardingNotes") ?? "").trim() || null,
         businessType: String(formData.get("businessType") ?? "General"),
+        subscriptionExpiresAt: expiresRaw ? new Date(expiresRaw).toISOString() : null,
+        paymentDueAt: paymentRaw ? new Date(paymentRaw).toISOString() : null,
       };
 
       const res = await fetch("/api/admin/organizations", {
@@ -126,6 +131,35 @@ export default function NewOrganizationPage() {
             FlowCore POSTs new leads here after public intake saves to the database.
           </p>
         </div>
+        <div className="rounded-lg border bg-muted/20 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Default Subscription Settings</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              🟡 Trial (Growth — $39/mo)
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="subscriptionExpiresAt" className="text-xs">Initial Expiry Date (Optional)</Label>
+              <Input
+                id="subscriptionExpiresAt"
+                name="subscriptionExpiresAt"
+                type="datetime-local"
+                className="text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentDueAt" className="text-xs">Payment Due Date (Optional)</Label>
+              <Input
+                id="paymentDueAt"
+                name="paymentDueAt"
+                type="datetime-local"
+                className="text-xs"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-2">
           <Label htmlFor="onboardingNotes">Onboarding notes (internal)</Label>
           <Textarea id="onboardingNotes" name="onboardingNotes" rows={4} />

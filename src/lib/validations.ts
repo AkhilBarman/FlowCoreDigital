@@ -35,6 +35,9 @@ export const createOrganizationSchema = z.object({
   businessType: z.enum(["Gym", "Fitness_Studio", "General"]),
   subscriptionPlan: z.nativeEnum(SubscriptionPlan).optional(),
   subscriptionStatus: z.nativeEnum(SubscriptionStatus).optional(),
+  subscriptionStartedAt: z.string().datetime().optional().nullable(),
+  subscriptionExpiresAt: z.string().datetime().optional().nullable(),
+  paymentDueAt: z.string().datetime().optional().nullable(),
 });
 
 export const patchOrganizationSchema = z.object({
@@ -53,3 +56,18 @@ export const patchLeadSchema = z.object({
   joined: z.boolean().optional(),
   lastFollowUpAt: z.string().datetime().optional().nullable(),
 });
+
+export const patchSubscriptionSchema = z.object({
+  subscriptionPlan: z.nativeEnum(SubscriptionPlan).optional(),
+  subscriptionStatus: z.nativeEnum(SubscriptionStatus).optional(),
+  subscriptionStartedAt: z.string().datetime().optional().nullable(),
+  subscriptionExpiresAt: z.string().datetime().optional().nullable(),
+  paymentDueAt: z.string().datetime().optional().nullable(),
+  pastDueSince: z.string().datetime().optional().nullable(),
+  suspendedAt: z.string().datetime().optional().nullable(),
+});
+
+export const extendSubscriptionSchema = z.object({
+  days: z.number().int().positive().optional().default(30),
+});
+

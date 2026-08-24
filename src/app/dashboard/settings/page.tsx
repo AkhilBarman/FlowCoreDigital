@@ -8,6 +8,7 @@ import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-v
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WebsiteIntegration } from "./website-integration";
+import { ClientSubscriptionCard } from "./client-subscription-card";
 
 export const dynamic = "force-dynamic";
 
@@ -102,7 +103,16 @@ async function SettingsContent({
     prisma.organization.findUnique({
       where: { id: user.organizationId },
       select: {
+        id: true,
+        name: true,
         slug: true,
+        subscriptionPlan: true,
+        subscriptionStatus: true,
+        subscriptionStartedAt: true,
+        subscriptionExpiresAt: true,
+        paymentDueAt: true,
+        pastDueSince: true,
+        suspendedAt: true,
       },
     }),
   ]);
@@ -110,6 +120,8 @@ async function SettingsContent({
   return (
     <div className="space-y-6 sm:space-y-8 w-full max-w-full">
       <StatusMessage success={success} error={error} />
+
+      {org && <ClientSubscriptionCard organization={org} />}
 
       <div className="grid gap-6 md:grid-cols-2 lg:gap-8 w-full max-w-full">
         {/* Email Delivery Card */}

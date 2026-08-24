@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { buttonVariants } from "@/components/ui/button";
 import { OrgSettingsForm } from "./org-settings-form";
+import { OrgSubscriptionSection } from "./org-subscription-section";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,6 +22,13 @@ export default async function OrganizationDetailPage({ params }: Props) {
       s1AutomationWebhookUrl: true,
       onboardingNotes: true,
       businessType: true,
+      subscriptionPlan: true,
+      subscriptionStatus: true,
+      subscriptionStartedAt: true,
+      subscriptionExpiresAt: true,
+      paymentDueAt: true,
+      pastDueSince: true,
+      suspendedAt: true,
       _count: { select: { leads: true, users: true, reports: true } },
     },
   });
@@ -49,6 +57,8 @@ export default async function OrganizationDetailPage({ params }: Props) {
           View leads for this organization
         </Link>
       </div>
+
+      <OrgSubscriptionSection organization={organization} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border bg-card p-4 sm:p-5">
