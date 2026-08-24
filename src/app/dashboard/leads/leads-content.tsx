@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
+import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 
