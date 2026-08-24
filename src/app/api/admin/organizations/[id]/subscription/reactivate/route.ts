@@ -26,9 +26,14 @@ export async function POST(req: Request, { params }: Props) {
 
   const now = new Date();
 
+  let subscriptionStartedAt = existingOrg.subscriptionStartedAt ?? now;
   let subscriptionExpiresAt = existingOrg.subscriptionExpiresAt;
+  let paymentDueAt = existingOrg.paymentDueAt;
+
   if (!subscriptionExpiresAt || subscriptionExpiresAt <= now) {
+    subscriptionStartedAt = now;
     subscriptionExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    paymentDueAt = subscriptionExpiresAt;
   }
 
   const updatedOrg = await prisma.organization.update({
@@ -37,8 +42,9 @@ export async function POST(req: Request, { params }: Props) {
       subscriptionStatus: SubscriptionStatus.ACTIVE,
       pastDueSince: null,
       suspendedAt: null,
+      subscriptionStartedAt,
       subscriptionExpiresAt,
-      paymentDueAt: subscriptionExpiresAt,
+      paymentDueAt,
     },
   });
 
@@ -47,6 +53,8 @@ export async function POST(req: Request, { params }: Props) {
     organizationId: id,
     adminEmail: user.email,
     metadata: {
+      previousStatus: existingOrg.subscriptionStatus,
+      newStatus: SubscriptionStatus.ACTIVE,
       subscriptionExpiresAt,
     },
   });

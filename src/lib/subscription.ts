@@ -29,17 +29,27 @@ function parseDate(val?: Date | string | null): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
+function formatDateString(d: Date): string {
+  return d.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 /**
  * Pure server-side evaluation of an organization's subscription status.
  *
- * Rules:
- * - TRIAL: Allowed while subscription/trial period is valid (or within 5-day grace period if expired).
- * - ACTIVE: Allowed while subscription is valid (or within 5-day grace period if expired).
- * - PAST_DUE: Allowed during 5-day grace period from pastDueSince / paymentDueAt.
- * - SUSPENDED: Not eligible for normal organization access.
- * - EXPIRED: Allowed during 5-day grace period from subscriptionExpiresAt / paymentDueAt. Not allowed after.
+ * Statuses and dates remain separate concepts:
+ * - Having dates on a TRIAL org does NOT automatically change status to ACTIVE.
+ * - Editing dates alone does NOT automatically change status.
  *
- * Idempotent, side-effect free, uses server-side Date math.
+ * Evaluation Reasons:
+ * - TRIAL: "Trial period is currently active. Activate the subscription when the client begins their paid plan."
+ * - ACTIVE: "Subscription is active until [formatted expiry date]."
+ * - PAST_DUE: "Payment is overdue. The subscription has been marked as past due since [formatted date]."
+ * - SUSPENDED: "This organization's subscription is currently suspended. Access enforcement will be added in Part 3."
+ * - EXPIRED: "This subscription expired on [formatted expiry date]. Reactivate or extend the subscription to continue."
  */
 export function evaluateSubscriptionStatus(
   org: SubscriptionOrgInput,
@@ -52,7 +62,6 @@ export function evaluateSubscriptionStatus(
 
   const subscriptionExpiresAt = parseDate(org.subscriptionExpiresAt);
   const pastDueSince = parseDate(org.pastDueSince);
-  const paymentDueAt = parseDate(org.paymentDueAt);
 
   if (status === SubscriptionStatus.SUSPENDED) {
     return {
@@ -62,11 +71,28 @@ export function evaluateSubscriptionStatus(
       isInGracePeriod: false,
       gracePeriodEndsAt: null,
       daysRemainingInGracePeriod: null,
-      reason: "Organization subscription is suspended.",
+      reason: "This organization's subscription is currently suspended. Access enforcement will be added in Part 3.",
+    };
+  }
+
+  if (status === SubscriptionStatus.TRIAL) {
+    return {
+      status,
+      plan,
+      isAccessAllowed: true,
+      isInGracePeriod: false,
+      gracePeriodEndsAt: null,
+      daysRemainingInGracePeriod: null,
+      reason: "Trial period is currently active. Activate the subscription when the client begins their paid plan.",
     };
   }
 
   if (status === SubscriptionStatus.ACTIVE) {
+    const formattedExpiry = subscriptionExpiresAt ? formatDateString(subscriptionExpiresAt) : null;
+    const reasonText = formattedExpiry
+      ? `Subscription is active until ${formattedExpiry}.`
+      : "Subscription is active.";
+
     if (!subscriptionExpiresAt || now.getTime() <= subscriptionExpiresAt.getTime()) {
       return {
         status,
@@ -75,7 +101,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: false,
         gracePeriodEndsAt: null,
         daysRemainingInGracePeriod: null,
-        reason: "Subscription is active.",
+        reason: reasonText,
       };
     }
 
@@ -91,7 +117,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: true,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: daysRemaining,
-        reason: "Subscription period has ended but organization is within the 5-day grace period.",
+        reason: `Subscription period ended on ${formattedExpiry} but organization is within the 5-day grace period.`,
       };
     } else {
       return {
@@ -101,55 +127,19 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: false,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: 0,
-        reason: "Subscription period has ended and the 5-day grace period has expired.",
-      };
-    }
-  }
-
-  if (status === SubscriptionStatus.TRIAL) {
-    if (!subscriptionExpiresAt || now.getTime() <= subscriptionExpiresAt.getTime()) {
-      return {
-        status,
-        plan,
-        isAccessAllowed: true,
-        isInGracePeriod: false,
-        gracePeriodEndsAt: null,
-        daysRemainingInGracePeriod: null,
-        reason: "Trial period is active.",
-      };
-    }
-
-    // Trial expired -> check 5-day grace period
-    const gracePeriodEndsAt = new Date(subscriptionExpiresAt.getTime() + GRACE_PERIOD_MS);
-    if (now.getTime() <= gracePeriodEndsAt.getTime()) {
-      const msRemaining = gracePeriodEndsAt.getTime() - now.getTime();
-      const daysRemaining = Math.max(0, Math.ceil(msRemaining / (1000 * 60 * 60 * 24)));
-      return {
-        status,
-        plan,
-        isAccessAllowed: true,
-        isInGracePeriod: true,
-        gracePeriodEndsAt,
-        daysRemainingInGracePeriod: daysRemaining,
-        reason: "Trial period has ended but organization is within the 5-day grace period.",
-      };
-    } else {
-      return {
-        status,
-        plan,
-        isAccessAllowed: false,
-        isInGracePeriod: false,
-        gracePeriodEndsAt,
-        daysRemainingInGracePeriod: 0,
-        reason: "Trial period has ended and the 5-day grace period has expired.",
+        reason: `Subscription period ended on ${formattedExpiry} and the 5-day grace period has expired.`,
       };
     }
   }
 
   if (status === SubscriptionStatus.PAST_DUE) {
-    const baseDate = pastDueSince ?? paymentDueAt ?? subscriptionExpiresAt;
+    const formattedPastDue = pastDueSince ? formatDateString(pastDueSince) : null;
+    const reasonText = formattedPastDue
+      ? `Payment is overdue. The subscription has been marked as past due since ${formattedPastDue}.`
+      : "Payment is overdue. The subscription has been marked as past due.";
+
+    const baseDate = pastDueSince ?? subscriptionExpiresAt;
     if (!baseDate) {
-      // If no pastDue timestamp set, default to within grace period
       return {
         status,
         plan,
@@ -157,7 +147,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: true,
         gracePeriodEndsAt: null,
         daysRemainingInGracePeriod: GRACE_PERIOD_DAYS,
-        reason: "Subscription is past due and currently within the 5-day grace period.",
+        reason: reasonText,
       };
     }
 
@@ -172,7 +162,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: true,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: daysRemaining,
-        reason: "Subscription is past due but organization is within the 5-day grace period.",
+        reason: reasonText,
       };
     } else {
       return {
@@ -182,13 +172,18 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: false,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: 0,
-        reason: "Subscription is past due and the 5-day grace period has expired.",
+        reason: reasonText,
       };
     }
   }
 
   if (status === SubscriptionStatus.EXPIRED) {
-    const baseDate = subscriptionExpiresAt ?? paymentDueAt;
+    const formattedExpiry = subscriptionExpiresAt ? formatDateString(subscriptionExpiresAt) : null;
+    const reasonText = formattedExpiry
+      ? `This subscription expired on ${formattedExpiry}. Reactivate or extend the subscription to continue.`
+      : "This subscription has expired. Reactivate or extend the subscription to continue.";
+
+    const baseDate = subscriptionExpiresAt ?? parseDate(org.paymentDueAt);
     if (!baseDate) {
       return {
         status,
@@ -197,7 +192,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: true,
         gracePeriodEndsAt: null,
         daysRemainingInGracePeriod: GRACE_PERIOD_DAYS,
-        reason: "Subscription is expired and currently within the 5-day grace period.",
+        reason: reasonText,
       };
     }
 
@@ -212,7 +207,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: true,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: daysRemaining,
-        reason: "Subscription is expired but organization is within the 5-day grace period.",
+        reason: reasonText,
       };
     } else {
       return {
@@ -222,7 +217,7 @@ export function evaluateSubscriptionStatus(
         isInGracePeriod: false,
         gracePeriodEndsAt,
         daysRemainingInGracePeriod: 0,
-        reason: "Subscription is expired and the 5-day grace period has expired.",
+        reason: reasonText,
       };
     }
   }
@@ -238,9 +233,6 @@ export function evaluateSubscriptionStatus(
   };
 }
 
-/**
- * Reusable helper to get detailed subscription access information for an organization.
- */
 export function getSubscriptionAccess(
   org: SubscriptionOrgInput,
   referenceDateInput?: Date | string
@@ -248,9 +240,6 @@ export function getSubscriptionAccess(
   return evaluateSubscriptionStatus(org, referenceDateInput);
 }
 
-/**
- * Reusable helper to check if an organization's subscription access is currently allowed.
- */
 export function isSubscriptionActive(
   org: SubscriptionOrgInput,
   referenceDateInput?: Date | string

@@ -14,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { evaluateSubscriptionStatus } from "@/lib/subscription";
 
@@ -37,19 +36,22 @@ export function OrgSubscriptionSection({
 }) {
   const router = useRouter();
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
-  const [isSuspendDialogOpen, setIsSuspendDialogOpen] = useState(false);
-  const [isEditDatesOpen, setIsEditDatesOpen] = useState(false);
+
+  // Dialog States
+  const [activeModal, setActiveModal] = useState<
+    "activate" | "past-due" | "suspend" | "reactivate" | "edit-dates" | null
+  >(null);
 
   const evaluation = evaluateSubscriptionStatus(organization);
 
   function formatDate(d?: Date | string | null) {
     if (!d) return "—";
-    return new Date(d).toLocaleDateString("en-US", {
+    const dateObj = new Date(d);
+    if (isNaN(dateObj.getTime())) return "—";
+    return dateObj.toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
     });
   }
 
@@ -97,8 +99,8 @@ export function OrgSubscriptionSection({
     }
   }
 
-  async function executeAction(endpoint: string, actionName: string, payload?: unknown) {
-    setLoadingAction(actionName);
+  async function executeEndpoint(endpoint: string, actionLabel: string, payload?: unknown) {
+    setLoadingAction(actionLabel);
     try {
       const res = await fetch(`/api/admin/organizations/${organization.id}/subscription/${endpoint}`, {
         method: payload ? "PATCH" : "POST",
@@ -108,13 +110,14 @@ export function OrgSubscriptionSection({
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.error ?? `${actionName} failed`);
+        throw new Error(data.error ?? `${actionLabel} failed`);
       }
 
-      toast.success(`Subscription successfully updated: ${actionName}`);
+      toast.success(`Subscription updated: ${actionLabel}`);
+      setActiveModal(null);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `${actionName} failed`);
+      toast.error(err instanceof Error ? err.message : `${actionLabel} failed`);
     } finally {
       setLoadingAction(null);
     }
@@ -125,32 +128,24 @@ export function OrgSubscriptionSection({
     const expires = formData.get("subscriptionExpiresAt") as string;
     const payment = formData.get("paymentDueAt") as string;
 
+    const startedDate = started ? new Date(started) : null;
+    const expiresDate = expires ? new Date(expires) : null;
+
+    if (startedDate && expiresDate && expiresDate.getTime() < startedDate.getTime()) {
+      toast.error("Subscription expiry date cannot be earlier than start date.");
+      return;
+    }
+
     const payload = {
-      subscriptionStartedAt: started ? new Date(started).toISOString() : null,
-      subscriptionExpiresAt: expires ? new Date(expires).toISOString() : null,
+      subscriptionStartedAt: startedDate ? startedDate.toISOString() : null,
+      subscriptionExpiresAt: expiresDate ? expiresDate.toISOString() : null,
       paymentDueAt: payment ? new Date(payment).toISOString() : null,
     };
 
-    setLoadingAction("save-dates");
-    try {
-      const res = await fetch(`/api/admin/organizations/${organization.id}/subscription`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error ?? "Failed to update dates");
-
-      toast.success("Subscription dates updated");
-      setIsEditDatesOpen(false);
-      router.refresh();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update dates");
-    } finally {
-      setLoadingAction(null);
-    }
+    await executeEndpoint("", "Dates Updated", payload);
   }
+
+  const status = organization.subscriptionStatus;
 
   return (
     <div className="space-y-4 rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
@@ -161,7 +156,7 @@ export function OrgSubscriptionSection({
             Super Admin controls for tenant plan, status, renewals, and lifecycle actions.
           </p>
         </div>
-        <div>{getStatusBadge(organization.subscriptionStatus)}</div>
+        <div>{getStatusBadge(status)}</div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-1 text-sm">
@@ -203,136 +198,283 @@ export function OrgSubscriptionSection({
       )}
 
       {evaluation.reason && (
-        <p className="text-xs text-muted-foreground bg-muted p-2.5 rounded-md">
-          <span className="font-semibold text-foreground">Status Evaluation:</span> {evaluation.reason}
-        </p>
+        <div className="text-xs text-muted-foreground bg-muted p-3 rounded-md border border-border/40">
+          <span className="font-semibold text-foreground">Status Evaluation: </span>
+          {evaluation.reason}
+        </div>
       )}
 
-      {/* Action Controls */}
+      {/* DYNAMIC ACTION CONTROLS STRICTLY BASED ON STATUS */}
       <div className="pt-2 border-t flex flex-wrap items-center gap-2">
+        {/* TRIAL Controls */}
+        {status === SubscriptionStatus.TRIAL && (
+          <Button
+            variant="default"
+            size="sm"
+            disabled={loadingAction !== null}
+            onClick={() => setActiveModal("activate")}
+          >
+            Activate Subscription
+          </Button>
+        )}
+
+        {/* ACTIVE Controls */}
+        {status === SubscriptionStatus.ACTIVE && (
+          <>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("extend", "Extend 30 Days")}
+            >
+              {loadingAction === "Extend 30 Days" ? "Extending…" : "Extend 30 Days"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => setActiveModal("past-due")}
+            >
+              Mark Past Due
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => setActiveModal("suspend")}
+            >
+              Suspend
+            </Button>
+          </>
+        )}
+
+        {/* PAST_DUE Controls */}
+        {status === SubscriptionStatus.PAST_DUE && (
+          <>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => setActiveModal("reactivate")}
+            >
+              Mark Paid / Reactivate
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("extend", "Extend 30 Days")}
+            >
+              {loadingAction === "Extend 30 Days" ? "Extending…" : "Extend 30 Days"}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => setActiveModal("suspend")}
+            >
+              Suspend
+            </Button>
+          </>
+        )}
+
+        {/* SUSPENDED Controls */}
+        {status === SubscriptionStatus.SUSPENDED && (
+          <Button
+            variant="default"
+            size="sm"
+            disabled={loadingAction !== null}
+            onClick={() => setActiveModal("reactivate")}
+          >
+            Reactivate Subscription
+          </Button>
+        )}
+
+        {/* EXPIRED Controls */}
+        {status === SubscriptionStatus.EXPIRED && (
+          <>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => setActiveModal("reactivate")}
+            >
+              Reactivate Subscription
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("extend", "Extend 30 Days")}
+            >
+              {loadingAction === "Extend 30 Days" ? "Extending…" : "Extend 30 Days"}
+            </Button>
+          </>
+        )}
+
+        {/* Edit Dates (Available for all statuses) */}
         <Button
-          variant="default"
+          variant="secondary"
           size="sm"
           disabled={loadingAction !== null}
-          onClick={() => executeAction("extend", "Extend 30 Days")}
+          onClick={() => setActiveModal("edit-dates")}
         >
-          {loadingAction === "Extend 30 Days" ? "Extending…" : "Extend 30 Days"}
+          Edit Dates
         </Button>
-
-        {organization.subscriptionStatus !== SubscriptionStatus.ACTIVE && (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loadingAction !== null}
-            onClick={() => executeAction("reactivate", "Activate / Reactivate")}
-          >
-            {loadingAction === "Activate / Reactivate" ? "Processing…" : "Reactivate"}
-          </Button>
-        )}
-
-        {organization.subscriptionStatus !== SubscriptionStatus.PAST_DUE && (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loadingAction !== null}
-            onClick={() => executeAction("past-due", "Mark Past Due")}
-          >
-            {loadingAction === "Mark Past Due" ? "Processing…" : "Mark Past Due"}
-          </Button>
-        )}
-
-        {/* Suspend Action with Confirmation Dialog */}
-        {organization.subscriptionStatus !== SubscriptionStatus.SUSPENDED && (
-          <Dialog open={isSuspendDialogOpen} onOpenChange={setIsSuspendDialogOpen}>
-            <DialogTrigger render={<Button variant="destructive" size="sm" disabled={loadingAction !== null} />}>
-              Suspend
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="text-destructive">Suspend Organization</DialogTitle>
-                <DialogDescription className="pt-2 text-muted-foreground leading-relaxed">
-                  This organization will lose access to FlowCore. Their data will remain safe.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter className="mt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setIsSuspendDialogOpen(false)}
-                  disabled={loadingAction !== null}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="destructive"
-                  disabled={loadingAction !== null}
-                  onClick={async () => {
-                    setIsSuspendDialogOpen(false);
-                    await executeAction("suspend", "Suspend");
-                  }}
-                >
-                  Confirm Suspension
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        )}
-
-        {/* Edit Dates Dialog */}
-        <Dialog open={isEditDatesOpen} onOpenChange={setIsEditDatesOpen}>
-          <DialogTrigger render={<Button variant="ghost" size="sm" disabled={loadingAction !== null} />}>
-            Edit Dates
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Edit Subscription Dates</DialogTitle>
-              <DialogDescription>
-                Manually adjust subscription lifecycle dates for this organization.
-              </DialogDescription>
-            </DialogHeader>
-
-            <form action={handleSaveDates} className="space-y-4 py-2">
-              <div className="space-y-2">
-                <Label htmlFor="subscriptionStartedAt">Started At</Label>
-                <Input
-                  id="subscriptionStartedAt"
-                  name="subscriptionStartedAt"
-                  type="datetime-local"
-                  defaultValue={formatDateInput(organization.subscriptionStartedAt)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="subscriptionExpiresAt">Expires At</Label>
-                <Input
-                  id="subscriptionExpiresAt"
-                  name="subscriptionExpiresAt"
-                  type="datetime-local"
-                  defaultValue={formatDateInput(organization.subscriptionExpiresAt)}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="paymentDueAt">Payment Due At</Label>
-                <Input
-                  id="paymentDueAt"
-                  name="paymentDueAt"
-                  type="datetime-local"
-                  defaultValue={formatDateInput(organization.paymentDueAt)}
-                />
-              </div>
-
-              <DialogFooter className="pt-2">
-                <Button variant="outline" type="button" onClick={() => setIsEditDatesOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={loadingAction === "save-dates"}>
-                  {loadingAction === "save-dates" ? "Saving…" : "Save Dates"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
+
+      {/* CONFIRMATION DIALOGS */}
+
+      {/* Activate Subscription Modal */}
+      <Dialog open={activeModal === "activate"} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Activate Subscription</DialogTitle>
+            <DialogDescription className="pt-2 text-muted-foreground">
+              Activate the Growth subscription for this organization?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setActiveModal(null)} disabled={loadingAction !== null}>
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("activate", "Subscription Activated")}
+            >
+              {loadingAction ? "Activating…" : "Confirm Activation"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Mark Past Due Modal */}
+      <Dialog open={activeModal === "past-due"} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Mark Subscription Past Due</DialogTitle>
+            <DialogDescription className="pt-2 text-muted-foreground">
+              Mark this organization's subscription as past due?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setActiveModal(null)} disabled={loadingAction !== null}>
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("past-due", "Marked Past Due")}
+            >
+              {loadingAction ? "Updating…" : "Confirm Past Due"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Suspend Modal */}
+      <Dialog open={activeModal === "suspend"} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-destructive">Suspend Organization</DialogTitle>
+            <DialogDescription className="pt-2 text-muted-foreground leading-relaxed">
+              Are you sure you want to suspend this organization? No data will be deleted.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setActiveModal(null)} disabled={loadingAction !== null}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("suspend", "Suspended")}
+            >
+              {loadingAction ? "Suspending…" : "Confirm Suspension"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reactivate Modal */}
+      <Dialog open={activeModal === "reactivate"} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reactivate Subscription</DialogTitle>
+            <DialogDescription className="pt-2 text-muted-foreground">
+              {status === SubscriptionStatus.PAST_DUE
+                ? "Mark subscription as paid and reactivate organization?"
+                : "Reactivate this organization's subscription?"}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setActiveModal(null)} disabled={loadingAction !== null}>
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              disabled={loadingAction !== null}
+              onClick={() => executeEndpoint("reactivate", "Reactivated")}
+            >
+              {loadingAction ? "Reactivating…" : "Confirm Reactivation"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dates Modal */}
+      <Dialog open={activeModal === "edit-dates"} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Subscription Dates</DialogTitle>
+            <DialogDescription>
+              Manually adjust subscription lifecycle dates. Editing dates will not change the organization's subscription status.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form action={handleSaveDates} className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="subscriptionStartedAt">Started At</Label>
+              <Input
+                id="subscriptionStartedAt"
+                name="subscriptionStartedAt"
+                type="datetime-local"
+                defaultValue={formatDateInput(organization.subscriptionStartedAt)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="subscriptionExpiresAt">Expires At</Label>
+              <Input
+                id="subscriptionExpiresAt"
+                name="subscriptionExpiresAt"
+                type="datetime-local"
+                defaultValue={formatDateInput(organization.subscriptionExpiresAt)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="paymentDueAt">Payment Due At</Label>
+              <Input
+                id="paymentDueAt"
+                name="paymentDueAt"
+                type="datetime-local"
+                defaultValue={formatDateInput(organization.paymentDueAt)}
+              />
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button variant="outline" type="button" onClick={() => setActiveModal(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={loadingAction !== null}>
+                {loadingAction ? "Saving…" : "Save Dates"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

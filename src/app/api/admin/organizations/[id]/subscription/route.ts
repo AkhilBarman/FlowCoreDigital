@@ -41,20 +41,35 @@ export async function PATCH(req: Request, { params }: Props) {
 
   const data = parsed.data;
 
-  const updateData: Record<string, unknown> = {};
+  // Evaluate target dates
+  const newStartedAt = data.subscriptionStartedAt !== undefined
+    ? (data.subscriptionStartedAt ? new Date(data.subscriptionStartedAt) : null)
+    : existingOrg.subscriptionStartedAt;
 
-  if (data.subscriptionPlan !== undefined) updateData.subscriptionPlan = data.subscriptionPlan;
-  if (data.subscriptionStatus !== undefined) updateData.subscriptionStatus = data.subscriptionStatus;
-  if (data.subscriptionStartedAt !== undefined)
-    updateData.subscriptionStartedAt = data.subscriptionStartedAt ? new Date(data.subscriptionStartedAt) : null;
-  if (data.subscriptionExpiresAt !== undefined)
-    updateData.subscriptionExpiresAt = data.subscriptionExpiresAt ? new Date(data.subscriptionExpiresAt) : null;
-  if (data.paymentDueAt !== undefined)
-    updateData.paymentDueAt = data.paymentDueAt ? new Date(data.paymentDueAt) : null;
-  if (data.pastDueSince !== undefined)
-    updateData.pastDueSince = data.pastDueSince ? new Date(data.pastDueSince) : null;
-  if (data.suspendedAt !== undefined)
-    updateData.suspendedAt = data.suspendedAt ? new Date(data.suspendedAt) : null;
+  const newExpiresAt = data.subscriptionExpiresAt !== undefined
+    ? (data.subscriptionExpiresAt ? new Date(data.subscriptionExpiresAt) : null)
+    : existingOrg.subscriptionExpiresAt;
+
+  const newPaymentDueAt = data.paymentDueAt !== undefined
+    ? (data.paymentDueAt ? new Date(data.paymentDueAt) : null)
+    : existingOrg.paymentDueAt;
+
+  // Validation: subscriptionExpiresAt must not be before subscriptionStartedAt
+  if (newStartedAt && newExpiresAt && newExpiresAt.getTime() < newStartedAt.getTime()) {
+    return NextResponse.json(
+      { error: "Subscription expiry date cannot be earlier than start date." },
+      { status: 400 }
+    );
+  }
+
+  const updateData: Record<string, unknown> = {
+    subscriptionStartedAt: newStartedAt,
+    subscriptionExpiresAt: newExpiresAt,
+    paymentDueAt: newPaymentDueAt,
+  };
+
+  // Editing dates alone MUST NOT change subscriptionStatus
+  // Status remains existingOrg.subscriptionStatus
 
   const updatedOrg = await prisma.organization.update({
     where: { id },
