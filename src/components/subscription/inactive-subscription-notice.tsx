@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Mail, ShieldCheck } from "lucide-react";
+import { SignOutButton } from "@clerk/nextjs";
+import { AlertTriangle, ArrowLeft, LogOut, Mail, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -91,6 +92,16 @@ export function InactiveSubscriptionNotice() {
             <p className="mt-5 text-xs text-muted-foreground/70">
               FlowCore Digital &middot; Subscription Support
             </p>
+
+            <SignOutButton signOutOptions={{ redirectUrl: "/" }}>
+              <button
+                type="button"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out from this account
+              </button>
+            </SignOutButton>
           </div>
         </div>
       </div>
