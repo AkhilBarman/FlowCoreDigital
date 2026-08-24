@@ -78,6 +78,10 @@ async function SettingsContent({
     redirect("/sign-in");
   }
 
+  if (user.role === UserRole.SUPER_ADMIN) {
+    redirect("/admin");
+  }
+
   if (!user.organizationId) {
     return (
       <div className="rounded-2xl border border-border/60 bg-card/60 p-6 sm:p-8 text-center shadow-sm backdrop-blur-md w-full">

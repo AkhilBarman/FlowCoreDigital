@@ -30,6 +30,10 @@ function AdminAccessNotice() {
 export default async function DashboardHomePage({ searchParams }: DashboardPageProps) {
   const [{ notice }, user] = await Promise.all([searchParams, syncAppUser()]);
 
+  if (user?.role === UserRole.SUPER_ADMIN) {
+    redirect("/admin");
+  }
+
   const showAdminAccessDenied =
     notice === "admin_access" && user?.role !== UserRole.SUPER_ADMIN;
   const noticeEl = showAdminAccessDenied ? <AdminAccessNotice /> : null;
