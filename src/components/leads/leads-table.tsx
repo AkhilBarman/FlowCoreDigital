@@ -5,20 +5,26 @@ import type { Lead } from "@prisma/client";
 import { LeadStatus } from "@prisma/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import Link from "next/link";
 import {
   Inbox,
   Loader2,
   Trash2,
   Search,
-  Filter,
   Mail,
   Phone,
   Calendar,
   Tag,
-  MoreHorizontal,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Copy,
+  Check,
+  User,
+  ArrowUpDown,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +34,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { applyLeadStatusPatch } from "@/lib/lead-patch";
-import { LEAD_STATUS_DROPDOWN_ORDER, LEAD_STATUS_LABEL } from "@/lib/lead-labels";
+import { LEAD_STATUS_DROPDOWN_ORDER, LEAD_STATUS_LABEL, LEAD_STATUS_ORDER } from "@/lib/lead-labels";
 import {
   Select,
   SelectContent,
@@ -66,11 +72,94 @@ const STATUS_PILL: Record<LeadStatus, string> = {
     "bg-orange-500/15 text-orange-950 ring-orange-500/25 dark:text-orange-100",
 };
 
+interface TimelineEvent {
+  title: string;
+  timestamp: Date | string | null;
+  status: "completed" | "pending" | "cancelled" | "info";
+  description: string;
+}
+
+function getTimelineEvents(lead: LeadRow): TimelineEvent[] {
+  const events: TimelineEvent[] = [];
+
+  // 1. Lead Created
+  events.push({
+    title: "Lead Created",
+    timestamp: lead.createdAt,
+    status: "completed",
+    description: `Enquiry received from ${lead.source} for ${lead.serviceInterested}`,
+  });
+
+  // 2. Follow-up 1
+  if (lead.followUpStage >= 1) {
+    events.push({
+      title: "Follow-up #1 Sent",
+      timestamp: lead.followUpStage === 1 ? lead.lastFollowUpAt : null,
+      status: "completed",
+      description: "Email automated follow-up (Day 1) sent successfully",
+    });
+  } else if (lead.automationActive) {
+    const dueAt = new Date(new Date(lead.createdAt).getTime() + 24 * 60 * 60 * 1000);
+    events.push({
+      title: "Follow-up #1 Pending",
+      timestamp: dueAt,
+      status: "pending",
+      description: "Automated follow-up scheduled",
+    });
+  }
+
+  // 3. Follow-up 2
+  if (lead.followUpStage >= 2) {
+    events.push({
+      title: "Follow-up #2 Sent",
+      timestamp: lead.lastFollowUpAt,
+      status: "completed",
+      description: "Email automated follow-up (Day 3) sent successfully",
+    });
+  } else if (lead.automationActive) {
+    const baseDate = lead.followUpStage === 1 && lead.lastFollowUpAt ? new Date(lead.lastFollowUpAt) : new Date(lead.createdAt);
+    const offset = lead.followUpStage === 1 ? 2 * 24 * 60 * 60 * 1000 : 3 * 24 * 60 * 60 * 1000;
+    const dueAt = new Date(baseDate.getTime() + offset);
+    events.push({
+      title: "Follow-up #2 Pending",
+      timestamp: dueAt,
+      status: "pending",
+      description: "Automated follow-up scheduled",
+    });
+  }
+
+  // 4. Automation Stopped/Completed
+  if (!lead.automationActive) {
+    let reason = "Automation completed or paused";
+    let status: "cancelled" | "completed" | "info" = "cancelled";
+    if (lead.status === "JOINED") {
+      reason = "Automation stopped because the lead joined";
+      status = "completed";
+    } else if (lead.status === "NOT_INTERESTED") {
+      reason = "Automation stopped because the lead is not interested";
+      status = "cancelled";
+    }
+    events.push({
+      title: "Automation Stopped",
+      timestamp: lead.updatedAt,
+      status,
+      description: reason,
+    });
+  }
+
+  return events.sort((a, b) => {
+    if (!a.timestamp) return -1;
+    if (!b.timestamp) return 1;
+    return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+  });
+}
+
 type LeadCardProps = {
   lead: LeadRow;
   saving: boolean;
   onStatusChange: (id: string, status: LeadStatus) => void;
   onDeleteClick: (id: string) => void;
+  onViewDetails: (lead: LeadRow) => void;
 };
 
 function statusSelectItems(current: LeadStatus) {
@@ -97,6 +186,7 @@ const LeadCard = memo(function LeadCard({
   saving,
   onStatusChange,
   onDeleteClick,
+  onViewDetails,
 }: LeadCardProps) {
   return (
     <motion.div
@@ -216,7 +306,7 @@ const LeadCard = memo(function LeadCard({
             disabled={saving}
             onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
           >
-            <SelectTrigger className="h-8.5 w-full border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+            <SelectTrigger className="h-8.5 w-[130px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="backdrop-blur-xl">
@@ -224,18 +314,15 @@ const LeadCard = memo(function LeadCard({
             </SelectContent>
           </Select>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {/* Future Actions Placeholders */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8.5 text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              disabled={saving}
-              title="More Actions"
-            >
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8.5 text-xs px-3 font-semibold cursor-pointer border-border/80 bg-background/50 hover:bg-muted/50 hover:text-foreground shrink-0 shadow-xs"
+            onClick={() => onViewDetails(lead)}
+            disabled={saving}
+          >
+            View Details
+          </Button>
         </div>
       </div>
     </motion.div>
@@ -251,6 +338,10 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [sortBy, setSortBy] = useState<"NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA">("NEWEST");
+  const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
   const leadsRef = useRef(leads);
 
   useEffect(() => {
@@ -260,6 +351,16 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
   useEffect(() => {
     leadsRef.current = leads;
   }, [leads]);
+
+  // Keep selected lead state in sync with updated leads list (e.g. status changes)
+  useEffect(() => {
+    if (selectedLead) {
+      const current = leads.find((l) => l.id === selectedLead.id);
+      if (current && (current.status !== selectedLead.status || current.automationActive !== selectedLead.automationActive || current.lastFollowUpAt !== selectedLead.lastFollowUpAt)) {
+        setSelectedLead(current);
+      }
+    }
+  }, [leads, selectedLead]);
 
   const onStatusChange = useCallback((id: string, status: LeadStatus) => {
     const previous = leadsRef.current.find((l) => l.id === id);
@@ -305,6 +406,9 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
 
       setLeads((prev) => prev.filter((l) => l.id !== deleteId));
       toast.success("Lead deleted successfully.");
+      if (selectedLead?.id === deleteId) {
+        setSelectedLead(null);
+      }
       setDeleteId(null);
     } catch (e) {
       const errorDetail = e instanceof Error ? e.message : "An unknown error occurred";
@@ -321,17 +425,52 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
     }
   };
 
+  const handleCopyToClipboard = (text: string, label: string) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedField(label);
+    toast.success(`${label} copied to clipboard`);
+    setTimeout(() => setCopiedField(null), 2000);
+  };
+
+  // Filter computations
+  const counts = {
+    ALL: leads.length,
+    NEW_LEAD: leads.filter((l) => l.status === "NEW_LEAD").length,
+    CONTACTED: leads.filter((l) => l.status === "CONTACTED").length,
+    JOINED: leads.filter((l) => l.status === "JOINED").length,
+    NOT_INTERESTED: leads.filter((l) => l.status === "NOT_INTERESTED").length,
+    FOLLOW_UP_PENDING: leads.filter((l) => l.status === "FOLLOW_UP_PENDING").length,
+  };
+
   const filteredLeads = leads.filter((lead) => {
     const matchesSearch =
       search.trim() === "" ||
       lead.name.toLowerCase().includes(search.toLowerCase()) ||
       (lead.email && lead.email.toLowerCase().includes(search.toLowerCase())) ||
+      (lead.phone && lead.phone.toLowerCase().includes(search.toLowerCase())) ||
       lead.serviceInterested.toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus =
       statusFilter === "ALL" || lead.status === statusFilter;
 
     return matchesSearch && matchesStatus;
+  });
+
+  const sortedAndFilteredLeads = [...filteredLeads].sort((a, b) => {
+    switch (sortBy) {
+      case "NEWEST":
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      case "OLDEST":
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      case "RECENTLY_UPDATED":
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      case "NAME_AZ":
+        return a.name.localeCompare(b.name);
+      case "NAME_ZA":
+        return b.name.localeCompare(a.name);
+      default:
+        return 0;
+    }
   });
 
   return (
@@ -348,34 +487,91 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
         </p>
       </div>
 
-      {/* Search and Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1 pb-2">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
-          <input
-            type="text"
-            placeholder="Search leads by name, email, or service..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 rounded-lg border border-border/70 bg-background/50 pl-9 pr-4 text-sm shadow-sm backdrop-blur-sm outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-background/80 text-foreground"
-          />
+      {/* Search, Filters and Sorting Controls */}
+      <div className="flex flex-col gap-4">
+        {/* Row 1: Search & Sorting */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md w-full">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
+            <input
+              type="text"
+              placeholder="Search leads by name, email, or phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-9 rounded-lg border border-border/70 bg-background/50 pl-9 pr-4 text-sm shadow-sm backdrop-blur-sm outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-background/80 text-foreground"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <ArrowUpDown className="size-3.5 text-muted-foreground/70" />
+              Sort:
+            </span>
+            <Select value={sortBy} onValueChange={(val) => setSortBy(val as "NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA")}>
+              <SelectTrigger className="h-9 w-[180px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="backdrop-blur-xl">
+                <SelectItem value="NEWEST">Newest First</SelectItem>
+                <SelectItem value="OLDEST">Oldest First</SelectItem>
+                <SelectItem value="RECENTLY_UPDATED">Recently Updated</SelectItem>
+                <SelectItem value="NAME_AZ">Name A-Z</SelectItem>
+                <SelectItem value="NAME_ZA">Name Z-A</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Filter className="size-4 text-muted-foreground/70" />
-          <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val ?? "ALL")}>
-            <SelectTrigger className="h-9 w-[180px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent className="backdrop-blur-xl">
-              <SelectItem value="ALL">All Statuses</SelectItem>
-              {LEAD_STATUS_DROPDOWN_ORDER.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {LEAD_STATUS_LABEL[status]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        {/* Row 2: Status Pills */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
+            <button
+              onClick={() => setStatusFilter("ALL")}
+              className={cn(
+                "flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border whitespace-nowrap transition-all duration-200 cursor-pointer shadow-xs",
+                statusFilter === "ALL"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background/50 text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
+              )}
+            >
+              <span>All Leads</span>
+              <span className={cn(
+                "rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors duration-200",
+                statusFilter === "ALL"
+                  ? "bg-primary-foreground/20 text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+              )}>
+                {counts.ALL}
+              </span>
+            </button>
+
+            {LEAD_STATUS_ORDER.map((status) => {
+              const count = counts[status];
+              const isSelected = statusFilter === status;
+              return (
+                <button
+                  key={status}
+                  onClick={() => setStatusFilter(status)}
+                  className={cn(
+                    "flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border whitespace-nowrap transition-all duration-200 cursor-pointer shadow-xs",
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background/50 text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
+                  )}
+                >
+                  <span>{LEAD_STATUS_LABEL[status]}</span>
+                  <span className={cn(
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors duration-200",
+                    isSelected
+                      ? "bg-primary-foreground/20 text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -385,7 +581,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
         <AnimatePresence mode="popLayout">
-          {filteredLeads.length === 0 ? (
+          {sortedAndFilteredLeads.length === 0 ? (
             <motion.div
               layout
               key={leads.length === 0 ? "empty-inbox" : "empty-search"}
@@ -406,6 +602,14 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       New enquiries will appear here as soon as they arrive—your team can
                       respond from one place.
                     </p>
+                    <div className="pt-5">
+                      <Link
+                        href="/dashboard/settings"
+                        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer")}
+                      >
+                        Configure Integration Instructions
+                      </Link>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -414,22 +618,35 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                     <Search className="size-7" />
                   </div>
                   <div className="space-y-1 px-4">
-                    <p className="text-sm font-semibold text-foreground">No matching leads</p>
+                    <p className="text-sm font-semibold text-foreground">No matching leads found</p>
                     <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-                      {"We couldn't find any leads matching your search or filter criteria. Try resetting them."}
+                      We couldn&apos;t find any leads matching your search or filter criteria. Try clearing them.
                     </p>
+                    <div className="flex items-center justify-center gap-2 pt-5">
+                      {search && (
+                        <Button variant="outline" size="sm" onClick={() => setSearch("")} className="cursor-pointer">
+                          Clear Search
+                        </Button>
+                      )}
+                      {statusFilter !== "ALL" && (
+                        <Button variant="outline" size="sm" onClick={() => setStatusFilter("ALL")} className="cursor-pointer">
+                          Clear Filters
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </>
               )}
             </motion.div>
           ) : (
-            filteredLeads.map((lead) => (
+            sortedAndFilteredLeads.map((lead) => (
               <LeadCard
                 key={lead.id}
                 lead={lead}
                 saving={savingIds.has(lead.id)}
                 onStatusChange={onStatusChange}
                 onDeleteClick={onDeleteClick}
+                onViewDetails={setSelectedLead}
               />
             ))
           )}
@@ -450,6 +667,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
               variant="outline"
               disabled={isDeleting}
               onClick={() => setDeleteId(null)}
+              className="cursor-pointer"
             >
               Cancel
             </Button>
@@ -457,10 +675,262 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
               variant="destructive"
               disabled={isDeleting}
               onClick={handleDelete}
+              className="cursor-pointer"
             >
               {isDeleting ? "Deleting..." : "Delete Lead"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Polished Lead Details Dialog / Modal */}
+      <Dialog open={selectedLead !== null} onOpenChange={(open) => { if (!open) setSelectedLead(null); }}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto w-full select-none backdrop-blur-xl">
+          {selectedLead && (
+            <div className="space-y-6">
+              {/* Profile Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-primary/10 p-3 text-primary ring-1 ring-primary/20 shrink-0">
+                    <User className="size-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <DialogTitle className="text-xl font-bold truncate text-foreground leading-tight">
+                      {selectedLead.name}
+                    </DialogTitle>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span>Source: <span className="font-semibold text-foreground">{selectedLead.source}</span></span>
+                      <span>•</span>
+                      <span>Joined: <span className="font-semibold text-foreground">{selectedLead.joined ? "Yes" : "No"}</span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={cn(
+                      "inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1",
+                      STATUS_PILL[selectedLead.status]
+                    )}
+                  >
+                    {LEAD_STATUS_LABEL[selectedLead.status]}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="text-destructive border-destructive/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 size-8 shrink-0 cursor-pointer"
+                    onClick={() => {
+                      onDeleteClick(selectedLead.id);
+                    }}
+                    title="Delete Lead"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Profile Body: Two Column Layout */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                {/* Left Column: Contact & Metadata (5/12 cols) */}
+                <div className="md:col-span-5 space-y-5">
+                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-4 shadow-2xs">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      Contact Information
+                    </h4>
+
+                    {/* Email */}
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-muted-foreground font-medium">Email Address</div>
+                      {selectedLead.email ? (
+                        <div className="flex items-center justify-between gap-1">
+                          <a
+                            href={`mailto:${selectedLead.email}`}
+                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate flex items-center gap-1.5"
+                          >
+                            <Mail className="size-3.5 shrink-0 text-muted-foreground/70" />
+                            <span className="truncate">{selectedLead.email}</span>
+                          </a>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
+                            onClick={() => handleCopyToClipboard(selectedLead.email || "", "Email")}
+                            title="Copy Email"
+                          >
+                            {copiedField === "Email" ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3" />}
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-muted-foreground/50 flex items-center gap-1.5">
+                          <Mail className="size-3.5 shrink-0" />
+                          <span>Not provided</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Phone */}
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-muted-foreground font-medium">Phone Number</div>
+                      {selectedLead.phone ? (
+                        <div className="flex items-center justify-between gap-1">
+                          <a
+                            href={`tel:${selectedLead.phone}`}
+                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+                          >
+                            <Phone className="size-3.5 shrink-0 text-muted-foreground/70" />
+                            <span>{selectedLead.phone}</span>
+                          </a>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
+                            onClick={() => handleCopyToClipboard(selectedLead.phone || "", "Phone")}
+                            title="Copy Phone"
+                          >
+                            {copiedField === "Phone" ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3" />}
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-muted-foreground/50 flex items-center gap-1.5">
+                          <Phone className="size-3.5 shrink-0" />
+                          <span>Not provided</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Service */}
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-muted-foreground font-medium">Service Interested</div>
+                      <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                        <Tag className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span className="truncate">{selectedLead.serviceInterested}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-3 shadow-2xs">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                      Metadata
+                    </h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Lead ID:</span>
+                        <span className="font-mono text-foreground font-medium select-all truncate max-w-[120px]">{selectedLead.id}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Created:</span>
+                        <span className="text-foreground font-medium">{format(new Date(selectedLead.createdAt), "MMM d, yyyy")}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Last Updated:</span>
+                        <span className="text-foreground font-medium">{format(new Date(selectedLead.updatedAt), "MMM d, yyyy")}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Status & Timeline (7/12 cols) */}
+                <div className="md:col-span-7 space-y-6">
+                  {/* Status & Automation Management */}
+                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-4 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                        Automation & Pipeline
+                      </h4>
+                      <div className="flex items-center gap-1.5">
+                        <span className="relative flex size-2">
+                          <span className={cn(
+                            "absolute inline-flex h-full w-full rounded-full opacity-75",
+                            selectedLead.automationActive ? "animate-ping bg-emerald-400" : "bg-slate-400"
+                          )}></span>
+                          <span className={cn(
+                            "relative inline-flex rounded-full h-2 w-2",
+                            selectedLead.automationActive ? "bg-emerald-500" : "bg-slate-400"
+                          )}></span>
+                        </span>
+                        <span className="text-xs font-semibold text-foreground">
+                          {selectedLead.automationActive ? "Active" : "Stopped"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 pt-1.5">
+                      <label className="text-xs text-muted-foreground font-medium">Pipeline Status</label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={selectedLead.status}
+                          disabled={savingIds.has(selectedLead.id)}
+                          onValueChange={(value) => onStatusChange(selectedLead.id, value as LeadStatus)}
+                        >
+                          <SelectTrigger className="h-9 w-full border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="backdrop-blur-xl">
+                            {statusSelectItems(selectedLead.status)}
+                          </SelectContent>
+                        </Select>
+                        {savingIds.has(selectedLead.id) && (
+                          <Loader2 className="size-4 animate-spin text-muted-foreground shrink-0" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Activity Timeline */}
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">
+                      Enquiry & Follow-up Timeline
+                    </h4>
+
+                    <div className="relative border-l border-border/60 ml-4.5 pl-6 space-y-6">
+                      {getTimelineEvents(selectedLead).map((event, index) => {
+                        let statusIcon = <Clock className="size-3.5 text-orange-500" />;
+                        let statusColor = "bg-orange-500/10 border-orange-500/30";
+
+                        if (event.status === "completed") {
+                          statusIcon = <CheckCircle2 className="size-3.5 text-emerald-500" />;
+                          statusColor = "bg-emerald-500/10 border-emerald-500/30";
+                        } else if (event.status === "cancelled") {
+                          statusIcon = <XCircle className="size-3.5 text-slate-500" />;
+                          statusColor = "bg-slate-500/10 border-slate-500/30";
+                        }
+
+                        return (
+                          <div key={index} className="relative group">
+                            {/* Marker Icon on Timeline line */}
+                            <span className={cn(
+                              "absolute -left-10 top-0 flex items-center justify-center rounded-full border size-7 bg-card shrink-0 shadow-2xs transition-all duration-300",
+                              statusColor
+                            )}>
+                              {statusIcon}
+                            </span>
+
+                            {/* Node details */}
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <h5 className="text-xs font-semibold text-foreground leading-none">
+                                  {event.title}
+                                </h5>
+                                {event.timestamp && (
+                                  <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                                    {format(new Date(event.timestamp), "MMM d, yyyy — h:mm a")}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-normal pt-0.5">
+                                {event.description}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter showCloseButton />
         </DialogContent>
       </Dialog>
     </div>
