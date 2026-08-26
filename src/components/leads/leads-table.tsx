@@ -689,7 +689,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
           {selectedLead && (
             <div className="space-y-6">
               {/* Profile Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4 pr-6 sm:pr-8">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-primary/10 p-3 text-primary ring-1 ring-primary/20 shrink-0">
                     <User className="size-6" />
