@@ -106,25 +106,23 @@ function progressToStep(progress: number, stepCount: number): number {
 }
 
 function usePinnedMetrics(stepCount: number) {
-  const [metrics, setMetrics] = useState<{
-    sectionHeight: number;
-    pinnedHeight: number;
-  } | null>(null);
-
-  const measure = useCallback(() => {
+  const compute = useCallback(() => {
+    if (typeof window === "undefined") return null;
     const pinnedHeight = Math.max(400, window.innerHeight - STICKY_TOP_PX);
     const runway = (stepCount - 1) * SCROLL_PX_PER_STEP;
-    setMetrics({
+    return {
       pinnedHeight,
       sectionHeight: pinnedHeight + runway,
-    });
+    };
   }, [stepCount]);
 
+  const [metrics, setMetrics] = useState(compute);
+
   useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
+    const update = () => setMetrics(compute());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [compute]);
 
   return metrics;
 }
@@ -315,17 +313,11 @@ function WorkflowBox({
   );
 }
 
-function DesktopScrollExperience({
-  prefersReducedMotion,
-}: {
-  prefersReducedMotion: boolean | null;
-}) {
+function DesktopPinnedWorkflow() {
   const sectionRef = useRef<HTMLElement>(null);
   const stepCount = WORKFLOW_STEPS.length;
   const [activeStep, setActiveStep] = useState(0);
-  const [progressPct, setProgressPct] = useState(
-    ((0 + 1) / stepCount) * 100
-  );
+  const [progressPct, setProgressPct] = useState(((0 + 1) / stepCount) * 100);
 
   const metrics = usePinnedMetrics(stepCount);
 
@@ -340,6 +332,42 @@ function DesktopScrollExperience({
     setProgressPct(((idx + 1) / stepCount) * 100);
   });
 
+  const pinnedHeight = metrics?.pinnedHeight ?? 600;
+  const sectionHeight = metrics?.sectionHeight ?? 1200;
+
+  return (
+    <section
+      id="how-it-works"
+      ref={sectionRef}
+      className="relative"
+      style={{ height: sectionHeight }}
+      aria-label="How FlowCore Works — scroll through the pipeline"
+    >
+      <div
+        className="sticky z-10 flex flex-col justify-center bg-background"
+        style={{
+          top: STICKY_TOP_PX,
+          height: pinnedHeight,
+        }}
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <SectionHeader />
+          <WorkflowBox
+            activeStep={activeStep}
+            progress={progressPct}
+            prefersReducedMotion={false}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DesktopScrollExperience({
+  prefersReducedMotion,
+}: {
+  prefersReducedMotion: boolean | null;
+}) {
   if (prefersReducedMotion) {
     return (
       <section
@@ -352,49 +380,7 @@ function DesktopScrollExperience({
     );
   }
 
-  // Before metrics measured, render a normal-height placeholder (no giant spacer)
-  if (!metrics) {
-    return (
-      <section
-        id="how-it-works"
-        className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24"
-      >
-        <SectionHeader />
-        <div className="mx-auto mt-8 h-[420px] max-w-6xl animate-pulse rounded-2xl bg-muted/30" />
-      </section>
-    );
-  }
-
-  return (
-    <section
-      id="how-it-works"
-      ref={sectionRef}
-      className="relative"
-      style={{ height: metrics.sectionHeight }}
-      aria-label="How FlowCore Works — scroll through the pipeline"
-    >
-      {/*
-        Outer section height = pinned viewport + (steps−1)×scrollPerStep
-        Scroll runway while pinned ≈ (steps−1)×100px — not hundreds of vh
-      */}
-      <div
-        className="sticky z-10 flex flex-col justify-center bg-background"
-        style={{
-          top: STICKY_TOP_PX,
-          height: metrics.pinnedHeight,
-        }}
-      >
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <SectionHeader />
-          <WorkflowBox
-            activeStep={activeStep}
-            progress={progressPct}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-        </div>
-      </div>
-    </section>
-  );
+  return <DesktopPinnedWorkflow />;
 }
 
 function MobileTimeline() {
