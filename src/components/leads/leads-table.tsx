@@ -191,14 +191,14 @@ const LeadCard = memo(function LeadCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.95, y: 12 }}
+      initial={{ opacity: 0, scale: 0.96, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97, y: -12 }}
+      exit={{ opacity: 0, scale: 0.97, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-border/50 bg-card/40 p-5 shadow-sm backdrop-blur-md transition-all duration-300",
-        "hover:-translate-y-1 hover:shadow-md hover:border-border/80 hover:bg-card/60",
-        saving && "opacity-75 bg-muted/20"
+        "group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-all duration-200",
+        "hover:-translate-y-1 hover:shadow-md hover:border-border/90",
+        saving && "opacity-60"
       )}
     >
       <div>
@@ -476,14 +476,16 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
   return (
     <div className="animate-in fade-in duration-200 space-y-6">
       {/* Top Info Banner */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/25 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm sm:px-5">
-        <p className="max-w-3xl leading-relaxed">
-          Set status to move the lead through your pipeline—{" "}
+      <div className="flex items-start gap-3 rounded-2xl border border-border/50 bg-card/60 px-4 py-3.5 text-sm shadow-sm sm:px-5">
+        <div className="mt-0.5 shrink-0 rounded-lg bg-primary/10 p-1.5">
+          <Tag className="size-3.5 text-primary" />
+        </div>
+        <p className="leading-relaxed text-muted-foreground">
+          Update the status to move leads through your pipeline —{" "}
           <span className="font-medium text-foreground">New Lead</span> and{" "}
-          <span className="font-medium text-foreground">Contacted</span> keep follow-ups
-          running. <span className="font-medium text-foreground">Joined</span> or{" "}
-          <span className="font-medium text-foreground">Not interested</span> stops
-          automation automatically.
+          <span className="font-medium text-foreground">Contacted</span> keep follow-ups running.{" "}
+          <span className="font-medium text-foreground">Joined</span> or{" "}
+          <span className="font-medium text-foreground">Not Interested</span> stops automation automatically.
         </p>
       </div>
 
@@ -491,14 +493,14 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
       <div className="flex flex-col gap-4">
         {/* Row 1: Search & Sorting */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-md w-full">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
+          <div className="relative w-full max-w-md flex-1">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/60" />
             <input
               type="text"
-              placeholder="Search leads by name, email, or phone..."
+              placeholder="Search by name, email, phone or service…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-9 rounded-lg border border-border/70 bg-background/50 pl-9 pr-4 text-sm shadow-sm backdrop-blur-sm outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 focus:bg-background/80 text-foreground"
+              className="h-9 w-full rounded-xl border border-border/70 bg-background pl-9 pr-4 text-sm outline-none transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground shadow-sm"
             />
           </div>
 
@@ -589,18 +591,17 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.25 }}
-              className="col-span-full flex flex-col items-center justify-center gap-3 text-center py-20 rounded-2xl border border-border/50 bg-card/30 backdrop-blur-md"
+              className="col-span-full flex flex-col items-center justify-center gap-4 text-center py-20 rounded-2xl border border-border/50 bg-card/60"
             >
               {leads.length === 0 ? (
                 <>
-                  <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                    <Inbox className="size-7" />
+                  <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                    <Inbox className="size-8" />
                   </div>
-                  <div className="space-y-1 px-4">
+                  <div className="space-y-1.5 px-4">
                     <p className="text-sm font-semibold text-foreground">No leads yet</p>
-                    <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-                      New enquiries will appear here as soon as they arrive—your team can
-                      respond from one place.
+                    <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
+                      New enquiries will appear here as soon as they arrive. Set up your website integration to get started.
                     </p>
                     <div className="pt-5">
                       <Link
