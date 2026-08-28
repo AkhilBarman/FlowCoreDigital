@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { HowFlowCoreWorks } from "@/components/marketing/how-flowcore-works";
 import {
   ArrowRight,
   BarChart3,
@@ -20,7 +21,6 @@ import {
   Zap,
   Shield,
   Tag,
-  Clock,
 } from "lucide-react";
 import { FlowCoreLogo } from "@/components/brand/flowcore-logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -41,16 +41,6 @@ const navLinks = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#features", label: "Features" },
   { href: "#faq", label: "FAQ" },
-];
-
-const workflowSteps = [
-  { icon: Globe, label: "Visitor lands on your website", color: "text-sky-600", bg: "bg-sky-500/10 ring-sky-500/20" },
-  { icon: Mail, label: "Submits an enquiry form", color: "text-violet-600", bg: "bg-violet-500/10 ring-violet-500/20" },
-  { icon: Inbox, label: "FlowCore captures the lead instantly", color: "text-primary", bg: "bg-primary/10 ring-primary/20", highlight: true },
-  { icon: Mail, label: "Welcome email sent automatically", color: "text-emerald-600", bg: "bg-emerald-500/10 ring-emerald-500/20" },
-  { icon: BellRing, label: "Automated follow-ups run on schedule", color: "text-amber-600", bg: "bg-amber-500/10 ring-amber-500/20" },
-  { icon: Users, label: "Manage leads in your dashboard", color: "text-blue-600", bg: "bg-blue-500/10 ring-blue-500/20" },
-  { icon: BarChart3, label: "Track conversions and insights", color: "text-primary", bg: "bg-primary/10 ring-primary/20" },
 ];
 
 const features = [
@@ -150,6 +140,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 export function LandingPage({ signedIn }: { signedIn: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
@@ -157,16 +148,20 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_70%_at_50%_-20%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_60%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(800px_circle_at_80%_10%,color-mix(in_oklab,var(--primary)_8%,transparent),transparent_50%)]" />
-        <motion.div
-          className="absolute -left-40 top-1/4 size-[500px] rounded-full bg-primary/[0.05] blur-3xl"
-          animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute -right-32 bottom-1/4 size-[450px] rounded-full bg-primary/[0.04] blur-3xl"
-          animate={{ x: [0, -24, 0], y: [0, 24, 0] }}
-          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
-        />
+        {!prefersReducedMotion && (
+          <>
+            <motion.div
+              className="absolute -left-40 top-1/4 size-[500px] rounded-full bg-primary/[0.05] blur-3xl"
+              animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
+              transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              className="absolute -right-32 bottom-1/4 size-[450px] rounded-full bg-primary/[0.04] blur-3xl"
+              animate={{ x: [0, -24, 0], y: [0, 24, 0] }}
+              transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </>
+        )}
       </div>
 
       {/* ── Navigation ── */}
@@ -350,7 +345,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mx-auto mt-16 max-w-5xl"
+            whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+            className="relative mx-auto mt-16 max-w-5xl transition-shadow duration-300 hover:shadow-2xl hover:shadow-primary/8"
           >
             {/* Outer glow frame */}
             <div className="rounded-2xl border border-border/60 bg-gradient-to-b from-card/90 to-card/50 p-1.5 shadow-2xl shadow-primary/6 backdrop-blur-md sm:rounded-3xl sm:p-2">
@@ -437,66 +433,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           </div>
         </section>
 
-        {/* ── How it works ── */}
-        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
-            className="mx-auto max-w-2xl text-center"
-          >
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 px-3 py-1 text-xs font-medium text-muted-foreground">
-              <Zap className="size-3.5 text-primary" /> How FlowCore Works
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              From enquiry to customer — automatically
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              Seven steps. Zero manual chasing. FlowCore handles the workflow so you can focus on delivering great service.
-            </p>
-          </motion.div>
-
-          <div className="relative mx-auto mt-14 max-w-sm">
-            {/* Vertical line */}
-            <div className="absolute left-5 top-4 bottom-4 w-px bg-gradient-to-b from-primary/30 via-primary/20 to-transparent" />
-
-            <div className="space-y-5">
-              {workflowSteps.map((step, i) => (
-                <motion.div
-                  key={step.label}
-                  initial={{ opacity: 0, x: -16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.07, duration: 0.4 }}
-                  className={cn(
-                    "relative flex items-center gap-4 rounded-2xl p-4 transition-colors",
-                    step.highlight
-                      ? "border border-primary/25 bg-primary/5"
-                      : "border border-transparent hover:bg-muted/40"
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
-                      step.bg
-                    )}
-                  >
-                    <step.icon className={cn("size-5", step.color)} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">{step.label}</p>
-                  </div>
-                  {step.highlight && (
-                    <span className="ml-auto shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                      FlowCore
-                    </span>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* ── How it works (scroll-driven) ── */}
+        <HowFlowCoreWorks />
 
         {/* ── Features ── */}
         <section id="features" className="border-t border-border/40 bg-muted/15 py-20 sm:py-28">

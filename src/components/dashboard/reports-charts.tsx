@@ -80,7 +80,7 @@ function ReportsChartsInner({
           <div className="mb-4 flex items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                Pipeline size
+                Lead volume over time
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Total leads recorded on each snapshot day.
@@ -153,10 +153,10 @@ function ReportsChartsInner({
           <div className="mb-4 flex items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                Outcomes
+                Outcomes over time
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Contacted and joined from persisted daily snapshots.
+                Contacted vs joined — from persisted daily snapshots.
               </p>
             </div>
             <div className="rounded-lg bg-amber-500/10 p-1.5 text-amber-500 ring-1 ring-amber-500/20 shrink-0">
@@ -209,13 +209,13 @@ function ReportsChartsInner({
                     type="monotone"
                     dataKey="contacted"
                     name="Contacted"
-                    stroke="#f59e0b"
+                    stroke="#8b5cf6"
                     strokeWidth={2.5}
                     isAnimationActive={true}
                     animationDuration={900}
                     animationEasing="ease-out"
                     dot={false}
-                    activeDot={{ r: 4, strokeWidth: 0, fill: "#f59e0b" }}
+                    activeDot={{ r: 4, strokeWidth: 0, fill: "#8b5cf6" }}
                   />
                   <Line
                     type="monotone"

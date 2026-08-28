@@ -24,7 +24,6 @@ import {
   RefreshCw,
   Download,
   Activity,
-  TrendingUp,
   BarChart3,
   Mail,
   Phone,
@@ -189,34 +188,34 @@ export function ReportsPageClient({
       {
         label: "Total leads",
         value: liveMetrics.totalLeads,
-        sub: "Live workspace active pipeline",
+        sub: "Active pipeline in your workspace",
         icon: Users,
-        trend: "+12% this month",
-        trendType: "up" as const,
+        accent: "text-primary",
+        accentBg: "bg-primary/10 ring-primary/20",
       },
       {
         label: "Contacted",
         value: liveMetrics.contactedLeads,
         sub: pct(liveMetrics.contactedRate) + " of pipeline",
         icon: MessageSquare,
-        trend: "+8% vs last week",
-        trendType: "up" as const,
+        accent: "text-violet-600",
+        accentBg: "bg-violet-500/10 ring-violet-500/20",
       },
       {
         label: "Joined",
         value: liveMetrics.joinedCustomers,
         sub: pct(liveMetrics.conversionRate) + " conversion rate",
         icon: UserCheck,
-        trend: "+15% conversion",
-        trendType: "up" as const,
+        accent: "text-emerald-600",
+        accentBg: "bg-emerald-500/10 ring-emerald-500/20",
       },
       {
         label: "Snapshot days",
         value: reports.length,
         sub: "Persisted daily snapshots",
         icon: CalendarDays,
-        trend: "Stable log",
-        trendType: "neutral" as const,
+        accent: "text-amber-600",
+        accentBg: "bg-amber-500/10 ring-amber-500/20",
       },
     ];
   }, [liveMetrics, reports.length]);
@@ -224,19 +223,24 @@ export function ReportsPageClient({
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/20 pb-6">
-        <div>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-3 py-1 text-[11px] font-medium text-muted-foreground">
+            <BarChart3 className="size-3.5 text-primary" />
+            Analytics
+          </div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Reports</h1>
-          <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Track lead growth, conversions, follow-up performance and business trends.
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Track lead growth, conversions, and daily snapshot trends from your workspace.
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 self-start sm:self-center">
           {lastUpdated && (
-            <span className="text-xs text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md border border-border/40 font-mono">
-              Last updated: {lastUpdated}
-            </span>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Activity className="size-3.5 text-primary/70" />
+              Data as of {lastUpdated}
+            </p>
           )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:pt-1">
           <Button
             variant="outline"
             size="sm"
@@ -333,50 +337,36 @@ export function ReportsPageClient({
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpiItems.map((k, index) => {
           const IconComponent = k.icon;
           return (
             <motion.div
               key={k.label}
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.05 }}
-              className="group relative rounded-2xl border border-border/50 bg-card/40 p-5 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-border/80 hover:bg-card/60 flex flex-col justify-between"
+              className="group rounded-2xl border border-border/50 bg-card/50 p-5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-border/80 hover:bg-card/70 hover:shadow-md"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {k.label}
-                  </span>
-                  <div className="rounded-lg bg-primary/10 p-2 text-primary ring-1 ring-primary/20 transition-colors group-hover:bg-primary/20">
-                    <IconComponent className="size-4" />
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <h3 className="text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
+                  </p>
+                  <h3 className="mt-3 text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
                     <CountUp end={k.value} />
                   </h3>
-                  <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{k.sub}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{k.sub}</p>
                 </div>
-              </div>
-
-              <div className="mt-4 pt-3.5 border-t border-border/30 flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1 font-mono">
-                  <Activity className="size-3" />
-                  Live Workspace
-                </span>
-                <span
+                <div
                   className={cn(
-                    "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                    k.trendType === "up"
-                      ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
-                      : "bg-muted text-muted-foreground"
+                    "rounded-xl p-2.5 ring-1 transition-colors",
+                    k.accentBg,
+                    k.accent
                   )}
                 >
-                  {k.trendType === "up" && <TrendingUp className="size-3" />}
-                  {k.trend}
-                </span>
+                  <IconComponent className="size-4" />
+                </div>
               </div>
             </motion.div>
           );
@@ -385,13 +375,13 @@ export function ReportsPageClient({
 
       {/* Main Charts & Empty State */}
       {!hasAnyLeads ? (
-        <div className="rounded-2xl border border-dashed border-border/60 bg-card/30 p-16 text-center shadow-sm backdrop-blur-md">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 mb-4">
+        <div className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-12 text-center shadow-sm sm:p-16">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
             <BarChart3 className="size-7" />
           </div>
-          <p className="text-base font-semibold text-foreground">No analytics available yet.</p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-            Reports will automatically appear after your first lead arrives.
+          <p className="text-base font-semibold text-foreground">No analytics yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Charts and metrics will appear automatically after your first lead arrives.
           </p>
         </div>
       ) : (
@@ -405,8 +395,8 @@ export function ReportsPageClient({
 
       {/* Snapshot Log and Today summary card layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Table view */}
-        <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm backdrop-blur-md">
+        {/* Desktop table */}
+        <div className="hidden lg:block lg:col-span-2 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm">
           <div className="border-b border-border/50 bg-muted/30 px-5 py-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold tracking-tight">Daily snapshot log</h2>
@@ -473,8 +463,51 @@ export function ReportsPageClient({
           </ScrollArea>
         </div>
 
+        {/* Mobile snapshot cards */}
+        <div className="space-y-3 lg:hidden lg:col-span-2">
+          <div className="rounded-2xl border border-border/60 bg-card/50 p-4 shadow-sm">
+            <h2 className="text-sm font-semibold tracking-tight">Daily snapshot log</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Persisted totals (UTC). Today&apos;s row updates when leads change.
+            </p>
+          </div>
+          {reports.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border/60 bg-card/30 p-8 text-center">
+              <p className="text-sm font-medium text-foreground">No snapshots stored</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Live metrics above still reflect your workspace.
+              </p>
+            </div>
+          ) : (
+            reports.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-xl border border-border/50 bg-card/50 p-4 shadow-sm"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {format(parseISO(r.reportDate), "yyyy-MM-dd")} UTC
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-muted/30 px-2 py-2 text-center">
+                    <p className="text-[10px] text-muted-foreground">Total</p>
+                    <p className="text-sm font-bold tabular-nums">{r.totalLeads}</p>
+                  </div>
+                  <div className="rounded-lg bg-muted/30 px-2 py-2 text-center">
+                    <p className="text-[10px] text-muted-foreground">Contacted</p>
+                    <p className="text-sm font-bold tabular-nums">{r.contactedLeads}</p>
+                  </div>
+                  <div className="rounded-lg bg-muted/30 px-2 py-2 text-center">
+                    <p className="text-[10px] text-muted-foreground">Joined</p>
+                    <p className="text-sm font-bold tabular-nums">{r.joinedCustomers}</p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
         {/* Today's Activity Summary Card */}
-        <div className="lg:col-span-1 rounded-2xl border border-border/60 bg-card/50 p-5 shadow-sm backdrop-blur-md flex flex-col justify-between">
+        <div className="lg:col-span-1 rounded-2xl border border-border/60 bg-card/50 p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-border/30 pb-3 mb-4">
               <h2 className="text-sm font-semibold tracking-tight flex items-center gap-1.5">

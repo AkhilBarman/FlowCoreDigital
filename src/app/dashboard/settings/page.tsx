@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Mail, CheckCircle2, AlertTriangle, ShieldCheck, LogOut } from "lucide-react";
+import { Mail, CheckCircle2, AlertTriangle, ShieldCheck, LogOut, Building2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
@@ -106,6 +106,7 @@ async function SettingsContent({
         id: true,
         name: true,
         slug: true,
+        businessType: true,
         subscriptionPlan: true,
         subscriptionStatus: true,
         subscriptionStartedAt: true,
@@ -117,24 +118,78 @@ async function SettingsContent({
     }),
   ]);
 
+  const businessTypeLabel =
+    org?.businessType === "Gym"
+      ? "Gym"
+      : org?.businessType === "Fitness_Studio"
+        ? "Fitness Studio"
+        : "General";
+
   return (
     <div className="space-y-6 sm:space-y-8 w-full max-w-full">
       <StatusMessage success={success} error={error} />
 
+      {/* Organization */}
+      {org && (
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
+              <Building2 className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-4">
+              <div>
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
+                  Organization
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Your workspace identity and business profile.
+                </p>
+              </div>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Organization name
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-foreground break-words">
+                    {org.name}
+                  </dd>
+                </div>
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Business type
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-foreground">
+                    {businessTypeLabel}
+                  </dd>
+                </div>
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 sm:col-span-2">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Organization slug
+                  </dt>
+                  <dd className="mt-1 font-mono text-sm text-foreground break-all">{org.slug}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      )}
+
       {org && <ClientSubscriptionCard organization={org} />}
 
-      <div className="grid gap-6 md:grid-cols-2 lg:gap-8 w-full max-w-full">
-        {/* Email Delivery Card */}
-        <div className="animate-in fade-in slide-in-from-bottom-1 delay-75 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8 w-full max-w-full">
+        {/* Email Integration */}
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
           <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 w-full">
             <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
               <Mail className="size-5" />
             </div>
             <div className="min-w-0 flex-1 space-y-4 w-full">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-foreground">Email Delivery</h2>
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
+                  Email Integration
+                </h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Manage the Gmail account used to send welcome emails and automated follow-up emails.
+                  Connect Gmail to send welcome emails and automated follow-ups from your business address.
                 </p>
               </div>
 
@@ -229,8 +284,8 @@ async function SettingsContent({
           </div>
         </div>
 
-        {/* Security Card */}
-        <div className="animate-in fade-in slide-in-from-bottom-1 delay-150 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
+        {/* Security */}
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
           <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 w-full">
             <div className="rounded-xl bg-muted p-2.5 text-foreground ring-1 ring-border/60 shrink-0">
               <ShieldCheck className="size-5 opacity-80" />
@@ -292,8 +347,8 @@ async function SettingsContent({
           </div>
         </div>
 
-        {/* Website Integration Card (Full width on Desktop) */}
-        <div className="md:col-span-2 animate-in fade-in slide-in-from-bottom-1 delay-200 duration-200 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm backdrop-blur-md w-full min-w-0">
+        {/* Website Integration — full width */}
+        <div className="lg:col-span-2 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
           <WebsiteIntegration slug={org?.slug ?? null} />
         </div>
       </div>
@@ -304,10 +359,10 @@ async function SettingsContent({
 export default function SettingsPage({ searchParams }: SettingsPageProps) {
   return (
     <div className="space-y-8 sm:space-y-10 w-full max-w-full">
-      <div className="animate-in fade-in duration-200">
+      <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
-        <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Manage your workspace integrations, email delivery configurations, and connection credentials.
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Manage your organization, email integration, website connection, and subscription.
         </p>
       </div>
 
