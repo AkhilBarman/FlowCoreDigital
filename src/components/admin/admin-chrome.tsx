@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { Building2, Menu, Plus, X } from "lucide-react";
+import { Building2, Menu, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { FlowCoreLogo } from "@/components/brand/flowcore-logo";
 import { cn } from "@/lib/utils";
@@ -71,17 +71,6 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/admin/organizations/new"
-              prefetch
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                "hidden gap-1.5 sm:inline-flex"
-              )}
-            >
-              <Plus className="size-3.5" />
-              New org
-            </Link>
             <button
               type="button"
               className={cn(
@@ -132,15 +121,6 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
-              <Link
-                href="/admin/organizations/new"
-                prefetch
-                onClick={closeMobile}
-                className={cn(buttonVariants({ size: "sm" }), "mt-2 justify-center gap-1.5")}
-              >
-                <Plus className="size-3.5" />
-                New organization
-              </Link>
             </div>
           </div>
         </div>
