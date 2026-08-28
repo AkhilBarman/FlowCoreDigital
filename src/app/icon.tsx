@@ -14,27 +14,57 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(145deg, #4338ca 0%, #6366f1 55%, #4f46e5 100%)",
-          borderRadius: 9,
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)",
+          background: "#ffffff",
+          border: "1px solid rgba(226, 232, 240, 0.8)",
+          borderRadius: 8,
         }}
       >
         <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          viewBox="0 0 32 32"
           fill="none"
-          stroke="white"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
         >
-          <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-          <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-          <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+          <defs>
+            <linearGradient
+              id="flow-icon-grad"
+              x1="4"
+              y1="16"
+              x2="28"
+              y2="16"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#4f46e5" />
+              <stop offset="100%" stopColor="#06b6d4" />
+            </linearGradient>
+          </defs>
+
+          {/* Connection track background */}
+          <path
+            d="M10 22c-3.314 0-6-2.686-6-6s2.686-6 6-6c3.5 0 4.5 4 6 6s2.5 6 6 6c3.314 0 6-2.686 6-6s-2.686-6-6-6"
+            stroke="#f1f5f9"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Flowing connector line */}
+          <path
+            d="M10 22c-3.314 0-6-2.686-6-6s2.686-6 6-6c3.5 0 4.5 4 6 6s2.5 6 6 6c3.314 0 6-2.686 6-6s-2.686-6-6-6"
+            stroke="url(#flow-icon-grad)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Source Node (Capture) */}
+          <circle cx="10" cy="16" r="3" fill="#4f46e5" />
+
+          {/* Target Node (Conversion) */}
+          <circle cx="22" cy="16" r="3" fill="#06b6d4" />
         </svg>
       </div>
     ),
-    { ...size },
+    { ...size }
   );
 }
