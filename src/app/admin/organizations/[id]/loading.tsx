@@ -2,19 +2,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminOrganizationLoading() {
   return (
-    <div className="animate-in fade-in duration-200 space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-64 rounded-lg" />
-          <Skeleton className="h-4 w-full max-w-md rounded-md" />
-        </div>
-        <Skeleton className="h-10 w-56 shrink-0 rounded-lg" />
+    <div className="animate-in fade-in space-y-8 duration-200">
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-40 rounded-md" />
+        <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
+        <Skeleton className="h-4 w-full max-w-md rounded-md" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="min-h-[220px] rounded-xl" />
-        <Skeleton className="min-h-[220px] rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
       </div>
-      <Skeleton className="h-72 w-full rounded-xl" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Skeleton className="min-h-[220px] rounded-2xl" />
+        <Skeleton className="min-h-[220px] rounded-2xl" />
+      </div>
+      <Skeleton className="h-80 w-full rounded-2xl" />
     </div>
   );
 }

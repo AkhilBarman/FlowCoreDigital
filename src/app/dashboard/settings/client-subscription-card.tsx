@@ -1,6 +1,7 @@
-import { CreditCard, Calendar, CheckCircle2, Clock, AlertTriangle, XCircle, ShieldAlert } from "lucide-react";
+import { CreditCard, Calendar } from "lucide-react";
 import { SubscriptionPlan, SubscriptionStatus } from "@prisma/client";
 import { evaluateSubscriptionStatus } from "@/lib/subscription";
+import { SubscriptionStatusBadge } from "@/components/subscription/subscription-status-badge";
 
 export interface ClientSubscriptionCardProps {
   organization: {
@@ -29,45 +30,7 @@ export function ClientSubscriptionCard({ organization }: ClientSubscriptionCardP
   }
 
   function getStatusBadge(status: SubscriptionStatus) {
-    switch (status) {
-      case SubscriptionStatus.ACTIVE:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20">
-            <CheckCircle2 className="size-3.5 shrink-0" />
-            Active
-          </span>
-        );
-      case SubscriptionStatus.TRIAL:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
-            <Clock className="size-3.5 shrink-0" />
-            Trial
-          </span>
-        );
-      case SubscriptionStatus.PAST_DUE:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400 ring-1 ring-orange-500/20">
-            <AlertTriangle className="size-3.5 shrink-0" />
-            Past Due
-          </span>
-        );
-      case SubscriptionStatus.SUSPENDED:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20">
-            <ShieldAlert className="size-3.5 shrink-0" />
-            Suspended
-          </span>
-        );
-      case SubscriptionStatus.EXPIRED:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-500/10 px-3 py-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 ring-1 ring-zinc-500/20">
-            <XCircle className="size-3.5 shrink-0" />
-            Expired
-          </span>
-        );
-      default:
-        return <span className="text-xs font-semibold">{status}</span>;
-    }
+    return <SubscriptionStatusBadge status={status} />;
   }
 
   return (

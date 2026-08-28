@@ -1,13 +1,10 @@
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { SubscriptionStatus } from "@prisma/client";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+  OrganizationsListClient,
+  type AdminOrganizationRow,
+  type AdminPlatformMetrics,
+} from "@/components/admin/organizations-list-client";
 
 export default async function AdminHomePage() {
   const organizations = await prisma.organization.findMany({
@@ -17,74 +14,46 @@ export default async function AdminHomePage() {
       name: true,
       slug: true,
       ownerEmail: true,
+      businessType: true,
+      subscriptionStatus: true,
+      subscriptionExpiresAt: true,
       _count: { select: { leads: true, users: true } },
     },
   });
 
+  const metrics: AdminPlatformMetrics = {
+    total: organizations.length,
+    trial: organizations.filter((o) => o.subscriptionStatus === SubscriptionStatus.TRIAL).length,
+    active: organizations.filter((o) => o.subscriptionStatus === SubscriptionStatus.ACTIVE).length,
+    pastDue: organizations.filter((o) => o.subscriptionStatus === SubscriptionStatus.PAST_DUE).length,
+    suspended: organizations.filter((o) => o.subscriptionStatus === SubscriptionStatus.SUSPENDED).length,
+    expired: organizations.filter((o) => o.subscriptionStatus === SubscriptionStatus.EXPIRED).length,
+  };
+
+  const rows: AdminOrganizationRow[] = organizations.map((org) => ({
+    id: org.id,
+    name: org.name,
+    slug: org.slug,
+    ownerEmail: org.ownerEmail,
+    businessType: org.businessType,
+    subscriptionStatus: org.subscriptionStatus,
+    subscriptionExpiresAt: org.subscriptionExpiresAt?.toISOString() ?? null,
+    leadCount: org._count.leads,
+    userCount: org._count.users,
+  }));
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Organizations</h1>
-          <p className="text-sm text-muted-foreground">
-            Create tenants, manage onboarding, and monitor lead volume platform-wide.
-          </p>
-        </div>
-        <Link
-          href="/admin/organizations/new"
-          prefetch
-          className={buttonVariants({ className: "inline-flex" })}
-        >
-          Create organization
-        </Link>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Super Admin
+        </h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:text-base">
+          Platform overview, organization lifecycle, and tenant management.
+        </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {organizations.map((org) => (
-          <Card key={org.id} className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-3">
-                <span>{org.name}</span>
-                <Link
-                  href={`/admin/organizations/${org.id}/leads`}
-                  prefetch
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Manage
-                </Link>
-              </CardTitle>
-              <CardDescription>
-                Owner {org.ownerEmail} · {org._count.leads} leads ·{" "}
-                {org._count.users} synced users
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Slug{" "}
-              <span className="font-mono text-foreground">{org.slug}</span>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {organizations.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>No organizations yet</CardTitle>
-            <CardDescription>
-              Create your first tenant to start ingesting leads via webhook.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href="/admin/organizations/new"
-              prefetch
-              className={buttonVariants({ className: "inline-flex" })}
-            >
-              Create organization
-            </Link>
-          </CardContent>
-        </Card>
-      ) : null}
+      <OrganizationsListClient organizations={rows} metrics={metrics} />
     </div>
   );
 }

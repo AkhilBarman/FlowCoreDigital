@@ -59,7 +59,12 @@ export default async function OrganizationLeadsPage({ params }: Props) {
               Organizations
             </Link>
             <span aria-hidden>/</span>
-            <span className="text-foreground">{organization.name}</span>
+            <Link
+              href={`/admin/organizations/${id}`}
+              className="hover:text-foreground"
+            >
+              {organization.name}
+            </Link>
             <span aria-hidden>/</span>
             <span className="font-medium text-foreground">Leads</span>
           </div>
@@ -76,7 +81,7 @@ export default async function OrganizationLeadsPage({ params }: Props) {
           prefetch
           className={cn(buttonVariants({ variant: "outline" }), "shrink-0 self-start")}
         >
-          Organization settings &amp; webhook
+          Organization settings
         </Link>
       </div>
 

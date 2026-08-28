@@ -16,6 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { evaluateSubscriptionStatus } from "@/lib/subscription";
+import { SubscriptionStatusBadge } from "@/components/subscription/subscription-status-badge";
+import { CreditCard } from "lucide-react";
 
 export interface OrgSubscriptionSectionModel {
   id: string;
@@ -63,40 +65,7 @@ export function OrgSubscriptionSection({
   }
 
   function getStatusBadge(status: SubscriptionStatus) {
-    switch (status) {
-      case SubscriptionStatus.ACTIVE:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20">
-            🟢 Active
-          </span>
-        );
-      case SubscriptionStatus.TRIAL:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
-            🟡 Trial
-          </span>
-        );
-      case SubscriptionStatus.PAST_DUE:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-2.5 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400 ring-1 ring-orange-500/20">
-            🟠 Past Due
-          </span>
-        );
-      case SubscriptionStatus.SUSPENDED:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/20">
-            🔴 Suspended
-          </span>
-        );
-      case SubscriptionStatus.EXPIRED:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-500/10 px-2.5 py-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 ring-1 ring-zinc-500/20">
-            ⚫ Expired
-          </span>
-        );
-      default:
-        return <span className="text-xs font-medium">{status}</span>;
-    }
+    return <SubscriptionStatusBadge status={status} />;
   }
 
   async function executeEndpoint(endpoint: string, actionLabel: string, payload?: unknown) {
@@ -148,35 +117,42 @@ export function OrgSubscriptionSection({
   const status = organization.subscriptionStatus;
 
   return (
-    <div className="space-y-4 rounded-xl border bg-card p-4 sm:p-6 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-4">
-        <div>
-          <h2 className="text-base font-semibold tracking-tight text-foreground">Subscription Management</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Super Admin controls for tenant plan, status, renewals, and lifecycle actions.
-          </p>
+    <div className="space-y-5 rounded-2xl border border-border/60 bg-card/60 p-4 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-3 border-b border-border/50 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15">
+            <CreditCard className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              Subscription Management
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Plan, status, renewals, and lifecycle actions for this tenant.
+            </p>
+          </div>
         </div>
         <div>{getStatusBadge(status)}</div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-1 text-sm">
-        <div className="rounded-lg border bg-muted/20 p-3">
+      <div className="grid gap-3 pt-1 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5">
           <div className="text-xs text-muted-foreground">Plan</div>
           <div className="mt-1 font-semibold text-foreground">Growth</div>
           <div className="text-xs text-muted-foreground">$39 / month</div>
         </div>
 
-        <div className="rounded-lg border bg-muted/20 p-3">
+        <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5">
           <div className="text-xs text-muted-foreground">Started Date</div>
           <div className="mt-1 font-medium text-foreground">{formatDate(organization.subscriptionStartedAt)}</div>
         </div>
 
-        <div className="rounded-lg border bg-muted/20 p-3">
+        <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5">
           <div className="text-xs text-muted-foreground">Expires Date</div>
           <div className="mt-1 font-medium text-foreground">{formatDate(organization.subscriptionExpiresAt)}</div>
         </div>
 
-        <div className="rounded-lg border bg-muted/20 p-3">
+        <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5">
           <div className="text-xs text-muted-foreground">Payment Due</div>
           <div className="mt-1 font-medium text-foreground">{formatDate(organization.paymentDueAt)}</div>
         </div>
@@ -205,7 +181,7 @@ export function OrgSubscriptionSection({
       )}
 
       {/* DYNAMIC ACTION CONTROLS STRICTLY BASED ON STATUS */}
-      <div className="pt-2 border-t flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-4">
         {/* TRIAL Controls */}
         {status === SubscriptionStatus.TRIAL && (
           <Button
