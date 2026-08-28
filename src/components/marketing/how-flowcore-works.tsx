@@ -144,36 +144,169 @@ function StepIcon({
   );
 }
 
+const STEP_DESCRIPTIONS = [
+  "A potential customer discovers your business online and lands on your site.",
+  "They fill in your contact or enquiry form — the moment that matters most.",
+  "FlowCore receives the enquiry instantly and adds it to your pipeline.",
+  "A professional welcome email goes out automatically from your Gmail account.",
+  "Timed follow-up emails keep the conversation going without manual effort.",
+  "Your team reviews, updates status, and manages every lead in one workspace.",
+  "Track progress from first enquiry through to a booked, joined customer.",
+];
+
+function WorkflowBox({
+  activeStep,
+  progress,
+  prefersReducedMotion,
+}: {
+  activeStep: number;
+  progress: number;
+  prefersReducedMotion: boolean | null;
+}) {
+  const stepCount = WORKFLOW_STEPS.length;
+  const current = WORKFLOW_STEPS[activeStep];
+
+  return (
+    <div className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm sm:mt-12">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-border/50">
+        {/* Timeline rail — fixed inside the box */}
+        <div className="relative border-b border-border/50 p-4 sm:p-5 lg:border-b-0">
+          <div className="absolute left-[2.05rem] top-8 bottom-8 w-px overflow-hidden sm:left-[2.3rem]">
+            <div className="absolute inset-0 bg-border/60" />
+            <motion.div
+              className="absolute left-0 top-0 w-full origin-top bg-gradient-to-b from-primary via-primary/70 to-primary/40"
+              animate={{ height: `${progress}%` }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
+              }
+            />
+          </div>
+
+          <ol className="relative max-h-[280px] space-y-0.5 overflow-y-auto pr-1 lg:max-h-[340px]">
+            {WORKFLOW_STEPS.map((step, i) => {
+              const state =
+                i < activeStep ? "completed" : i === activeStep ? "active" : "upcoming";
+              return (
+                <li
+                  key={step.label}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-300",
+                    state === "active" && "bg-primary/5",
+                    state === "upcoming" && "opacity-50"
+                  )}
+                >
+                  <StepIcon step={step} state={state} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn(
+                        "text-xs font-medium sm:text-sm",
+                        state === "active" ? "text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                        Step {i + 1}
+                      </span>
+                      <span className="mt-0.5 block">{step.shortLabel}</span>
+                    </p>
+                  </div>
+                  {step.highlight && state === "active" && (
+                    <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                      FlowCore
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Active step spotlight — same box, right panel */}
+        <div className="relative flex min-h-[260px] flex-col justify-center p-5 sm:min-h-[300px] sm:p-7 lg:min-h-[340px]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeStep}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className={cn(
+                "rounded-xl border p-5 sm:p-6",
+                current.highlight
+                  ? "border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card"
+                  : "border-border/50 bg-background/60"
+              )}
+            >
+              <div className="flex items-start gap-4">
+                <StepIcon step={current} state="active" size="lg" />
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    Step {activeStep + 1} of {stepCount}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                    {current.label}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    {STEP_DESCRIPTIONS[activeStep]}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center gap-2">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <motion.div
+                    className="h-full rounded-full bg-primary"
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  />
+                </div>
+                <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
+                  {Math.round(progress)}%
+                </span>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DesktopScrollExperience({
   prefersReducedMotion,
 }: {
   prefersReducedMotion: boolean | null;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const stepCount = WORKFLOW_STEPS.length;
   const [activeStep, setActiveStep] = useState(0);
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
+    target: sectionRef,
+    offset: ["start 0.8", "end 0.2"],
   });
 
   useEffect(() => {
     if (prefersReducedMotion) return;
     const unsubscribe = scrollYProgress.on("change", (v) => {
-      const idx = Math.min(stepCount - 1, Math.floor(v * stepCount));
+      const clamped = Math.max(0, Math.min(1, v));
+      const idx = Math.min(stepCount - 1, Math.floor(clamped * stepCount));
       setActiveStep(idx);
     });
     return unsubscribe;
   }, [scrollYProgress, stepCount, prefersReducedMotion]);
 
-  const progress =
-    prefersReducedMotion ? 100 : ((activeStep + 1) / stepCount) * 100;
-  const current = WORKFLOW_STEPS[activeStep];
+  const progress = prefersReducedMotion
+    ? 100
+    : ((activeStep + 1) / stepCount) * 100;
 
   if (prefersReducedMotion) {
     return (
-      <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+      <section
+        id="how-it-works"
+        className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
+      >
         <SectionHeader />
         <StaticTimeline />
       </section>
@@ -183,143 +316,16 @@ function DesktopScrollExperience({
   return (
     <section
       id="how-it-works"
-      ref={containerRef}
-      className="relative"
-      style={{ height: `${stepCount * 80}vh` }}
+      ref={sectionRef}
+      className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
       aria-label="How FlowCore Works — scroll through the pipeline"
     >
-      <div className="sticky top-20 flex h-[calc(100vh-5rem)] items-center overflow-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <SectionHeader />
-
-          <div className="mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
-            {/* Timeline rail */}
-            <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div
-                className="relative overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-4 sm:p-5"
-                aria-hidden
-              >
-                {/* Track — contained between first and last node */}
-                <div className="absolute left-[2.05rem] top-9 bottom-9 w-px overflow-hidden sm:left-[2.3rem]">
-                  <div className="absolute inset-0 bg-border/60" />
-                  <motion.div
-                    className="absolute left-0 top-0 w-full origin-top bg-gradient-to-b from-primary via-primary/70 to-primary/40"
-                    style={{ height: `${progress}%` }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-
-                <ol className="relative space-y-1">
-                  {WORKFLOW_STEPS.map((step, i) => {
-                    const state =
-                      i < activeStep
-                        ? "completed"
-                        : i === activeStep
-                          ? "active"
-                          : "upcoming";
-                    return (
-                      <li
-                        key={step.label}
-                        className={cn(
-                          "flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-300",
-                          state === "active" && "bg-primary/5",
-                          state === "upcoming" && "opacity-60"
-                        )}
-                      >
-                        <StepIcon step={step} state={state} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={cn(
-                              "text-xs font-medium sm:text-sm",
-                              state === "active"
-                                ? "text-foreground"
-                                : "text-muted-foreground"
-                            )}
-                          >
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                              Step {i + 1}
-                            </span>
-                            <span className="mt-0.5 block">{step.shortLabel}</span>
-                          </p>
-                        </div>
-                        {step.highlight && state === "active" && (
-                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                            FlowCore
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-
-              <p className="mt-3 text-center text-[11px] text-muted-foreground">
-                Scroll to progress through the pipeline
-              </p>
-            </div>
-
-            {/* Active step spotlight */}
-            <div className="relative min-h-[280px]">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStep}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    "rounded-2xl border p-6 sm:p-8 shadow-sm",
-                    current.highlight
-                      ? "border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card shadow-primary/5"
-                      : "border-border/60 bg-card/80"
-                  )}
-                >
-                  <div className="flex items-start gap-4">
-                    <StepIcon step={current} state="active" size="lg" />
-                    <div className="min-w-0 pt-1">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                        Step {activeStep + 1} of {stepCount}
-                      </p>
-                      <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                        {current.label}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        {activeStep === 0 &&
-                          "A potential customer discovers your business online and lands on your site."}
-                        {activeStep === 1 &&
-                          "They fill in your contact or enquiry form — the moment that matters most."}
-                        {activeStep === 2 &&
-                          "FlowCore receives the enquiry instantly and adds it to your pipeline."}
-                        {activeStep === 3 &&
-                          "A professional welcome email goes out automatically from your Gmail account."}
-                        {activeStep === 4 &&
-                          "Timed follow-up emails keep the conversation going without manual effort."}
-                        {activeStep === 5 &&
-                          "Your team reviews, updates status, and manages every lead in one workspace."}
-                        {activeStep === 6 &&
-                          "Track progress from first enquiry through to a booked, joined customer."}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                      <motion.div
-                        className="h-full rounded-full bg-primary"
-                        animate={{ width: `${progress}%` }}
-                        transition={{ duration: 0.35, ease: "easeOut" }}
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                      {Math.round(progress)}%
-                    </span>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SectionHeader />
+      <WorkflowBox
+        activeStep={activeStep}
+        progress={progress}
+        prefersReducedMotion={prefersReducedMotion}
+      />
     </section>
   );
 }
