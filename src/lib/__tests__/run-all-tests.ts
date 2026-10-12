@@ -1,0 +1,58 @@
+import { runEmailCryptoTests } from "./email-crypto.test";
+import { runSmtpSsrfGuardTests } from "./smtp-ssrf-guard.test";
+import { runEmailProviderTests } from "./email-providers.test";
+import { runSmtpClientTests } from "./smtp-client.test";
+import { runEmailEngineRegressionTests } from "./email-engine-regression.test";
+import { runSubscriptionTests } from "./subscription.test";
+import { runPart2SubscriptionTests } from "./subscription-part2.test";
+
+async function main() {
+  console.log("=================================================");
+  console.log("🚀 FLOWCORE DIGITAL - COMPREHENSIVE TEST RUNNER");
+  console.log("=================================================\n");
+
+  const startTime = Date.now();
+  let passedSuites = 0;
+  const totalSuites = 7;
+
+  try {
+    // 1. Email Crypto Tests
+    runEmailCryptoTests();
+    passedSuites++;
+
+    // 2. SMTP SSRF & Network Security Guard
+    await runSmtpSsrfGuardTests();
+    passedSuites++;
+
+    // 3. Email Provider Detection & Validation
+    runEmailProviderTests();
+    passedSuites++;
+
+    // 4. SMTP Client & Mock Integration
+    await runSmtpClientTests();
+    passedSuites++;
+
+    // 5. Email Engine & Make.com Webhook Regressions
+    await runEmailEngineRegressionTests();
+    passedSuites++;
+
+    // 6. Subscription Tests (Part 1)
+    runSubscriptionTests();
+    passedSuites++;
+
+    // 7. Subscription Tests (Part 2)
+    runPart2SubscriptionTests();
+    passedSuites++;
+
+    const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+    console.log("=================================================");
+    console.log(`✅ ALL ${passedSuites}/${totalSuites} TEST SUITES PASSED IN ${duration}s!`);
+    console.log("=================================================");
+    process.exit(0);
+  } catch (error) {
+    console.error("\n❌ TEST SUITE FAILURE:", error);
+    process.exit(1);
+  }
+}
+
+main();

@@ -141,14 +141,22 @@ model Report {
 }
 
 model EmailIntegration {
-  id             String       @id @default(cuid())
-  organizationId String       @unique
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  provider       String       // e.g. "gmail"
-  email          String
-  accessToken    String
-  refreshToken   String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id                String       @id @default(cuid())
+  organizationId    String       @unique
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider          String       // e.g. "gmail", "smtp", "outlook", "yahoo"
+  email             String
+  accessToken       String?
+  refreshToken      String?
+  smtpHost          String?
+  smtpPort          Int?
+  smtpSecure        Boolean?     // true = SSL/TLS (port 465), false = STARTTLS (port 587)
+  smtpUser          String?
+  encryptedPassword String?
+  passwordIv        String?
+  passwordTag       String?
+  lastVerifiedAt    DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 }
 

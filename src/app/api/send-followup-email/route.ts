@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { LeadStatus } from "@prisma/client";
-import { validateSenderAuth, sendMailThroughGmail } from "@/lib/email-engine";
+import { validateSenderAuth, dispatchOrganizationEmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateDay1Followup, generateDay3Followup } from "@/config/emailTemplates";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
@@ -68,14 +68,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Lead has no email address configured" }, { status: 400 });
     }
 
-    // 6. Find Gmail Integration for organization
+    // 6. Find Email Integration for organization
     const integration = await prisma.emailIntegration.findUnique({
       where: { organizationId: lead.organizationId },
     });
 
     if (!integration) {
       return NextResponse.json(
-        { error: "Gmail integration not configured for this organization" },
+        { error: "Email integration not configured for this organization" },
         { status: 400 }
       );
     }
@@ -84,16 +84,19 @@ export async function POST(req: Request) {
     const context = getTemplateContextForLead(lead);
     let subject = "";
     let bodyHtml = "";
+    let bodyText = "";
     const orgName = lead.organization.name;
 
     if (lead.followUpStage === 0) {
       const template = generateDay1Followup(context);
       subject = template.subject;
       bodyHtml = template.html;
+      bodyText = template.text;
     } else if (lead.followUpStage === 1) {
       const template = generateDay3Followup(context);
       subject = template.subject;
       bodyHtml = template.html;
+      bodyText = template.text;
     } else {
       return NextResponse.json(
         { error: `Follow-up stage is ${lead.followUpStage}. Automation sequence is already complete.` },
@@ -101,16 +104,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // 8. Deliver via Gmail API
-    const messageId = await sendMailThroughGmail(
-      integration,
+    // 8. Deliver via provider-aware email engine (Gmail or SMTP)
+    const { messageId } = await dispatchOrganizationEmail({
+      organizationId: lead.organizationId,
       orgName,
-      integration.email,
-      lead.name,
-      lead.email,
+      toName: lead.name,
+      toEmail: lead.email,
       subject,
-      bodyHtml
-    );
+      bodyHtml,
+      bodyText,
+    });
 
     // 9. Log the event
     console.info(

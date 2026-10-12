@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { validateSenderAuth, sendMailThroughGmail } from "@/lib/email-engine";
+import { validateSenderAuth, dispatchOrganizationEmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateWelcomeEmail } from "@/config/emailTemplates";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
@@ -55,33 +55,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Lead has no email address configured" }, { status: 400 });
     }
 
-    // 5. Find Gmail Integration for organization
+    // 5. Find Email Integration for organization
     const integration = await prisma.emailIntegration.findUnique({
       where: { organizationId: lead.organizationId },
     });
 
     if (!integration) {
       return NextResponse.json(
-        { error: "Gmail integration not configured for this organization" },
+        { error: "Email integration not configured for this organization" },
         { status: 400 }
       );
     }
 
     // 6. Build the welcome email template using centralized system
     const context = getTemplateContextForLead(lead);
-    const { subject, html: bodyHtml } = generateWelcomeEmail(context);
+    const { subject, html: bodyHtml, text: bodyText } = generateWelcomeEmail(context);
     const orgName = lead.organization.name;
 
-    // 7. Send the email using the Gmail REST API (handles refresh automatically)
-    const messageId = await sendMailThroughGmail(
-      integration,
+    // 7. Send the email using provider-aware engine (supports Gmail & SMTP)
+    const { messageId } = await dispatchOrganizationEmail({
+      organizationId: lead.organizationId,
       orgName,
-      integration.email,
-      lead.name,
-      lead.email,
+      toName: lead.name,
+      toEmail: lead.email,
       subject,
-      bodyHtml
-    );
+      bodyHtml,
+      bodyText,
+    });
 
     // 8. Log the event
     console.info(
