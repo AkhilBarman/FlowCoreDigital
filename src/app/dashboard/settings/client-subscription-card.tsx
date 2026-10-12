@@ -55,7 +55,6 @@ export function ClientSubscriptionCard({ organization }: ClientSubscriptionCardP
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1">
               <span className="text-xs text-muted-foreground">Current Plan</span>
               <div className="text-sm font-semibold text-foreground">Growth</div>
-              <div className="text-xs text-muted-foreground">$39 / month</div>
             </div>
 
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1">

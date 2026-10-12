@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Mail, CheckCircle2, AlertTriangle, ShieldCheck, Building2 } from "lucide-react";
+import { Mail, CheckCircle2, AlertTriangle, Building2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
@@ -206,71 +206,8 @@ async function SettingsContent({
           </div>
         </div>
 
-        {/* Security */}
+        {/* Website Integration */}
         <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
-          <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 w-full">
-            <div className="rounded-xl bg-muted p-2.5 text-foreground ring-1 ring-border/60 shrink-0">
-              <ShieldCheck className="size-5 opacity-80" />
-            </div>
-            <div className="min-w-0 flex-1 space-y-4 w-full">
-              <div>
-                <h2 className="text-base font-semibold tracking-tight text-foreground">Security</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Enterprise-grade isolation and encryption safeguarding your business communications.
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2 pt-2 w-full">
-                {/* Security Feature 1 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <ShieldCheck className="size-4 shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">OAuth 2.0 & AES-256-GCM</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Google accounts authenticate via OAuth 2.0. SMTP passwords are encrypted at rest with AES-256-GCM authenticated nonces.
-                  </p>
-                </div>
-
-                {/* Security Feature 2 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-4 shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">Strict SSRF Protection</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Outbound connections validate DNS destinations, blocking private IPs, loopback, and cloud metadata endpoints.
-                  </p>
-                </div>
-
-                {/* Security Feature 3 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-4 shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">Mandatory TLS Verification</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    All outbound connections enforce TLS 1.2+ encryption and strict certificate validation. Plaintext SMTP port 25 is prohibited.
-                  </p>
-                </div>
-
-                {/* Security Feature 4 */}
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-3 sm:p-3.5 space-y-1 transition-colors hover:bg-muted/30 w-full">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-4 shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">Tenant-Isolated Sending</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Every message is strictly scoped to your verified organization. Cross-tenant access is prohibited by design.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Website Integration — full width */}
-        <div className="lg:col-span-2 rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
           <WebsiteIntegration slug={org?.slug ?? null} />
         </div>
       </div>
