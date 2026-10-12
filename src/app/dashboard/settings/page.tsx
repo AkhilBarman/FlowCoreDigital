@@ -134,7 +134,7 @@ async function SettingsContent({
         : "General";
 
   return (
-    <div className="space-y-6 w-full max-w-3xl">
+    <div className="space-y-6 sm:space-y-8 w-full">
       <StatusMessage success={success} error={error} />
 
       {/* Organization */}
@@ -219,7 +219,7 @@ export default function SettingsPage({ searchParams }: SettingsPageProps) {
     <div className="space-y-8 sm:space-y-10 w-full max-w-full">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
           Manage your organization, email integration, website connection, and subscription.
         </p>
       </div>
