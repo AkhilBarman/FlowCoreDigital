@@ -134,12 +134,12 @@ async function SettingsContent({
         : "General";
 
   return (
-    <div className="space-y-6 sm:space-y-8 w-full max-w-full">
+    <div className="space-y-6 w-full max-w-3xl">
       <StatusMessage success={success} error={error} />
 
       {/* Organization */}
       {org && (
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
           <div className="flex items-start gap-3.5 sm:gap-4">
             <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
               <Building2 className="size-5" />
@@ -153,7 +153,7 @@ async function SettingsContent({
                   Your workspace identity and business profile.
                 </p>
               </div>
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Organization name
@@ -170,7 +170,7 @@ async function SettingsContent({
                     {businessTypeLabel}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 sm:col-span-2">
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Organization slug
                   </dt>
@@ -182,34 +182,33 @@ async function SettingsContent({
         </div>
       )}
 
+      {/* Subscription */}
       {org && <ClientSubscriptionCard organization={org} />}
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8 w-full max-w-full">
-        {/* Email Integration */}
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
-          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 w-full">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
-              <Mail className="size-5" />
+      {/* Email Integration */}
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
+          <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
+            <Mail className="size-5" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-4 w-full">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight text-foreground">
+                Email Integration
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                Connect Gmail or your business email provider to send automated welcome emails and follow-ups.
+              </p>
             </div>
-            <div className="min-w-0 flex-1 space-y-4 w-full">
-              <div>
-                <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  Email Integration
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Connect Gmail or your business email provider to send automated welcome emails and follow-ups.
-                </p>
-              </div>
 
-              <EmailIntegrationManager initialIntegration={integration} />
-            </div>
+            <EmailIntegrationManager initialIntegration={integration} />
           </div>
         </div>
+      </div>
 
-        {/* Website Integration */}
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm w-full min-w-0">
-          <WebsiteIntegration slug={org?.slug ?? null} />
-        </div>
+      {/* Website Integration */}
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+        <WebsiteIntegration slug={org?.slug ?? null} />
       </div>
     </div>
   );
