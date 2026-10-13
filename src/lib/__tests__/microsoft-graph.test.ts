@@ -1,7 +1,7 @@
 import { sendMailThroughMicrosoftGraph } from "../email-engine";
 import { encryptToken } from "../email-crypto";
 
-function assert(condition: boolean, message: string) {
+function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
     throw new Error(`Assertion Failed: ${message}`);
   }
@@ -69,13 +69,15 @@ export async function runMicrosoftGraphTests() {
       assert(capturedUrl === "https://graph.microsoft.com/v1.0/me/sendMail", "Targets Graph sendMail endpoint");
       assert(capturedHeaders["Authorization"] === `Bearer ${plainToken}`, "Uses decrypted access token in Authorization header");
       assert(capturedHeaders["Content-Type"] === "application/json", "Sets Content-Type: application/json");
-      assert(capturedBody.message.subject === "Welcome to Contoso Fitness!", "Subject matches");
-      assert(capturedBody.message.body.contentType === "HTML", "Content type is HTML");
-      assert(capturedBody.message.body.content === "<p>Welcome Jane!</p>", "HTML content matches");
-      assert(capturedBody.message.toRecipients[0].emailAddress.address === "jane@example.com", "Recipient email matches");
-      assert(capturedBody.message.toRecipients[0].emailAddress.name === "Jane Doe", "Recipient name matches");
-      assert(capturedBody.message.from.emailAddress.address === "trainer@contosogym.com", "From email matches");
-      assert(capturedBody.saveToSentItems === "true" || capturedBody.saveToSentItems === true, "saveToSentItems is true");
+      assert(capturedBody !== null, "Captured body is present");
+      const body = capturedBody as MockSendMailPayload;
+      assert(body.message.subject === "Welcome to Contoso Fitness!", "Subject matches");
+      assert(body.message.body.contentType === "HTML", "Content type is HTML");
+      assert(body.message.body.content === "<p>Welcome Jane!</p>", "HTML content matches");
+      assert(body.message.toRecipients[0].emailAddress.address === "jane@example.com", "Recipient email matches");
+      assert(body.message.toRecipients[0].emailAddress.name === "Jane Doe", "Recipient name matches");
+      assert(body.message.from.emailAddress.address === "trainer@contosogym.com", "From email matches");
+      assert(body.saveToSentItems === "true" || body.saveToSentItems === true, "saveToSentItems is true");
       assert(messageId === "ms-req-abc-12345", "Returns provider client-request-id");
 
       console.log("✓ Successful Microsoft Graph sendMail dispatch (HTTP 202) verified with correct RFC payload");

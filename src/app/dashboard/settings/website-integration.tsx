@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, Code, Globe, ShieldAlert, ClipboardCopy } from "lucide-react";
+import { Copy, Check, Code, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function WebsiteIntegration({ slug }: { slug: string | null }) {
@@ -109,18 +109,20 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
               variant="outline"
               size="sm"
               onClick={handleCopyCode}
-              className="h-8 gap-1.5"
+              className="h-8 gap-1.5 cursor-pointer shadow-sm"
               aria-label="Copy integration snippet"
             >
               {copiedCode ? (
                 <>
                   <Check className="size-3.5 text-emerald-500" />
-                  Copied
+                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Copied
+                  </span>
                 </>
               ) : (
                 <>
-                  <ClipboardCopy className="size-3.5" />
-                  Copy snippet
+                  <Copy className="size-3.5" />
+                  <span className="text-xs font-medium">Copy snippet</span>
                 </>
               )}
             </Button>
@@ -188,25 +190,6 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
             ))}
           </ol>
         </div>
-
-        <Button
-          type="button"
-          onClick={handleCopyCode}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 shadow-md shadow-primary/10 sm:w-auto"
-          aria-label="Copy complete integration snippet"
-        >
-          {copiedCode ? (
-            <>
-              <Check className="size-4" />
-              Snippet copied!
-            </>
-          ) : (
-            <>
-              <Globe className="size-4" />
-              Copy integration code
-            </>
-          )}
-        </Button>
       </div>
     </div>
   );

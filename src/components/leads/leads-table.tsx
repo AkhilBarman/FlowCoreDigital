@@ -686,11 +686,14 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
 
       {/* Polished Lead Details Dialog / Modal */}
       <Dialog open={selectedLead !== null} onOpenChange={(open) => { if (!open) setSelectedLead(null); }}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto w-full select-none backdrop-blur-xl">
+        <DialogContent
+          showCloseButton={false}
+          className="sm:max-w-2xl max-h-[90vh] overflow-y-auto w-full backdrop-blur-xl"
+        >
           {selectedLead && (
             <div className="space-y-6">
               {/* Profile Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4 pr-6 sm:pr-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-primary/10 p-3 text-primary ring-1 ring-primary/20 shrink-0">
                     <User className="size-6" />
@@ -743,13 +746,14 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                     <div className="space-y-1">
                       <div className="text-[11px] text-muted-foreground font-medium">Email Address</div>
                       {selectedLead.email ? (
-                        <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center justify-between gap-2">
                           <a
                             href={`mailto:${selectedLead.email}`}
-                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors truncate flex items-center gap-1.5"
+                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5 min-w-0 break-all"
+                            title={selectedLead.email}
                           >
                             <Mail className="size-3.5 shrink-0 text-muted-foreground/70" />
-                            <span className="truncate">{selectedLead.email}</span>
+                            <span>{selectedLead.email}</span>
                           </a>
                           <Button
                             variant="ghost"
@@ -773,10 +777,10 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                     <div className="space-y-1">
                       <div className="text-[11px] text-muted-foreground font-medium">Phone Number</div>
                       {selectedLead.phone ? (
-                        <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center justify-between gap-2">
                           <a
                             href={`tel:${selectedLead.phone}`}
-                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5 min-w-0"
                           >
                             <Phone className="size-3.5 shrink-0 text-muted-foreground/70" />
                             <span>{selectedLead.phone}</span>
@@ -814,9 +818,22 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       Metadata
                     </h4>
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Lead ID:</span>
-                        <span className="font-mono text-foreground font-medium select-all truncate max-w-[120px]">{selectedLead.id}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground shrink-0">Lead ID:</span>
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="font-mono text-foreground font-medium select-all truncate" title={selectedLead.id}>
+                            {selectedLead.id}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
+                            onClick={() => handleCopyToClipboard(selectedLead.id, "Lead ID")}
+                            title="Copy Lead ID"
+                          >
+                            {copiedField === "Lead ID" ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+                          </Button>
+                        </div>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
