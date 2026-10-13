@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   Zap,
@@ -10,6 +10,8 @@ import {
   BellRing,
   Users,
   BarChart3,
+  ChevronLeft,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -120,13 +122,12 @@ function StepIcon({
 export function HowFlowCoreWorks() {
   const [activeStep, setActiveStep] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const stepCount = WORKFLOW_STEPS.length;
   const current = WORKFLOW_STEPS[activeStep];
   const progress = ((activeStep + 1) / stepCount) * 100;
 
-  // Advance step handler
+  // Manual step selection - restarts 5s timer
   const handleStepSelect = useCallback(
     (targetIndex: number) => {
       setDirection(targetIndex >= activeStep ? 1 : -1);
@@ -135,17 +136,27 @@ export function HowFlowCoreWorks() {
     [activeStep]
   );
 
-  // Auto-scroll / auto-advance smoothly every 5 seconds
-  useEffect(() => {
-    if (isPaused) return;
+  // Navigate to previous step - restarts 5s timer
+  const handlePrev = useCallback(() => {
+    setDirection(-1);
+    setActiveStep((prev) => (prev - 1 + stepCount) % stepCount);
+  }, [stepCount]);
 
+  // Navigate to next step - restarts 5s timer
+  const handleNext = useCallback(() => {
+    setDirection(1);
+    setActiveStep((prev) => (prev + 1) % stepCount);
+  }, [stepCount]);
+
+  // Continuous auto-advance every 5 seconds; restarts whenever activeStep changes
+  useEffect(() => {
     const timer = setInterval(() => {
       setDirection(1);
       setActiveStep((prev) => (prev + 1) % stepCount);
     }, STEP_DURATION_MS);
 
     return () => clearInterval(timer);
-  }, [activeStep, isPaused, stepCount]);
+  }, [activeStep, stepCount]);
 
   return (
     <section
@@ -166,11 +177,7 @@ export function HowFlowCoreWorks() {
         </p>
       </div>
 
-      <div
-        className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm sm:mt-12"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
+      <div className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm sm:mt-12">
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-border/50">
           {/* Clickable step list */}
           <div className="border-b border-border/50 p-3 sm:p-4 lg:border-b-0 lg:p-5">
@@ -202,8 +209,8 @@ export function HowFlowCoreWorks() {
                           className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 pointer-events-none shadow-xs"
                           transition={{
                             type: "spring",
-                            stiffness: 300,
-                            damping: 30,
+                            stiffness: 320,
+                            damping: 32,
                           }}
                         />
                       )}
@@ -262,8 +269,35 @@ export function HowFlowCoreWorks() {
                   : "border-border/60 bg-background/70 shadow-xs"
               )}
             >
-              {/* Inner content with fluid, natural crossfade */}
-              <div className="relative">
+              {/* Header with Step count and Prev/Next controls */}
+              <div className="flex items-center justify-between pb-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Step {activeStep + 1} of {stepCount}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Previous step"
+                    title="Previous step"
+                    className="flex size-7 items-center justify-center rounded-lg border border-border/60 bg-background/80 text-muted-foreground transition hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-95"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Next step"
+                    title="Next step"
+                    className="flex size-7 items-center justify-center rounded-lg border border-border/60 bg-background/80 text-muted-foreground transition hover:border-border hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-95"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Inner content with realistic horizontal workflow slide */}
+              <div className="relative flex-1">
                 <AnimatePresence mode="wait" custom={direction} initial={false}>
                   <motion.div
                     key={activeStep}
@@ -273,33 +307,30 @@ export function HowFlowCoreWorks() {
                         ? false
                         : {
                             opacity: 0,
-                            y: direction >= 0 ? 10 : -10,
+                            x: direction >= 0 ? 18 : -18,
                           }
                     }
                     animate={{
                       opacity: 1,
-                      y: 0,
+                      x: 0,
                     }}
                     exit={
                       prefersReducedMotion
                         ? undefined
                         : {
                             opacity: 0,
-                            y: direction >= 0 ? -10 : 10,
+                            x: direction >= 0 ? -18 : 18,
                           }
                     }
                     transition={{
-                      duration: 0.3,
-                      ease: [0.25, 1, 0.5, 1],
+                      duration: 0.32,
+                      ease: [0.16, 1, 0.3, 1],
                     }}
                   >
                     <div className="flex items-start gap-3.5 sm:gap-4">
                       <StepIcon step={current} active size="lg" />
                       <div className="min-w-0 pt-0.5">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                          Step {activeStep + 1} of {stepCount}
-                        </p>
-                        <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                           {current.label}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -312,12 +343,12 @@ export function HowFlowCoreWorks() {
               </div>
 
               {/* Solid bottom progress bar */}
-              <div className="mt-6 flex items-center gap-2.5 pt-2">
+              <div className="mt-5 flex items-center gap-2.5 pt-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                   <motion.div
                     className="h-full rounded-full bg-primary"
                     animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+                    transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   />
                 </div>
                 <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
