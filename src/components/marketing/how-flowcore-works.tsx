@@ -108,7 +108,7 @@ function StepIcon({
         sizeClass,
         step.bg,
         active
-          ? "ring-2 ring-primary/40 shadow-md shadow-primary/10 scale-105"
+          ? "ring-2 ring-primary/40 shadow-sm shadow-primary/10 scale-[1.02]"
           : "opacity-70"
       )}
     >
@@ -126,15 +126,16 @@ export function HowFlowCoreWorks() {
   const current = WORKFLOW_STEPS[activeStep];
   const progress = ((activeStep + 1) / stepCount) * 100;
 
-  const stepRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
   // Advance step handler
-  const handleStepSelect = useCallback((targetIndex: number) => {
-    setDirection(targetIndex >= activeStep ? 1 : -1);
-    setActiveStep(targetIndex);
-  }, [activeStep]);
+  const handleStepSelect = useCallback(
+    (targetIndex: number) => {
+      setDirection(targetIndex >= activeStep ? 1 : -1);
+      setActiveStep(targetIndex);
+    },
+    [activeStep]
+  );
 
-  // Auto-scroll / auto-advance every 5 seconds
+  // Auto-scroll / auto-advance smoothly every 5 seconds
   useEffect(() => {
     if (isPaused) return;
 
@@ -145,18 +146,6 @@ export function HowFlowCoreWorks() {
 
     return () => clearInterval(timer);
   }, [activeStep, isPaused, stepCount]);
-
-  // Smooth scroll active step into view when changed (beneficial on mobile & smaller viewports)
-  useEffect(() => {
-    const activeEl = stepRefs.current[activeStep];
-    if (activeEl) {
-      activeEl.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
-      });
-    }
-  }, [activeStep]);
 
   return (
     <section
@@ -178,64 +167,54 @@ export function HowFlowCoreWorks() {
       </div>
 
       <div
-        className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm transition-all sm:mt-12"
+        className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm sm:mt-12"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
       >
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-border/50">
           {/* Clickable step list */}
           <div className="border-b border-border/50 p-3 sm:p-4 lg:border-b-0 lg:p-5">
-            <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-[11px] font-medium text-muted-foreground">
-                Select a step or watch auto-scroll
-              </p>
-              <span className="text-[10px] font-medium text-muted-foreground/70">
-                {isPaused ? "Paused on hover" : "Auto-playing (5s)"}
-              </span>
-            </div>
+            <p className="mb-2 px-2 text-[11px] font-medium text-muted-foreground">
+              Select a step to learn more
+            </p>
             <ol className="space-y-1" role="listbox" aria-label="Workflow steps">
               {WORKFLOW_STEPS.map((step, i) => {
                 const isActive = i === activeStep;
                 return (
                   <li key={step.label} role="presentation">
                     <button
-                      ref={(el) => {
-                        stepRefs.current[i] = el;
-                      }}
                       type="button"
                       role="option"
                       aria-selected={isActive}
                       onClick={() => handleStepSelect(i)}
                       className={cn(
-                        "group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-all duration-200 sm:gap-3",
+                        "group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-200 sm:gap-3",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                         isActive
                           ? "text-foreground font-medium"
                           : "text-muted-foreground opacity-65 hover:opacity-100 hover:bg-muted/40"
                       )}
                     >
-                      {/* Smooth animated active pill background */}
+                      {/* Smooth spring sliding active pill */}
                       {isActive && (
                         <motion.div
                           layoutId="activeWorkflowStepPill"
                           className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 pointer-events-none shadow-xs"
                           transition={{
                             type: "spring",
-                            stiffness: 350,
-                            damping: 32,
+                            stiffness: 300,
+                            damping: 30,
                           }}
                         />
                       )}
 
-                      {/* 5-second progress indicator bar on active step */}
+                      {/* Subtle 5-second progress indicator bar on active step */}
                       {isActive && !prefersReducedMotion && (
                         <motion.div
                           key={`step-progress-bar-${activeStep}`}
                           className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-primary/50 origin-left pointer-events-none"
                           initial={{ scaleX: 0 }}
-                          animate={{ scaleX: isPaused ? undefined : 1 }}
+                          animate={{ scaleX: 1 }}
                           transition={{
                             duration: STEP_DURATION_MS / 1000,
                             ease: "linear",
@@ -274,81 +253,78 @@ export function HowFlowCoreWorks() {
           </div>
 
           {/* Step detail panel */}
-          <div className="relative flex min-h-[220px] flex-col justify-center p-4 sm:min-h-[260px] sm:p-6 lg:min-h-[300px] lg:p-7">
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={activeStep}
-                custom={direction}
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : {
-                        opacity: 0,
-                        y: direction >= 0 ? 14 : -14,
-                        filter: "blur(4px)",
-                      }
-                }
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  filter: "blur(0px)",
-                }}
-                exit={
-                  prefersReducedMotion
-                    ? undefined
-                    : {
-                        opacity: 0,
-                        y: direction >= 0 ? -14 : 14,
-                        filter: "blur(4px)",
-                      }
-                }
-                transition={{
-                  duration: 0.35,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={cn(
-                  "rounded-xl border p-4 sm:p-6 transition-colors duration-300",
-                  current.highlight
-                    ? "border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card shadow-xs"
-                    : "border-border/50 bg-background/60"
-                )}
-              >
-                <div className="flex items-start gap-3 sm:gap-4">
+          <div className="flex flex-col justify-center p-4 sm:p-6 lg:p-7">
+            <div
+              className={cn(
+                "relative flex min-h-[220px] flex-col justify-between rounded-xl border p-5 transition-all duration-500 sm:min-h-[250px] sm:p-6",
+                current.highlight
+                  ? "border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card shadow-xs"
+                  : "border-border/60 bg-background/70 shadow-xs"
+              )}
+            >
+              {/* Inner content with fluid, natural crossfade */}
+              <div className="relative">
+                <AnimatePresence mode="wait" custom={direction} initial={false}>
                   <motion.div
-                    key={`icon-container-${activeStep}`}
-                    initial={prefersReducedMotion ? false : { scale: 0.88, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    key={activeStep}
+                    custom={direction}
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : {
+                            opacity: 0,
+                            y: direction >= 0 ? 10 : -10,
+                          }
+                    }
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                    }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : {
+                            opacity: 0,
+                            y: direction >= 0 ? -10 : 10,
+                          }
+                    }
+                    transition={{
+                      duration: 0.3,
+                      ease: [0.25, 1, 0.5, 1],
+                    }}
                   >
-                    <StepIcon step={current} active size="lg" />
+                    <div className="flex items-start gap-3.5 sm:gap-4">
+                      <StepIcon step={current} active size="lg" />
+                      <div className="min-w-0 pt-0.5">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                          Step {activeStep + 1} of {stepCount}
+                        </p>
+                        <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                          {current.label}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {STEP_DESCRIPTIONS[activeStep]}
+                        </p>
+                      </div>
+                    </div>
                   </motion.div>
-                  <div className="min-w-0 pt-0.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                      Step {activeStep + 1} of {stepCount}
-                    </p>
-                    <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                      {current.label}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                      {STEP_DESCRIPTIONS[activeStep]}
-                    </p>
-                  </div>
-                </div>
+                </AnimatePresence>
+              </div>
 
-                <div className="mt-5 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <motion.div
-                      className="h-full rounded-full bg-primary"
-                      animate={{ width: `${progress}%` }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </div>
-                  <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                    {Math.round(progress)}%
-                  </span>
+              {/* Solid bottom progress bar */}
+              <div className="mt-6 flex items-center gap-2.5 pt-2">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <motion.div
+                    className="h-full rounded-full bg-primary"
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+                  />
                 </div>
-              </motion.div>
-            </AnimatePresence>
+                <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
+                  {Math.round(progress)}%
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
