@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   Zap,
@@ -86,6 +86,8 @@ const STEP_DESCRIPTIONS = [
   "Track progress from first enquiry through to a booked, joined customer.",
 ];
 
+const STEP_DURATION_MS = 5000;
+
 function StepIcon({
   step,
   active,
@@ -102,7 +104,7 @@ function StepIcon({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl ring-1 transition-all duration-200",
+        "flex shrink-0 items-center justify-center rounded-xl ring-1 transition-all duration-300",
         sizeClass,
         step.bg,
         active
@@ -117,10 +119,44 @@ function StepIcon({
 
 export function HowFlowCoreWorks() {
   const [activeStep, setActiveStep] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const stepCount = WORKFLOW_STEPS.length;
   const current = WORKFLOW_STEPS[activeStep];
   const progress = ((activeStep + 1) / stepCount) * 100;
+
+  const stepRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Advance step handler
+  const handleStepSelect = useCallback((targetIndex: number) => {
+    setDirection(targetIndex >= activeStep ? 1 : -1);
+    setActiveStep(targetIndex);
+  }, [activeStep]);
+
+  // Auto-scroll / auto-advance every 5 seconds
+  useEffect(() => {
+    if (isPaused) return;
+
+    const timer = setInterval(() => {
+      setDirection(1);
+      setActiveStep((prev) => (prev + 1) % stepCount);
+    }, STEP_DURATION_MS);
+
+    return () => clearInterval(timer);
+  }, [activeStep, isPaused, stepCount]);
+
+  // Smooth scroll active step into view when changed (beneficial on mobile & smaller viewports)
+  useEffect(() => {
+    const activeEl = stepRefs.current[activeStep];
+    if (activeEl) {
+      activeEl.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  }, [activeStep]);
 
   return (
     <section
@@ -141,48 +177,95 @@ export function HowFlowCoreWorks() {
         </p>
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm sm:mt-12">
+      <div
+        className="mt-10 overflow-hidden rounded-2xl border border-border/60 bg-card/50 shadow-sm transition-all sm:mt-12"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+      >
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-border/50">
           {/* Clickable step list */}
           <div className="border-b border-border/50 p-3 sm:p-4 lg:border-b-0 lg:p-5">
-            <p className="mb-2 px-2 text-[11px] font-medium text-muted-foreground">
-              Select a step to learn more
-            </p>
-            <ol className="space-y-0.5" role="listbox" aria-label="Workflow steps">
+            <div className="mb-2 flex items-center justify-between px-2">
+              <p className="text-[11px] font-medium text-muted-foreground">
+                Select a step or watch auto-scroll
+              </p>
+              <span className="text-[10px] font-medium text-muted-foreground/70">
+                {isPaused ? "Paused on hover" : "Auto-playing (5s)"}
+              </span>
+            </div>
+            <ol className="space-y-1" role="listbox" aria-label="Workflow steps">
               {WORKFLOW_STEPS.map((step, i) => {
                 const isActive = i === activeStep;
                 return (
                   <li key={step.label} role="presentation">
                     <button
+                      ref={(el) => {
+                        stepRefs.current[i] = el;
+                      }}
                       type="button"
                       role="option"
                       aria-selected={isActive}
-                      onClick={() => setActiveStep(i)}
+                      onClick={() => handleStepSelect(i)}
                       className={cn(
-                        "flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors duration-200 sm:gap-3 sm:py-2.5",
-                        "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                        isActive ? "bg-primary/5" : "opacity-60 hover:opacity-100"
+                        "group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-all duration-200 sm:gap-3",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                        isActive
+                          ? "text-foreground font-medium"
+                          : "text-muted-foreground opacity-65 hover:opacity-100 hover:bg-muted/40"
                       )}
                     >
-                      <StepIcon step={step} active={isActive} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={cn(
-                            "text-xs font-medium sm:text-sm",
-                            isActive ? "text-foreground" : "text-muted-foreground"
-                          )}
-                        >
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                            Step {i + 1}
-                          </span>
-                          <span className="mt-0.5 block">{step.shortLabel}</span>
-                        </p>
-                      </div>
-                      {step.highlight && isActive && (
-                        <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                          FlowCore
-                        </span>
+                      {/* Smooth animated active pill background */}
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeWorkflowStepPill"
+                          className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 pointer-events-none shadow-xs"
+                          transition={{
+                            type: "spring",
+                            stiffness: 350,
+                            damping: 32,
+                          }}
+                        />
                       )}
+
+                      {/* 5-second progress indicator bar on active step */}
+                      {isActive && !prefersReducedMotion && (
+                        <motion.div
+                          key={`step-progress-bar-${activeStep}`}
+                          className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-primary/50 origin-left pointer-events-none"
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: isPaused ? undefined : 1 }}
+                          transition={{
+                            duration: STEP_DURATION_MS / 1000,
+                            ease: "linear",
+                          }}
+                        />
+                      )}
+
+                      <div className="relative z-10 flex w-full items-center gap-2.5 sm:gap-3">
+                        <StepIcon step={step} active={isActive} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium sm:text-sm">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                              Step {i + 1}
+                            </span>
+                            <span className="mt-0.5 block truncate">{step.shortLabel}</span>
+                          </p>
+                        </div>
+                        {step.highlight && (
+                          <span
+                            className={cn(
+                              "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors",
+                              isActive
+                                ? "bg-primary text-primary-foreground shadow-xs"
+                                : "bg-muted text-muted-foreground"
+                            )}
+                          >
+                            FlowCore
+                          </span>
+                        )}
+                      </div>
                     </button>
                   </li>
                 );
@@ -192,22 +275,53 @@ export function HowFlowCoreWorks() {
 
           {/* Step detail panel */}
           <div className="relative flex min-h-[220px] flex-col justify-center p-4 sm:min-h-[260px] sm:p-6 lg:min-h-[300px] lg:p-7">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" custom={direction}>
               <motion.div
                 key={activeStep}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                custom={direction}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : {
+                        opacity: 0,
+                        y: direction >= 0 ? 14 : -14,
+                        filter: "blur(4px)",
+                      }
+                }
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                }}
+                exit={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        opacity: 0,
+                        y: direction >= 0 ? -14 : 14,
+                        filter: "blur(4px)",
+                      }
+                }
+                transition={{
+                  duration: 0.35,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 className={cn(
-                  "rounded-xl border p-4 sm:p-6",
+                  "rounded-xl border p-4 sm:p-6 transition-colors duration-300",
                   current.highlight
-                    ? "border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card"
+                    ? "border-primary/25 bg-gradient-to-br from-primary/8 via-card to-card shadow-xs"
                     : "border-border/50 bg-background/60"
                 )}
               >
                 <div className="flex items-start gap-3 sm:gap-4">
-                  <StepIcon step={current} active size="lg" />
+                  <motion.div
+                    key={`icon-container-${activeStep}`}
+                    initial={prefersReducedMotion ? false : { scale: 0.88, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <StepIcon step={current} active size="lg" />
+                  </motion.div>
                   <div className="min-w-0 pt-0.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                       Step {activeStep + 1} of {stepCount}
@@ -226,7 +340,7 @@ export function HowFlowCoreWorks() {
                     <motion.div
                       className="h-full rounded-full bg-primary"
                       animate={{ width: `${progress}%` }}
-                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </div>
                   <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
