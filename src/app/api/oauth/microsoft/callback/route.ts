@@ -45,12 +45,14 @@ export async function GET(request: Request) {
     const cookieState = cookieStore.get("microsoft_oauth_state")?.value;
     const codeVerifier = cookieStore.get("microsoft_oauth_code_verifier")?.value;
 
+    console.info(`[oauth:microsoft:callback] Cookie diagnostics: state=${cookieState ? "present" : "MISSING"}, codeVerifier=${codeVerifier ? "present" : "MISSING"}`);
+
     // Clear state and code verifier cookies immediately to prevent replay
     cookieStore.delete("microsoft_oauth_state");
     cookieStore.delete("microsoft_oauth_code_verifier");
 
     if (!cookieState || !timingSafeCompare(cookieState, stateParam)) {
-      console.error("[oauth:microsoft:callback] CSRF state mismatch or expired");
+      console.error(`[oauth:microsoft:callback] CSRF state mismatch or expired. cookieState=${cookieState ? cookieState.substring(0, 8) + "..." : "null"}, stateParam=${stateParam?.substring(0, 8)}...`);
       return NextResponse.redirect(`${settingsUrl}?error=state_mismatch`);
     }
 
@@ -69,14 +71,20 @@ export async function GET(request: Request) {
     }
 
     // 4. Server-Side Token Exchange
+    const redirectUri = process.env.MICROSOFT_REDIRECT_URI?.trim() || `${appUrl.replace(/\/+$/, "")}/api/oauth/microsoft/callback`;
+    console.info(`[oauth:microsoft:callback] Exchanging code. redirectUri=${redirectUri}, codeVerifier length=${codeVerifier.length}`);
+
     let tokenData;
     try {
       tokenData = await exchangeMicrosoftCode({
         code,
         codeVerifier,
+        redirectUri,
       });
     } catch (exchangeError) {
-      console.error("[oauth:microsoft:callback] Token exchange failed:", exchangeError);
+      const errorMessage = exchangeError instanceof Error ? exchangeError.message : String(exchangeError);
+      console.error(`[oauth:microsoft:callback] Token exchange FAILED: ${errorMessage}`);
+      console.error("[oauth:microsoft:callback] Full error object:", exchangeError);
       return NextResponse.redirect(`${settingsUrl}?error=token_exchange_failed`);
     }
 
