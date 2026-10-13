@@ -26,6 +26,10 @@ function StatusMessage({ success, error }: { success?: string; error?: string })
     message = "Gmail account successfully integrated! FlowCore can now send automated emails on your behalf.";
   } else if (success === "gmail_disconnected") {
     message = "Gmail integration disconnected successfully. Automated emails will fall back to system defaults.";
+  } else if (success === "microsoft_connected") {
+    message = "Microsoft account successfully linked! Send a test email below to verify outgoing delivery before activating automations.";
+  } else if (success === "microsoft_disconnected") {
+    message = "Microsoft integration disconnected successfully.";
   } else if (success === "smtp_connected") {
     message = "Business email account successfully verified and integrated! FlowCore can now send automated emails on your behalf.";
   } else if (success === "smtp_disconnected") {
@@ -38,10 +42,20 @@ function StatusMessage({ success, error }: { success?: string; error?: string })
     message = "Security validation failed (CSRF check mismatch). Please try again.";
   } else if (error === "google_oauth_denied") {
     message = "Access request was denied. Google OAuth authorization is required to send emails.";
+  } else if (error === "microsoft_oauth_cancelled") {
+    message = "Microsoft authorization was cancelled. Your previous integration settings remain unchanged.";
+  } else if (error === "microsoft_oauth_denied") {
+    message = "Microsoft authorization request was denied. Mail sending permission is required to integrate your account.";
+  } else if (error === "missing_permissions") {
+    message = "Microsoft authorization did not grant Mail.Send permission. Please consent to the requested sending permissions.";
+  } else if (error === "admin_consent_required") {
+    message = "Your Microsoft 365 organization requires IT administrator approval for third-party email dispatch. Please ask your administrator to grant consent.";
+  } else if (error === "pkce_verification_failed") {
+    message = "Security verification failed (PKCE challenge validation). Please try again.";
   } else if (error === "missing_refresh_token") {
-    message = "Offline access was not granted. Please ensure you check the boxes to grant permissions during Google authorization.";
+    message = "Offline access was not granted. Please ensure you check the boxes to grant permissions during authorization.";
   } else if (error === "token_exchange_failed") {
-    message = "Failed to exchange authorization code with Google. Please verify your connection and try again.";
+    message = "Failed to exchange authorization code with the provider. Please verify your connection and try again.";
   } else if (error === "disconnect_failed") {
     message = "Failed to fully disconnect the integration. Please try again.";
   } else if (error === "smtp_verification_failed") {
@@ -104,6 +118,7 @@ async function SettingsContent({
         provider: true,
         updatedAt: true,
         lastVerifiedAt: true,
+        tokenExpiresAt: true,
         smtpHost: true,
         smtpPort: true,
       },

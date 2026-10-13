@@ -148,6 +148,7 @@ model EmailIntegration {
   email             String
   accessToken       String?
   refreshToken      String?
+  tokenExpiresAt    DateTime?
   smtpHost          String?
   smtpPort          Int?
   smtpSecure        Boolean?     // true = SSL/TLS (port 465), false = STARTTLS (port 587)

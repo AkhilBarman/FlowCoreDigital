@@ -16,11 +16,11 @@ export interface EncryptedPayload {
  * Throws a descriptive error if missing or invalid. Never falls back to a default key.
  */
 export function getEncryptionKey(): Buffer {
-  const rawKey = process.env.SMTP_ENCRYPTION_KEY;
+  const rawKey = process.env.TOKEN_ENCRYPTION_KEY || process.env.SMTP_ENCRYPTION_KEY;
 
   if (!rawKey || typeof rawKey !== "string" || rawKey.trim() === "") {
     throw new Error(
-      "Missing required environment variable: SMTP_ENCRYPTION_KEY. " +
+      "Missing required environment variable: SMTP_ENCRYPTION_KEY (or TOKEN_ENCRYPTION_KEY). " +
       "Must be a 256-bit (32-byte) key formatted as 64 hex characters or 44 base64 characters."
     );
   }
@@ -114,9 +114,56 @@ export function decryptSmtpCredential(payload: {
   return decrypted;
 }
 
+const TOKEN_PREFIX = "enc:v1:";
+
+/**
+ * Checks if a stored token value is encrypted with the authenticated envelope.
+ */
+export function isEncryptedToken(value: string | null | undefined): boolean {
+  return typeof value === "string" && value.startsWith(TOKEN_PREFIX);
+}
+
+/**
+ * Encrypts an OAuth access or refresh token using AES-256-GCM authenticated encryption.
+ * Encodes into a compact envelope string: "enc:v1:<iv>:<tag>:<ciphertext>".
+ */
+export function encryptToken(plaintext: string): string {
+  if (typeof plaintext !== "string" || plaintext.length === 0) {
+    throw new Error("Cannot encrypt empty or non-string token");
+  }
+
+  const payload = encryptSmtpCredential(plaintext);
+  return `${TOKEN_PREFIX}${payload.iv}:${payload.tag}:${payload.ciphertext}`;
+}
+
+/**
+ * Decrypts an OAuth token. If the value does not have the "enc:v1:" envelope prefix,
+ * it is treated as a legacy raw token and returned unchanged for seamless backward compatibility.
+ * Throws if the ciphertext has been tampered with or corrupted.
+ */
+export function decryptToken(storedValue: string | null | undefined): string {
+  if (!storedValue || typeof storedValue !== "string") {
+    return "";
+  }
+
+  // Backward compatibility: unencrypted/legacy tokens are returned directly
+  if (!storedValue.startsWith(TOKEN_PREFIX)) {
+    return storedValue;
+  }
+
+  const parts = storedValue.slice(TOKEN_PREFIX.length).split(":");
+  if (parts.length !== 3) {
+    throw new Error("Malformed encrypted token envelope: expected iv:tag:ciphertext format");
+  }
+
+  const [iv, tag, ciphertext] = parts;
+  return decryptSmtpCredential({ ciphertext, iv, tag });
+}
+
 /**
  * Helper to generate a new cryptographically secure 32-byte encryption key (hex format).
  */
 export function generateSecureSmtpKey(): string {
   return crypto.randomBytes(KEY_LENGTH_BYTES).toString("hex");
 }
+

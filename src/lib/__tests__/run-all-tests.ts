@@ -3,6 +3,9 @@ import { runSmtpSsrfGuardTests } from "./smtp-ssrf-guard.test";
 import { runEmailProviderTests } from "./email-providers.test";
 import { runSmtpClientTests } from "./smtp-client.test";
 import { runEmailEngineRegressionTests } from "./email-engine-regression.test";
+import { runMicrosoftOAuthTests } from "./microsoft-oauth.test";
+import { runMicrosoftGraphTests } from "./microsoft-graph.test";
+import { runEmailIntegrationUiTests } from "./email-integration-ui.test";
 import { runSubscriptionTests } from "./subscription.test";
 import { runPart2SubscriptionTests } from "./subscription-part2.test";
 
@@ -13,7 +16,7 @@ async function main() {
 
   const startTime = Date.now();
   let passedSuites = 0;
-  const totalSuites = 7;
+  const totalSuites = 10;
 
   try {
     // 1. Email Crypto Tests
@@ -36,11 +39,23 @@ async function main() {
     await runEmailEngineRegressionTests();
     passedSuites++;
 
-    // 6. Subscription Tests (Part 1)
+    // 6. Microsoft OAuth Flow & Security Tests
+    await runMicrosoftOAuthTests();
+    passedSuites++;
+
+    // 7. Microsoft Graph Sending Adapter & Mock Tests
+    await runMicrosoftGraphTests();
+    passedSuites++;
+
+    // 8. Email Integration UI & Secret Leakage Prevention Tests
+    await runEmailIntegrationUiTests();
+    passedSuites++;
+
+    // 9. Subscription Tests (Part 1)
     runSubscriptionTests();
     passedSuites++;
 
-    // 7. Subscription Tests (Part 2)
+    // 10. Subscription Tests (Part 2)
     runPart2SubscriptionTests();
     passedSuites++;
 

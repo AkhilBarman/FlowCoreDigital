@@ -29,6 +29,7 @@ export interface IntegrationData {
   email: string;
   updatedAt: string | Date;
   lastVerifiedAt?: string | Date | null;
+  tokenExpiresAt?: string | Date | null;
   smtpHost?: string | null;
   smtpPort?: number | null;
 }
@@ -189,6 +190,15 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
         return;
       }
 
+      if (integration?.provider === "microsoft") {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/api/oauth/microsoft/disconnect";
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
       const res = await fetch("/api/email-integration/smtp/disconnect", {
         method: "POST",
       });
@@ -250,6 +260,7 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
     switch (provider.toLowerCase()) {
       case "gmail":
         return "Google Workspace / Gmail";
+      case "microsoft":
       case "outlook":
         return "Microsoft 365 / Outlook";
       case "yahoo":
@@ -275,20 +286,42 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
             <div className="flex items-center gap-2">
               <span className="relative flex size-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full size-2.5 bg-emerald-500"></span>
+                <span
+                  className={cn(
+                    "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                    integration.lastVerifiedAt ? "bg-emerald-400" : "bg-amber-400"
+                  )}
+                ></span>
+                <span
+                  className={cn(
+                    "relative inline-flex rounded-full size-2.5",
+                    integration.lastVerifiedAt ? "bg-emerald-500" : "bg-amber-500"
+                  )}
+                ></span>
               </span>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                Active Connection
+              <span
+                className={cn(
+                  "text-xs font-semibold uppercase tracking-wider",
+                  integration.lastVerifiedAt
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-amber-600 dark:text-amber-400"
+                )}
+              >
+                {integration.lastVerifiedAt ? "Active Connection" : "Connected (Verification Pending)"}
               </span>
               <span className="text-xs rounded-md bg-muted px-2 py-0.5 font-medium text-muted-foreground border border-border/50">
                 {getProviderLabel(integration.provider)}
               </span>
             </div>
-            {integration.lastVerifiedAt && (
+            {integration.lastVerifiedAt ? (
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Check className="size-3 text-emerald-500" />
                 Verified: {new Date(integration.lastVerifiedAt).toLocaleString()}
+              </span>
+            ) : (
+              <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                <AlertTriangle className="size-3 text-amber-500" />
+                Action Required: Send test email to confirm sending capability
               </span>
             )}
           </div>
@@ -454,12 +487,63 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
             </span>
           </div>
 
-          {/* Option B: Universal Provider Connection Form */}
+          {/* Option B: Connect Microsoft (1-Click OAuth) */}
+          <div className="rounded-xl border border-border/70 bg-background/50 p-4 sm:p-5 space-y-3.5 transition-colors hover:border-border">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="rounded-md border border-border/70 bg-background p-2 shrink-0">
+                  <svg className="size-4.5" viewBox="0 0 23 23" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#f35325" d="M1 1h10v10H1z"/>
+                    <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                    <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                    <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Option B: Connect with Microsoft</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Recommended for personal Outlook.com, Microsoft 365 Business, School, and custom domains on M365 via OAuth 2.0.
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 self-start sm:self-auto">
+                1-Click Secure
+              </span>
+            </div>
+
+            <Link href="/api/oauth/microsoft/connect" prefetch={false} className="block w-full">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:bg-muted/40 transition-colors"
+                id="connect-microsoft-oauth-btn"
+              >
+                <svg className="size-4 shrink-0" viewBox="0 0 23 23" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#f35325" d="M1 1h10v10H1z"/>
+                  <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                  <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                  <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                </svg>
+                Authorize Microsoft Account
+              </Button>
+            </Link>
+          </div>
+
+          <div className="relative flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border/60" />
+            </div>
+            <span className="relative bg-card/60 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur-md">
+              OR
+            </span>
+          </div>
+
+          {/* Option C: Universal Provider Connection Form */}
           <div className="rounded-xl border border-border/70 bg-background/50 p-4 sm:p-5 space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-foreground">Option B: Connect another email provider</h3>
+              <h3 className="text-sm font-semibold text-foreground">Option C: Connect another email provider</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Universal setup for Microsoft 365, Outlook, Yahoo, Apple iCloud, Zoho, Fastmail, or custom business domains.
+                Universal setup for Yahoo, Apple iCloud, Zoho, Fastmail, or custom SMTP servers.
               </p>
             </div>
 

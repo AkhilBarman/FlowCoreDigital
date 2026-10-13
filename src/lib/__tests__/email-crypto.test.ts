@@ -2,6 +2,9 @@ import {
   encryptSmtpCredential,
   decryptSmtpCredential,
   generateSecureSmtpKey,
+  encryptToken,
+  decryptToken,
+  isEncryptedToken,
 } from "../email-crypto";
 
 function assert(condition: boolean, message: string) {
@@ -140,6 +143,37 @@ export function runEmailCryptoTests() {
       }
       assert(caughtEmpty === true, "Empty plaintext string is rejected");
       console.log("✓ Empty credential rejection passed");
+    }
+
+    // 7. OAuth Token Envelope (encryptToken & decryptToken)
+    {
+      process.env.SMTP_ENCRYPTION_KEY = testKey;
+      const sampleOauthToken = "ya29.a0AfH6SMB_SAMPLE_ACCESS_TOKEN_VALUE_FOR_TESTS_123456789";
+      const encEnvelope = encryptToken(sampleOauthToken);
+
+      assert(isEncryptedToken(encEnvelope) === true, "Identifies encrypted token prefix");
+      assert(encEnvelope.startsWith("enc:v1:"), "Envelope has enc:v1: prefix");
+      assert(!encEnvelope.includes(sampleOauthToken), "Plaintext token must not appear in envelope");
+
+      const decrypted = decryptToken(encEnvelope);
+      assert(decrypted === sampleOauthToken, "Decrypted token matches original OAuth token");
+
+      // Backward compatibility: raw token returns unchanged
+      const rawLegacyToken = "legacy-unencrypted-refresh-token-1//abc";
+      assert(isEncryptedToken(rawLegacyToken) === false, "Raw token is not considered encrypted");
+      assert(decryptToken(rawLegacyToken) === rawLegacyToken, "Legacy token returns unchanged");
+
+      // Tampered token envelope
+      const tamperedEnvelope = encEnvelope.slice(0, -4) + "0000";
+      let caughtTamper = false;
+      try {
+        decryptToken(tamperedEnvelope);
+      } catch {
+        caughtTamper = true;
+      }
+      assert(caughtTamper === true, "Tampered token envelope is rejected");
+
+      console.log("✓ OAuth token envelope encryption, decryption, and backward compatibility passed");
     }
   } finally {
     process.env.SMTP_ENCRYPTION_KEY = originalKey;

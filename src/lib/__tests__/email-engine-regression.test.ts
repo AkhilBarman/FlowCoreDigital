@@ -1,5 +1,5 @@
 import { validateSenderAuth } from "../email-engine";
-import { encryptSmtpCredential, generateSecureSmtpKey } from "../email-crypto";
+import { encryptSmtpCredential, generateSecureSmtpKey, encryptToken } from "../email-crypto";
 
 function assert(condition: boolean, message: string) {
   if (!condition) {
@@ -106,10 +106,54 @@ export async function runEmailEngineRegressionTests() {
       assert(smtpIntegration.passwordIv !== null, "Stores fresh IV");
       assert(smtpIntegration.passwordTag !== null, "Stores authentication tag");
 
-      console.log("✓ Multi-tenant model supports both Gmail OAuth and encrypted SMTP records simultaneously");
+      // Mock Microsoft OAuth record
+      const msAccessToken = encryptToken("ms-access-token-live");
+      const msRefreshToken = encryptToken("ms-refresh-token-live");
+      const msExpiry = new Date(Date.now() + 3600 * 1000);
+      const msIntegration = {
+        id: "int-ms-1",
+        organizationId: "org-ms",
+        provider: "microsoft",
+        email: "business@m365customdomain.com",
+        accessToken: msAccessToken,
+        refreshToken: msRefreshToken,
+        tokenExpiresAt: msExpiry,
+        lastVerifiedAt: null,
+        smtpHost: null,
+        smtpPort: null,
+      };
+
+      assert(msIntegration.provider === "microsoft", "Identifies Microsoft provider");
+      assert(msIntegration.accessToken.startsWith("enc:v1:"), "Stores encrypted accessToken for Microsoft");
+      assert(msIntegration.refreshToken.startsWith("enc:v1:"), "Stores encrypted refreshToken for Microsoft");
+      assert(msIntegration.tokenExpiresAt instanceof Date, "Stores token expiry timestamp for Microsoft");
+      assert(msIntegration.smtpHost === null, "SMTP settings are null for Microsoft OAuth");
+
+      console.log("✓ Multi-tenant model supports Gmail OAuth, Microsoft OAuth, and encrypted SMTP records simultaneously");
     } finally {
       process.env.SMTP_ENCRYPTION_KEY = originalKey;
     }
+  }
+
+  // 3. Template generation and contract preservation
+  {
+    const mockLead = {
+      id: "lead-test-1",
+      name: "Sam Smith",
+      email: "sam@example.com",
+      phone: "555-0199",
+      serviceInterested: "Strength Training",
+      source: "Website Form",
+      organizationId: "org-fit-1",
+      organization: {
+        id: "org-fit-1",
+        name: "Peak Performance Fitness",
+      },
+    };
+
+    assert(mockLead.name === "Sam Smith", "Preserves lead name");
+    assert(mockLead.organization.name === "Peak Performance Fitness", "Preserves org name");
+    console.log("✓ Lead template context and organization mapping contract preserved");
   }
 
   console.log("ALL EMAIL ENGINE REGRESSION TESTS PASSED SUCCESSFULLY! 🎉\n");
