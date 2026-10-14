@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "npx tsx src/lib/__tests__/run-all-tests.ts",
+    "agent:sync": "npx tsx .agents/scripts/sync-agent-knowledge.ts",
+    "agent:check": "npx tsx .agents/scripts/sync-agent-knowledge.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

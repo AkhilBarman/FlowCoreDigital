@@ -1,0 +1,337 @@
+{
+  "scannedAt": "2026-10-14T09:26:00.562Z",
+  "prisma": {
+    "models": [
+      "Organization",
+      "User",
+      "Lead",
+      "FollowUp",
+      "Report",
+      "EmailIntegration"
+    ],
+    "enums": [
+      "UserRole",
+      "OrganizationRole",
+      "LeadStatus",
+      "FollowUpStatus",
+      "BusinessType",
+      "SubscriptionPlan",
+      "SubscriptionStatus"
+    ]
+  },
+  "apiRoutes": [
+    {
+      "route": "/api/admin/organizations",
+      "filePath": "src/app/api/admin/organizations/route.ts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]",
+      "filePath": "src/app/api/admin/organizations/[id]/route.ts",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription/activate",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/activate/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription/extend",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/extend/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription/past-due",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/past-due/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription/reactivate",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/reactivate/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/route.ts",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/admin/organizations/[id]/subscription/suspend",
+      "filePath": "src/app/api/admin/organizations/[id]/subscription/suspend/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/cron/daily-reports",
+      "filePath": "src/app/api/cron/daily-reports/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/cron/evaluate-subscriptions",
+      "filePath": "src/app/api/cron/evaluate-subscriptions/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/email-integration/detect",
+      "filePath": "src/app/api/email-integration/detect/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/email-integration/smtp/connect",
+      "filePath": "src/app/api/email-integration/smtp/connect/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/email-integration/smtp/disconnect",
+      "filePath": "src/app/api/email-integration/smtp/disconnect/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/email-integration/test",
+      "filePath": "src/app/api/email-integration/test/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/followup/pending",
+      "filePath": "src/app/api/followup/pending/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/intake",
+      "filePath": "src/app/api/intake/route.ts",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ]
+    },
+    {
+      "route": "/api/leads",
+      "filePath": "src/app/api/leads/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/leads/[id]/followup",
+      "filePath": "src/app/api/leads/[id]/followup/route.ts",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "route": "/api/leads/[id]",
+      "filePath": "src/app/api/leads/[id]/route.ts",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "route": "/api/oauth/google/callback",
+      "filePath": "src/app/api/oauth/google/callback/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/oauth/google/connect",
+      "filePath": "src/app/api/oauth/google/connect/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/oauth/google/disconnect",
+      "filePath": "src/app/api/oauth/google/disconnect/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/oauth/microsoft/callback",
+      "filePath": "src/app/api/oauth/microsoft/callback/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/oauth/microsoft/connect",
+      "filePath": "src/app/api/oauth/microsoft/connect/route.ts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "route": "/api/oauth/microsoft/disconnect",
+      "filePath": "src/app/api/oauth/microsoft/disconnect/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/send-followup-email",
+      "filePath": "src/app/api/send-followup-email/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/send-welcome-email",
+      "filePath": "src/app/api/send-welcome-email/route.ts",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "route": "/api/webhook/leads",
+      "filePath": "src/app/api/webhook/leads/route.ts",
+      "methods": [
+        "POST",
+        "OPTIONS"
+      ]
+    }
+  ],
+  "libModules": [
+    {
+      "name": "api-cors",
+      "fileName": "api-cors.ts"
+    },
+    {
+      "name": "audit-log",
+      "fileName": "audit-log.ts"
+    },
+    {
+      "name": "clerk-claims-sync",
+      "fileName": "clerk-claims-sync.ts"
+    },
+    {
+      "name": "email-crypto",
+      "fileName": "email-crypto.ts"
+    },
+    {
+      "name": "email-engine",
+      "fileName": "email-engine.ts"
+    },
+    {
+      "name": "email-providers",
+      "fileName": "email-providers.ts"
+    },
+    {
+      "name": "email",
+      "fileName": "email.ts"
+    },
+    {
+      "name": "inbound-lead",
+      "fileName": "inbound-lead.ts"
+    },
+    {
+      "name": "lead-labels",
+      "fileName": "lead-labels.ts"
+    },
+    {
+      "name": "lead-patch",
+      "fileName": "lead-patch.ts"
+    },
+    {
+      "name": "lead-rules",
+      "fileName": "lead-rules.ts"
+    },
+    {
+      "name": "leads-service",
+      "fileName": "leads-service.ts"
+    },
+    {
+      "name": "microsoft-oauth",
+      "fileName": "microsoft-oauth.ts"
+    },
+    {
+      "name": "org-membership",
+      "fileName": "org-membership.ts"
+    },
+    {
+      "name": "prisma",
+      "fileName": "prisma.ts"
+    },
+    {
+      "name": "rbac",
+      "fileName": "rbac.ts"
+    },
+    {
+      "name": "report-export",
+      "fileName": "report-export.ts"
+    },
+    {
+      "name": "reports-service",
+      "fileName": "reports-service.ts"
+    },
+    {
+      "name": "s1-automation",
+      "fileName": "s1-automation.ts"
+    },
+    {
+      "name": "security",
+      "fileName": "security.ts"
+    },
+    {
+      "name": "slug",
+      "fileName": "slug.ts"
+    },
+    {
+      "name": "smtp-client",
+      "fileName": "smtp-client.ts"
+    },
+    {
+      "name": "smtp-ssrf-guard",
+      "fileName": "smtp-ssrf-guard.ts"
+    },
+    {
+      "name": "subscription",
+      "fileName": "subscription.ts"
+    },
+    {
+      "name": "user-sync",
+      "fileName": "user-sync.ts"
+    },
+    {
+      "name": "utils",
+      "fileName": "utils.ts"
+    },
+    {
+      "name": "validations",
+      "fileName": "validations.ts"
+    }
+  ]
+}

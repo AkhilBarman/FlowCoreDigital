@@ -1,0 +1,12 @@
+{
+  "agent-constitution-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node .agents/scripts/agent-pre-invocation.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
