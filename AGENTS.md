@@ -112,6 +112,8 @@
 ### Scheduled Crons
 - `GET /api/cron/daily-reports`: Aggregate nightly CRM stats into `Report`.
 - `GET /api/cron/evaluate-subscriptions`: Daily evaluation of subscription expirations and grace periods.
+- `GET, POST /api/cron/process-followups`: Automated follow-up sequence processor triggered by cron-jobs.org and Vercel Cron.
+- `GET, POST /api/cron/followups`: Alias endpoint for automated follow-up sequence processing.
 
 ### Super Admin Platform Endpoints
 - `GET, POST /api/admin/organizations`: List all organizations or provision new workspace.
@@ -137,6 +139,8 @@
 - `user-sync.ts`: Clerk user hydration and local database mapping (`syncAppUser`).
 - `rbac.ts`: Security guards (`requireSuperAdmin`, `requireOrgMember`).
 - `leads-service.ts`: Business logic for lead lifecycle and automated followup triggering.
+- `followup-processor.ts`: Automated follow-up sequence evaluator, batch processor, and tenant email dispatch engine.
+- `s1-automation.ts`: Native Vercel direct welcome email dispatcher (`dispatchDirectWelcomeEmail`) and optional legacy webhook dispatcher.
 - `reports-service.ts`: Aggregation logic for daily, weekly, and monthly workspace analytics.
 - `report-export.ts`: PDF and Excel export engine for CRM and reports tables.
 - `security.ts`: Webhook secret validation and timing-safe comparisons.

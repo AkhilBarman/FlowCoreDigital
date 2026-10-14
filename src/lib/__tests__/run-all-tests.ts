@@ -9,6 +9,7 @@ import { runEmailIntegrationUiTests } from "./email-integration-ui.test";
 import { runSubscriptionTests } from "./subscription.test";
 import { runPart2SubscriptionTests } from "./subscription-part2.test";
 import { runBrandingEmailThemeTests } from "./branding-email-theme.test";
+import { runVercelAutomationTests } from "./vercel-automation.test";
 
 async function main() {
   console.log("=================================================");
@@ -17,7 +18,7 @@ async function main() {
 
   const startTime = Date.now();
   let passedSuites = 0;
-  const totalSuites = 11;
+  const totalSuites = 12;
 
   try {
     // 1. Email Crypto Tests
@@ -62,6 +63,10 @@ async function main() {
 
     // 11. Client CSS Theme & Dynamic Email Branding Tests
     await runBrandingEmailThemeTests();
+    passedSuites++;
+
+    // 12. Vercel Native Automation & Cron Follow-up Tests
+    await runVercelAutomationTests();
     passedSuites++;
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);

@@ -1,5 +1,5 @@
 {
-  "scannedAt": "2026-10-14T12:00:42.394Z",
+  "scannedAt": "2026-10-14T12:44:01.949Z",
   "prisma": {
     "models": [
       "Organization",
@@ -91,6 +91,19 @@
       "filePath": "src/app/api/cron/evaluate-subscriptions/route.ts",
       "methods": [
         "GET"
+      ]
+    },
+    {
+      "route": "/api/cron/followups",
+      "filePath": "src/app/api/cron/followups/route.ts",
+      "methods": []
+    },
+    {
+      "route": "/api/cron/process-followups",
+      "filePath": "src/app/api/cron/process-followups/route.ts",
+      "methods": [
+        "GET",
+        "POST"
       ]
     },
     {
@@ -252,6 +265,10 @@
     {
       "name": "email",
       "fileName": "email.ts"
+    },
+    {
+      "name": "followup-processor",
+      "fileName": "followup-processor.ts"
     },
     {
       "name": "inbound-lead",
