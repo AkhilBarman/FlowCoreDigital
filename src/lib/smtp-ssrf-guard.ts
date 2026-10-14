@@ -26,6 +26,8 @@ export const VERIFIED_PROVIDER_HOSTS = new Set<string>([
   "smtp.mailgun.org",
   "smtp.postmarkapp.com",
   "smtp.gmail.com",
+  "smtpout.secureserver.net",
+  "smtpout.asia.secureserver.net",
 ]);
 
 /**
