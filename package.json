@@ -58,6 +58,7 @@
     "eslint-config-next": "15.5.18",
     "prisma": "^5.22.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^64.0.2"
   }
 }

@@ -1,1 +1,2 @@
-export { GET, POST, runtime } from "../process-followups/route";
+export const runtime = "nodejs";
+export { GET, POST } from "../process-followups/route";
