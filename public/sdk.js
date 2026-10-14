@@ -23,8 +23,10 @@
   var defaultApiUrl = "https://flow-core-digital-9gbr.vercel.app/api/intake";
   if (scriptTag && scriptTag.src) {
     try {
-      var scriptUrl = new URL(scriptTag.src);
-      defaultApiUrl = scriptUrl.origin + "/api/intake";
+      var scriptUrl = new URL(scriptTag.src, window.location.href);
+      if (scriptUrl.host.includes("flow-core") || scriptUrl.host.includes("localhost") || scriptUrl.host.includes("127.0.0.1")) {
+        defaultApiUrl = scriptUrl.origin + "/api/intake";
+      }
     } catch (e) {
       // Fallback to default
     }
