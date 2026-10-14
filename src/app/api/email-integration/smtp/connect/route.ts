@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireOrgUser } from "@/lib/user-sync";
-import { normalizeEmail, detectProviderFromEmail } from "@/lib/email-providers";
+import { normalizeEmail, detectProviderFromEmailAsync } from "@/lib/email-providers";
 import { encryptSmtpCredential } from "@/lib/email-crypto";
 import { verifyAndSendTestEmail } from "@/lib/smtp-client";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     }
 
     // 4. Resolve provider settings
-    const detection = detectProviderFromEmail(normalizedEmail);
+    const detection = await detectProviderFromEmailAsync(normalizedEmail);
 
     const resolvedHost =
       typeof smtpHost === "string" && smtpHost.trim() !== ""

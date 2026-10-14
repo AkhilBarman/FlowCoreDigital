@@ -94,6 +94,17 @@ export const SUPPORTED_PROVIDERS: Record<string, ProviderConfig> = {
     appPasswordGuideUrl: "https://support.google.com/accounts/answer/185833",
     domains: ["gmail.com", "googlemail.com"],
   },
+  godaddy: {
+    id: "godaddy",
+    name: "GoDaddy Workspace Email",
+    smtpHost: "smtpout.secureserver.net",
+    smtpPort: 465,
+    smtpSecure: true,
+    requiresAppPassword: false,
+    guidanceText:
+      "GoDaddy Workspace Email uses smtpout.secureserver.net on port 465 (SSL). Use your full email address and email account password.",
+    domains: ["secureserver.net"],
+  },
 };
 
 export interface DetectionResult {
@@ -177,4 +188,94 @@ export function detectProviderFromEmail(email: string): DetectionResult {
     guidanceText:
       `Custom domain detected (${domain}). Please confirm your SMTP server address and port with your email hosting provider.`,
   };
+}
+
+/**
+ * Enhanced asynchronous provider detection with live DNS MX inspection.
+ * Accurately detects GoDaddy, Microsoft 365, Google Workspace, and Zoho
+ * on custom branded business domains (e.g. user@airbornehrs.in).
+ */
+export async function detectProviderFromEmailAsync(email: string): Promise<DetectionResult> {
+  const syncResult = detectProviderFromEmail(email);
+  if (syncResult.isKnown) {
+    return syncResult;
+  }
+
+  const domain = getEmailDomain(email);
+
+  try {
+    const dns = await import("dns");
+    const records = await dns.promises.resolveMx(domain);
+    const exchanges = records.map((r) => r.exchange.toLowerCase());
+
+    // Check GoDaddy Workspace Email (e.g. smtp.secureserver.net, mailstore1.secureserver.net)
+    if (exchanges.some((e) => e.includes("secureserver.net"))) {
+      return {
+        isKnown: true,
+        providerId: "godaddy",
+        providerName: "GoDaddy Workspace Email",
+        smtpHost: "smtpout.secureserver.net",
+        smtpPort: 465,
+        smtpSecure: true,
+        requiresAppPassword: false,
+        guidanceText:
+          "GoDaddy Workspace Email detected from domain MX records. Outgoing server is smtpout.secureserver.net on port 465 (SSL/TLS). Use your full email address and email password.",
+      };
+    }
+
+    // Check Microsoft 365 (including GoDaddy M365, e.g. *.mail.protection.outlook.com)
+    if (exchanges.some((e) => e.includes("outlook.com") || e.includes("office365.com"))) {
+      return {
+        isKnown: true,
+        providerId: "outlook",
+        providerName: "Microsoft 365 / Outlook",
+        smtpHost: "smtp.office365.com",
+        smtpPort: 587,
+        smtpSecure: false,
+        requiresAppPassword: true,
+        guidanceText:
+          "Microsoft 365 detected from domain MX records. Use smtp.office365.com on port 587 with STARTTLS (or connect 1-click via Microsoft OAuth).",
+        appPasswordGuideUrl:
+          "https://support.microsoft.com/account-billing/how-to-get-and-use-app-passwords-5896ed9b-4263-e681-128a-a6f2979a7945",
+      };
+    }
+
+    // Check Google Workspace (e.g. aspmx.l.google.com)
+    if (exchanges.some((e) => e.includes("google.com") || e.includes("googlemail.com"))) {
+      return {
+        isKnown: true,
+        providerId: "gmail",
+        providerName: "Google Workspace",
+        smtpHost: "smtp.gmail.com",
+        smtpPort: 465,
+        smtpSecure: true,
+        requiresAppPassword: true,
+        isGoogleNotice: true,
+        guidanceText:
+          "Google Workspace detected from domain MX records. We recommend using the 1-click 'Connect Gmail' option above, or generate a 16-character App Password.",
+        appPasswordGuideUrl: "https://support.google.com/accounts/answer/185833",
+      };
+    }
+
+    // Check Zoho Mail (e.g. mx.zoho.com, mx2.zoho.com, mx.zoho.in)
+    if (exchanges.some((e) => e.includes("zoho.com") || e.includes("zoho.in") || e.includes("zoho.eu"))) {
+      return {
+        isKnown: true,
+        providerId: "zoho",
+        providerName: "Zoho Mail",
+        smtpHost: "smtp.zoho.com",
+        smtpPort: 465,
+        smtpSecure: true,
+        requiresAppPassword: true,
+        guidanceText:
+          "Zoho Mail detected from domain MX records. Requires an Application-Specific Password if Two-Factor Authentication is enabled.",
+        appPasswordGuideUrl:
+          "https://www.zoho.com/mail/help/adminconsole/two-factor-authentication.html#alink5",
+      };
+    }
+  } catch {
+    // DNS resolution failure or no MX records; fallback gracefully
+  }
+
+  return syncResult;
 }

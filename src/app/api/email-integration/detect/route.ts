@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrgUser } from "@/lib/user-sync";
-import { detectProviderFromEmail, normalizeEmail } from "@/lib/email-providers";
+import { detectProviderFromEmailAsync, normalizeEmail } from "@/lib/email-providers";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const detection = detectProviderFromEmail(normalizedEmail);
+    const detection = await detectProviderFromEmailAsync(normalizedEmail);
 
     return NextResponse.json({
       success: true,
