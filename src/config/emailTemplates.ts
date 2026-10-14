@@ -297,32 +297,35 @@ export function wrapHtmlLayout(
   const orgName = context.organizationName;
 
   return `
-    <div style="background-color: #f9fafb; padding: 32px 16px; font-family: ${fontFamily}; min-height: 100%; box-sizing: border-box;">
-      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); border: 1px solid #e5e7eb;">
-        <!-- Top Accent Bar (Branding Primary Color) -->
+    <div style="background-color: #f8fafc; padding: 36px 16px; font-family: ${fontFamily}; min-height: 100%; box-sizing: border-box;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
+        <!-- Top Accent Bar (Website Primary Color) -->
         <div style="height: 6px; background-color: ${primaryColor};"></div>
 
-        <!-- Header / Branding logo -->
-        <div style="padding: 32px 32px 20px 32px; border-bottom: 1px solid #f3f4f6; text-align: center;">
+        <!-- Header / Branding logo or Brand Name styled in website color -->
+        <div style="padding: 28px 32px 20px 32px; border-bottom: 1px solid #f1f5f9; text-align: center;">
           ${
             branding.logoUrl
               ? `<img src="${branding.logoUrl}" alt="${orgName}" style="max-height: 48px; display: inline-block;" />`
-              : `<span style="font-size: 20px; font-weight: 700; color: #111827; letter-spacing: -0.025em;">${orgName}</span>`
+              : `<span style="font-size: 22px; font-weight: 800; color: ${primaryColor}; letter-spacing: -0.02em;">${orgName}</span>`
           }
         </div>
 
         <!-- Content Body -->
-        <div style="padding: 32px; color: #374151; font-size: 15px; line-height: 1.6;">
-          <h2 style="color: #111111; font-size: 19px; font-weight: 600; margin-top: 0; margin-bottom: 16px;">Hello ${context.leadName},</h2>
+        <div style="padding: 32px; color: #334155; font-size: 15px; line-height: 1.6;">
+          <h2 style="color: #0f172a; font-size: 19px; font-weight: 700; margin-top: 0; margin-bottom: 16px;">Hello ${context.leadName},</h2>
           ${contentHtml}
-          <hr style="border: none; border-top: 1px solid #eaeaea; margin: 24px 0;" />
-          <p style="font-size: 15px; font-weight: 600; margin-top: 0; margin-bottom: 0;">Best regards,<br/>The ${orgName} Team</p>
+          <div style="margin: 28px 0 20px 0; text-align: center;">
+            <a href="mailto:${orgName}" style="display: inline-block; background-color: ${primaryColor}; color: #ffffff; font-weight: 600; font-size: 14px; padding: 11px 24px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">Reply to ${orgName}</a>
+          </div>
+          <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;" />
+          <p style="font-size: 14px; font-weight: 600; margin-top: 0; margin-bottom: 0; color: #475569;">Best regards,<br/><span style="color: ${primaryColor}; font-weight: 700;">The ${orgName} Team</span></p>
         </div>
 
         <!-- Footer -->
-        <div style="padding: 24px 32px; background-color: #f9fafb; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #888888; line-height: 1.5;">
-          <p style="margin: 0 0 8px 0; font-weight: 600; color: #4b5563;">${orgName}</p>
-          ${branding.footerText ? `<p style="margin: 0 0 12px 0;">${branding.footerText}</p>` : ""}
+        <div style="padding: 24px 32px; background-color: #f8fafc; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8; line-height: 1.5;">
+          <p style="margin: 0 0 6px 0; font-weight: 600; color: #64748b;">${orgName}</p>
+          ${branding.footerText ? `<p style="margin: 0 0 10px 0;">${branding.footerText}</p>` : ""}
           <p style="margin: 0;">If you are no longer interested in receiving follow-up updates, you can reply directly to let us know.</p>
         </div>
       </div>

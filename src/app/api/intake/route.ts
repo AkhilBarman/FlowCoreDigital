@@ -46,6 +46,35 @@ export async function POST(req: Request) {
     return corsJsonResponse({ error: "Organization not found" }, { status: 404 });
   }
 
+  // If client website sent their CSS/theme branding, persist/update it so the immediate welcome email and future follow-ups use their colors & font
+  if (leadPayload.branding && (leadPayload.branding.primaryColor || leadPayload.branding.fontFamily)) {
+    try {
+      let existingData: Record<string, unknown> = {};
+      if (org.onboardingNotes) {
+        try {
+          existingData = JSON.parse(org.onboardingNotes.trim());
+        } catch {
+          existingData = { notes: org.onboardingNotes };
+        }
+      }
+      const updatedNotes = JSON.stringify({
+        ...existingData,
+        branding: {
+          ...(typeof existingData.branding === "object" && existingData.branding !== null
+            ? existingData.branding
+            : {}),
+          ...leadPayload.branding,
+        },
+      });
+      await prisma.organization.update({
+        where: { id: org.id },
+        data: { onboardingNotes: updatedNotes },
+      });
+    } catch (e) {
+      console.warn("[intake] failed to update org branding", e);
+    }
+  }
+
   const result = await createInboundLeadFromPayload(org.id, leadPayload);
   if (!result.ok) {
     return corsJsonResponse({ error: result.error }, { status: result.status });

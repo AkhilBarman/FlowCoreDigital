@@ -313,6 +313,11 @@
       var feedbackElement = document.getElementById(formId + "-feedback");
       var submitButton = document.getElementById(formId + "-submit");
 
+      var detectedTheme = FlowCore._extractWebsiteTheme();
+      if (detectedTheme && detectedTheme.primaryColor) {
+        submitButton.style.backgroundColor = detectedTheme.primaryColor;
+      }
+
       formElement.addEventListener("submit", function (e) {
         e.preventDefault();
 
@@ -339,14 +344,15 @@
           return;
         }
 
-        // Prepare lead payload
+        // Prepare lead payload with extracted website CSS & theme
         var payload = {
           organizationSlug: config.organizationSlug,
           name: nameVal,
           phone: phoneVal || undefined,
           email: emailVal || undefined,
           service: serviceVal,
-          source: config.source
+          source: config.source,
+          branding: FlowCore._extractWebsiteTheme()
         };
 
         // UI loading state
@@ -397,7 +403,8 @@
               phone: phone ? String(phone) : undefined,
               email: email ? String(email) : undefined,
               service: String(service),
-              source: config.source || "Website Form"
+              source: config.source || "Website Form",
+              branding: FlowCore._extractWebsiteTheme()
             };
 
             // Non-blocking submission to FlowCore
@@ -448,6 +455,108 @@
       };
 
       xhr.send(JSON.stringify(payload));
+    },
+
+    /**
+     * Extracts host website theme colors and typography dynamically from the DOM and computed styles
+     */
+    _extractWebsiteTheme: function () {
+      var config = this._config || {};
+      var customTheme = config.theme || {};
+
+      var theme = {
+        primaryColor: customTheme.primaryColor || "",
+        fontFamily: customTheme.fontFamily || "",
+        backgroundColor: customTheme.backgroundColor || "",
+        textColor: customTheme.textColor || "",
+        logoUrl: customTheme.logoUrl || ""
+      };
+
+      try {
+        // 1. Inspect computed body styles for font & surface
+        var bodyStyle = window.getComputedStyle(document.body);
+        if (bodyStyle) {
+          if (!theme.fontFamily && bodyStyle.fontFamily) {
+            theme.fontFamily = bodyStyle.fontFamily.split(",")[0].replace(/['"]/g, "").trim();
+          }
+          if (!theme.backgroundColor) {
+            theme.backgroundColor = bodyStyle.backgroundColor;
+          }
+          if (!theme.textColor) {
+            theme.textColor = bodyStyle.color;
+          }
+        }
+
+        // 2. Inspect CSS variables for primary/brand color
+        if (!theme.primaryColor) {
+          var rootStyle = window.getComputedStyle(document.documentElement);
+          var vars = [
+            "--gym-primary",
+            "--primary",
+            "--primary-color",
+            "--brand-primary",
+            "--brand-color",
+            "--brand",
+            "--theme-primary",
+            "--accent",
+            "--accent-color",
+            "--main-color"
+          ];
+          for (var i = 0; i < vars.length; i++) {
+            var val = (rootStyle.getPropertyValue(vars[i]) || (bodyStyle ? bodyStyle.getPropertyValue(vars[i]) : "")).trim();
+            if (val && val !== "transparent") {
+              theme.primaryColor = val;
+              break;
+            }
+          }
+        }
+
+        // 3. Inspect primary buttons, links, or nav elements if still not detected
+        if (!theme.primaryColor || theme.primaryColor === "transparent") {
+          var elements = document.querySelectorAll("button, .btn, .button, a[class*='btn'], a[class*='button'], header a[style*='color']");
+          for (var j = 0; j < elements.length; j++) {
+            var elStyle = window.getComputedStyle(elements[j]);
+            var bg = elStyle.backgroundColor;
+            if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)" && bg !== "rgb(0, 0, 0)") {
+              theme.primaryColor = bg;
+              break;
+            }
+          }
+        }
+
+        // 4. Inspect site logo if present
+        if (!theme.logoUrl) {
+          var logoImg = document.querySelector("header img, .logo img, .brand img, img[alt*='logo' i], img[class*='logo' i]");
+          if (logoImg && logoImg.src && logoImg.src.startsWith("http")) {
+            theme.logoUrl = logoImg.src;
+          }
+        }
+
+        // Convert RGB/RGBA to HEX for reliable email client rendering
+        if (theme.primaryColor && theme.primaryColor.indexOf("rgb") === 0) {
+          theme.primaryColor = this._rgbToHex(theme.primaryColor) || theme.primaryColor;
+        }
+      } catch (e) {
+        // Fallback gracefully
+      }
+
+      return theme;
+    },
+
+    /**
+     * Converts rgb(r, g, b) string to 6-digit hex color
+     */
+    _rgbToHex: function (rgbStr) {
+      try {
+        var match = rgbStr.match(/\d+/g);
+        if (match && match.length >= 3) {
+          var r = parseInt(match[0], 10);
+          var g = parseInt(match[1], 10);
+          var b = parseInt(match[2], 10);
+          return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+      } catch (e) {}
+      return rgbStr;
     },
 
     /**

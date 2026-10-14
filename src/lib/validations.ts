@@ -15,6 +15,15 @@ export const inboundLeadSchema = z.object({
   ),
   service: z.string().min(1).max(200),
   source: z.string().min(1).max(200).default("Website Form"),
+  branding: z
+    .object({
+      primaryColor: z.string().max(50).optional(),
+      fontFamily: z.string().max(200).optional(),
+      logoUrl: z.string().max(500).optional(),
+      backgroundColor: z.string().max(50).optional(),
+      textColor: z.string().max(50).optional(),
+    })
+    .optional(),
 });
 
 export type InboundLeadPayload = z.infer<typeof inboundLeadSchema>;
