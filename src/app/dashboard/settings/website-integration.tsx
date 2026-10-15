@@ -5,7 +5,6 @@ import { Copy, Check, Code, ShieldAlert, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function WebsiteIntegration({ slug }: { slug: string | null }) {
-  const [copiedSlug, setCopiedSlug] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
   if (!slug) {
@@ -18,12 +17,6 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
   }
 
   const autoRenderCode = `<!-- 1. Place this container where you want the enquiry form to appear -->\n<div id="flowcore-enquiry"></div>\n\n<!-- 2. Paste the FlowCore script before </body> -->\n<script src="https://flow-core-digital-9gbr.vercel.app/sdk.js"></script>\n<script>\nFlowCore.init({\n    organizationSlug: "${slug}"\n});\n</script>`;
-
-  const handleCopySlug = () => {
-    void navigator.clipboard.writeText(slug);
-    setCopiedSlug(true);
-    setTimeout(() => setCopiedSlug(false), 2000);
-  };
 
   const handleCopyCode = () => {
     void navigator.clipboard.writeText(autoRenderCode);
@@ -52,51 +45,10 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
           </p>
         </div>
 
-        {/* 2-Column Responsive Grid: Left (Slug + Snippet) | Right (Live Form Preview) */}
+        {/* 2-Column Responsive Grid: Left (Snippet) | Right (Live Form Preview) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Left Column: Organization Slug + Snippet */}
-          <div className="space-y-5">
-            {/* Organization Slug */}
-            <div className="space-y-2">
-              <label
-                htmlFor="org-slug-field"
-                className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Your organization slug
-              </label>
-              <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-                <div className="relative flex w-full flex-1 items-center truncate rounded-lg border border-border/60 bg-muted/20 px-3 py-2 font-mono text-sm text-foreground">
-                  <span id="org-slug-field" className="truncate select-all">
-                    {slug}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCopySlug}
-                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 shadow-sm sm:w-auto sm:min-w-[90px]"
-                  aria-label="Copy organization slug"
-                >
-                  {copiedSlug ? (
-                    <>
-                      <Check className="size-3.5 text-emerald-500" />
-                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        Copied
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3.5" />
-                      <span className="text-xs font-medium">Copy</span>
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
-
-            {/* Integration Snippet */}
-            <div className="space-y-3">
+          {/* Left Column: Integration Snippet */}
+          <div className="space-y-4">
               <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Code className="size-3.5 text-primary" /> Integration Snippet
@@ -135,7 +87,6 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Add <code className="text-foreground bg-muted/40 px-1 py-0.5 rounded font-mono">&lt;div id=&quot;flowcore-enquiry&quot;&gt;&lt;/div&gt;</code> to your page, then include the script above before <code className="text-foreground bg-muted/40 px-1 py-0.5 rounded font-mono">&lt;/body&gt;</code>.
               </p>
-            </div>
           </div>
 
           {/* Right Column: Live Form Preview */}
