@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, Code, ShieldAlert, Sparkles, LayoutTemplate, Layers, CheckCircle2 } from "lucide-react";
+import { Copy, Check, Code, ShieldAlert, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function WebsiteIntegration({ slug }: { slug: string | null }) {
   const [copiedSlug, setCopiedSlug] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
-  const [mode, setMode] = useState<"auto-render" | "capture-existing">("auto-render");
 
   if (!slug) {
     return (
@@ -20,10 +19,6 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
 
   const autoRenderCode = `<!-- 1. Place this container where you want the enquiry form to appear -->\n<div id="flowcore-enquiry"></div>\n\n<!-- 2. Paste the FlowCore script before </body> -->\n<script src="https://flow-core-digital-9gbr.vercel.app/sdk.js"></script>\n<script>\nFlowCore.init({\n    organizationSlug: "${slug}"\n});\n</script>`;
 
-  const captureExistingCode = `<!-- 1. Add data-flowcore to your existing HTML form -->\n<form data-flowcore action="/submit" method="POST">\n  <input type="text" name="name" placeholder="Full Name" required />\n  <input type="email" name="email" placeholder="Email" />\n  <input type="tel" name="phone" placeholder="Phone" />\n  <input type="text" name="service" placeholder="Goal / Service" />\n  <button type="submit">Send Enquiry</button>\n</form>\n\n<!-- 2. Paste the FlowCore script before </body> -->\n<script src="https://flow-core-digital-9gbr.vercel.app/sdk.js"></script>\n<script>\nFlowCore.init({\n    organizationSlug: "${slug}"\n});\n</script>`;
-
-  const activeCode = mode === "auto-render" ? autoRenderCode : captureExistingCode;
-
   const handleCopySlug = () => {
     void navigator.clipboard.writeText(slug);
     setCopiedSlug(true);
@@ -31,7 +26,7 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
   };
 
   const handleCopyCode = () => {
-    void navigator.clipboard.writeText(activeCode);
+    void navigator.clipboard.writeText(autoRenderCode);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
@@ -55,34 +50,6 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
             Embed FlowCore on your gym or fitness website. Automatically renders a responsive enquiry
             form styled with your website&apos;s own CSS and fonts, complete with our signature badge.
           </p>
-        </div>
-
-        {/* Feature Highlights */}
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-emerald-500" /> Auto-Render
-            </span>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Injects a full enquiry form with zero coding.
-            </p>
-          </div>
-          <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-emerald-500" /> Native Styling
-            </span>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Naturally adopts your website&apos;s fonts, colors, and layout.
-            </p>
-          </div>
-          <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-emerald-500" /> Instant Pipeline
-            </span>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Leads appear in your CRM and trigger automated emails.
-            </p>
-          </div>
         </div>
 
         {/* Organization Slug */}
@@ -124,38 +91,19 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
           </div>
         </div>
 
-        {/* Integration Mode Switcher */}
+        {/* Integration Snippet */}
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-2">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant={mode === "auto-render" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setMode("auto-render")}
-                className="gap-1.5 text-xs cursor-pointer"
-              >
-                <LayoutTemplate className="size-3.5" />
-                Auto-Render Form (Recommended)
-              </Button>
-              <Button
-                type="button"
-                variant={mode === "capture-existing" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setMode("capture-existing")}
-                className="gap-1.5 text-xs cursor-pointer"
-              >
-                <Layers className="size-3.5" />
-                Capture Existing Form
-              </Button>
-            </div>
+          <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Code className="size-3.5 text-primary" /> Integration Snippet
+            </span>
 
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleCopyCode}
-              className="h-8 gap-1.5 cursor-pointer shadow-sm ml-auto"
+              className="h-8 gap-1.5 cursor-pointer shadow-sm"
               aria-label="Copy integration snippet"
             >
               {copiedCode ? (
@@ -177,7 +125,7 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
           {/* Code display block */}
           <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-border/60 bg-zinc-950">
             <pre className="max-w-full overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-zinc-300 sm:text-xs">
-              <code className="select-all whitespace-pre">{activeCode}</code>
+              <code className="select-all whitespace-pre">{autoRenderCode}</code>
             </pre>
           </div>
         </div>
