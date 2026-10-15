@@ -52,180 +52,164 @@ export function WebsiteIntegration({ slug }: { slug: string | null }) {
           </p>
         </div>
 
-        {/* Organization Slug */}
-        <div className="space-y-2">
-          <label
-            htmlFor="org-slug-field"
-            className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Your organization slug
-          </label>
-          <div className="flex w-full max-w-md flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-            <div className="relative flex w-full flex-1 items-center truncate rounded-lg border border-border/60 bg-muted/20 px-3 py-2 font-mono text-sm text-foreground">
-              <span id="org-slug-field" className="truncate select-all">
-                {slug}
-              </span>
+        {/* 2-Column Responsive Grid: Left (Slug + Snippet) | Right (Live Form Preview) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Left Column: Organization Slug + Snippet */}
+          <div className="space-y-5">
+            {/* Organization Slug */}
+            <div className="space-y-2">
+              <label
+                htmlFor="org-slug-field"
+                className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Your organization slug
+              </label>
+              <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+                <div className="relative flex w-full flex-1 items-center truncate rounded-lg border border-border/60 bg-muted/20 px-3 py-2 font-mono text-sm text-foreground">
+                  <span id="org-slug-field" className="truncate select-all">
+                    {slug}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopySlug}
+                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 shadow-sm sm:w-auto sm:min-w-[90px]"
+                  aria-label="Copy organization slug"
+                >
+                  {copiedSlug ? (
+                    <>
+                      <Check className="size-3.5 text-emerald-500" />
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Copied
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5" />
+                      <span className="text-xs font-medium">Copy</span>
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleCopySlug}
-              className="flex w-full cursor-pointer items-center justify-center gap-1.5 shadow-sm sm:w-auto sm:min-w-[90px]"
-              aria-label="Copy organization slug"
-            >
-              {copiedSlug ? (
-                <>
-                  <Check className="size-3.5 text-emerald-500" />
-                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                    Copied
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5" />
-                  <span className="text-xs font-medium">Copy</span>
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
 
-        {/* Integration Snippet */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Code className="size-3.5 text-primary" /> Integration Snippet
-            </span>
+            {/* Integration Snippet */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3 border-b border-border/50 pb-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Code className="size-3.5 text-primary" /> Integration Snippet
+                </span>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleCopyCode}
-              className="h-8 gap-1.5 cursor-pointer shadow-sm"
-              aria-label="Copy integration snippet"
-            >
-              {copiedCode ? (
-                <>
-                  <Check className="size-3.5 text-emerald-500" />
-                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                    Copied
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5" />
-                  <span className="text-xs font-medium">Copy snippet</span>
-                </>
-              )}
-            </Button>
-          </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyCode}
+                  className="h-8 gap-1.5 cursor-pointer shadow-sm"
+                  aria-label="Copy integration snippet"
+                >
+                  {copiedCode ? (
+                    <>
+                      <Check className="size-3.5 text-emerald-500" />
+                      <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Copied
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5" />
+                      <span className="text-xs font-medium">Copy snippet</span>
+                    </>
+                  )}
+                </Button>
+              </div>
 
-          {/* Code display block */}
-          <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-border/60 bg-zinc-950">
-            <pre className="max-w-full overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-zinc-300 sm:text-xs">
-              <code className="select-all whitespace-pre">{autoRenderCode}</code>
-            </pre>
-          </div>
-        </div>
-
-        {/* Live Form Preview */}
-        <div className="space-y-3 rounded-xl border border-border/50 bg-background/50 p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-sky-500" /> Form Live Preview
-            </span>
-            <span className="text-[11px] text-muted-foreground">Adopts your website&apos;s styling &amp; fonts</span>
-          </div>
-
-          <div className="mx-auto max-w-lg rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-sm space-y-4 text-left">
-            <div>
-              <h4 className="text-base font-bold text-foreground">Get in Touch</h4>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Fill in your details and our team will get back to you shortly.
+              {/* Code display block */}
+              <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-border/60 bg-zinc-950">
+                <pre className="max-w-full overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-zinc-300 sm:text-xs">
+                  <code className="select-all whitespace-pre">{autoRenderCode}</code>
+                </pre>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Add <code className="text-foreground bg-muted/40 px-1 py-0.5 rounded font-mono">&lt;div id=&quot;flowcore-enquiry&quot;&gt;&lt;/div&gt;</code> to your page, then include the script above before <code className="text-foreground bg-muted/40 px-1 py-0.5 rounded font-mono">&lt;/body&gt;</code>.
               </p>
             </div>
+          </div>
 
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Your Full Name *
-                </label>
-                <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
-                  John Doe
-                </div>
+          {/* Right Column: Live Form Preview */}
+          <div className="space-y-3 rounded-xl border border-border/50 bg-background/50 p-4 sm:p-5 h-full flex flex-col">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Sparkles className="size-3.5 text-sky-500" /> Form Live Preview
+              </span>
+              <span className="text-[11px] text-muted-foreground">Adopts your website&apos;s styling &amp; fonts</span>
+            </div>
+
+            <div className="w-full flex-1 flex flex-col justify-center rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-sm space-y-4 text-left">
+              <div>
+                <h4 className="text-base font-bold text-foreground">Get in Touch</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Fill in your details and our team will get back to you shortly.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Phone Number
+                    Your Full Name *
                   </label>
                   <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
-                    +1 (555) 000-0000
+                    John Doe
                   </div>
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Phone Number
+                    </label>
+                    <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
+                      +1 (555) 000-0000
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Email Address
+                    </label>
+                    <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
+                      john@example.com
+                    </div>
+                  </div>
+                </div>
+
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Email Address
+                    Service / Goal
                   </label>
                   <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
-                    john@example.com
+                    Membership Enquiry
                   </div>
                 </div>
-              </div>
 
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Service / Goal
-                </label>
-                <div className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
-                  Membership Enquiry
+                <button
+                  type="button"
+                  className="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 cursor-default"
+                >
+                  Send Enquiry
+                </button>
+
+                {/* Bottom logo badge */}
+                <div className="flex items-center justify-center gap-1.5 pt-3 border-t border-border/40 text-[11px] text-muted-foreground">
+                  <svg className="size-3.5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 22c-3.314 0-6-2.686-6-6s2.686-6 6-6c3.5 0 4.5 4 6 6s2.5 6 6 6c3.314 0 6-2.686 6-6s-2.686-6-6-6" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  <span>Powered by <strong className="text-foreground">FlowCore</strong></span>
                 </div>
-              </div>
-
-              <button
-                type="button"
-                className="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-sky-500 cursor-default"
-              >
-                Send Enquiry
-              </button>
-
-              {/* Bottom logo badge */}
-              <div className="flex items-center justify-center gap-1.5 pt-3 border-t border-border/40 text-[11px] text-muted-foreground">
-                <svg className="size-3.5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10 22c-3.314 0-6-2.686-6-6s2.686-6 6-6c3.5 0 4.5 4 6 6s2.5 6 6 6c3.314 0 6-2.686 6-6s-2.686-6-6-6" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                <span>Powered by <strong className="text-foreground">FlowCore</strong></span>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Installation Steps */}
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            How to Install
-          </p>
-          <ol className="space-y-2.5">
-            {[
-              "Copy the integration snippet above.",
-              "Place <div id=\"flowcore-enquiry\"></div> wherever you want the form on your website.",
-              "Paste the <script> tags before the closing </body> tag of your website.",
-              "Submit a test enquiry — your new lead will appear instantly on your Leads dashboard and trigger welcome automations!",
-            ].map((step, i) => (
-              <li
-                key={step}
-                className="flex items-start gap-3 rounded-lg border border-border/40 bg-background/50 px-3 py-2.5 text-sm text-muted-foreground"
-              >
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
-                  {i + 1}
-                </span>
-                <span className="leading-relaxed">{step}</span>
-              </li>
-            ))}
-          </ol>
         </div>
       </div>
     </div>
