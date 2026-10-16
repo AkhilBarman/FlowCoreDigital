@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { LeadStatus } from "@prisma/client";
 import { validateSenderAuth, dispatchOrganizationEmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateDay1Followup, generateDay3Followup } from "@/config/emailTemplates";
+import { renderCustomTemplate } from "@/lib/template-service";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -68,10 +69,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Lead has no email address configured" }, { status: 400 });
     }
 
-    // 6. Find Email Integration for organization
-    const integration = await prisma.emailIntegration.findUnique({
-      where: { organizationId: lead.organizationId },
-    });
+    // 6. Find Email Integration and custom follow-up templates for organization
+    const [integration, customTemplate] = await Promise.all([
+      prisma.emailIntegration.findUnique({
+        where: { organizationId: lead.organizationId },
+      }),
+      prisma.emailTemplate.findUnique({
+        where: {
+          organizationId_type: {
+            organizationId: lead.organizationId,
+            type: lead.followUpStage === 0 ? "FOLLOWUP_DAY_1" : "FOLLOWUP_DAY_3",
+          },
+        },
+      }),
+    ]);
 
     if (!integration) {
       return NextResponse.json(
@@ -80,7 +91,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 7. Select Follow-up template based on current followUpStage using centralized system
+    // 7. Select Follow-up template based on current followUpStage
     const context = getTemplateContextForLead(lead);
     let subject = "";
     let bodyHtml = "";
@@ -88,12 +99,16 @@ export async function POST(req: Request) {
     const orgName = lead.organization.name;
 
     if (lead.followUpStage === 0) {
-      const template = generateDay1Followup(context);
+      const template = customTemplate
+        ? renderCustomTemplate(customTemplate, context)
+        : generateDay1Followup(context);
       subject = template.subject;
       bodyHtml = template.html;
       bodyText = template.text;
     } else if (lead.followUpStage === 1) {
-      const template = generateDay3Followup(context);
+      const template = customTemplate
+        ? renderCustomTemplate(customTemplate, context)
+        : generateDay3Followup(context);
       subject = template.subject;
       bodyHtml = template.html;
       bodyText = template.text;

@@ -2,6 +2,7 @@ import type { Lead, Organization } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dispatchOrganizationEmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateWelcomeEmail } from "@/config/emailTemplates";
+import { renderCustomTemplate } from "@/lib/template-service";
 
 async function postJson(url: string, body: unknown) {
   const res = await fetch(url, {
@@ -39,9 +40,19 @@ export async function dispatchDirectWelcomeEmail(
     return { sent: false, reason: "Lead has no email address configured" };
   }
 
-  const integration = await prisma.emailIntegration.findUnique({
-    where: { organizationId: org.id },
-  });
+  const [integration, customWelcome] = await Promise.all([
+    prisma.emailIntegration.findUnique({
+      where: { organizationId: org.id },
+    }),
+    prisma.emailTemplate.findUnique({
+      where: {
+        organizationId_type: {
+          organizationId: org.id,
+          type: "WELCOME",
+        },
+      },
+    }),
+  ]);
 
   if (!integration) {
     console.info(`[welcome:direct:skipped] No email integration configured for orgId=${org.id}`);
@@ -50,7 +61,9 @@ export async function dispatchDirectWelcomeEmail(
 
   try {
     const context = getTemplateContextForLead({ ...lead, organization: org });
-    const { subject, html: bodyHtml, text: bodyText } = generateWelcomeEmail(context);
+    const { subject, html: bodyHtml, text: bodyText } = customWelcome
+      ? renderCustomTemplate(customWelcome, context)
+      : generateWelcomeEmail(context);
 
     const { messageId } = await dispatchOrganizationEmail({
       organizationId: org.id,

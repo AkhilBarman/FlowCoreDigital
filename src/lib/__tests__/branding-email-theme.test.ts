@@ -50,6 +50,7 @@ export async function runBrandingEmailThemeTests() {
     paymentDueAt: null,
     pastDueSince: null,
     suspendedAt: null,
+    customStatusLabels: null,
     onboardingNotes: JSON.stringify({
       branding: {
         primaryColor: "#0284c7",

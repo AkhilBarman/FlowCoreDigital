@@ -8,6 +8,11 @@ import { cn } from "@/lib/utils";
 import { WebsiteIntegration } from "./website-integration";
 import { ClientSubscriptionCard } from "./client-subscription-card";
 import { EmailIntegrationManager } from "./email-integration-manager";
+import { StatusLabelsManager } from "./status-labels-manager";
+import { EmailTemplatesManager } from "./email-templates-manager";
+import { resolveAllStatusLabels, parseCustomStatusLabels } from "@/lib/custom-labels";
+import { buildAIPrompt } from "@/lib/template-service";
+import { TemplateType } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -108,8 +113,8 @@ async function SettingsContent({
     );
   }
 
-  // Fetch integration and organization slug concurrently to maximize performance
-  const [integration, org] = await Promise.all([
+  // Fetch integration, organization, and email templates concurrently to maximize performance
+  const [integration, org, rawTemplates] = await Promise.all([
     prisma.emailIntegration.findUnique({
       where: { organizationId: user.organizationId },
       select: {
@@ -130,6 +135,7 @@ async function SettingsContent({
         name: true,
         slug: true,
         businessType: true,
+        customStatusLabels: true,
         subscriptionPlan: true,
         subscriptionStatus: true,
         subscriptionStartedAt: true,
@@ -137,6 +143,15 @@ async function SettingsContent({
         paymentDueAt: true,
         pastDueSince: true,
         suspendedAt: true,
+      },
+    }),
+    prisma.emailTemplate.findMany({
+      where: { organizationId: user.organizationId },
+      select: {
+        type: true,
+        subject: true,
+        body: true,
+        updatedAt: true,
       },
     }),
   ]);
@@ -147,6 +162,26 @@ async function SettingsContent({
       : org?.businessType === "Fitness_Studio"
         ? "Fitness Studio"
         : "General";
+
+  const resolvedLabels = org
+    ? resolveAllStatusLabels(org.customStatusLabels, org.businessType)
+    : {};
+
+  const templatesMap: Partial<Record<TemplateType, { subject: string; body: string; updatedAt?: Date }>> = {};
+  for (const t of rawTemplates) {
+    templatesMap[t.type] = {
+      subject: t.subject,
+      body: t.body,
+      updatedAt: t.updatedAt,
+    };
+  }
+
+  const aiPrompt = org
+    ? buildAIPrompt(org.name, {
+        businessType: org.businessType,
+        statusLabels: parseCustomStatusLabels(org.customStatusLabels),
+      })
+    : "";
 
   return (
     <div className="space-y-6 sm:space-y-8 w-full">
@@ -194,6 +229,28 @@ async function SettingsContent({
               </dl>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Pipeline Status Tags */}
+      {org && (
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+          <StatusLabelsManager
+            initialLabels={resolvedLabels}
+            businessType={org.businessType}
+          />
+        </div>
+      )}
+
+      {/* Email Templates & AI Copywriter */}
+      {org && (
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+          <EmailTemplatesManager
+            initialTemplates={templatesMap}
+            organizationName={org.name}
+            businessType={org.businessType}
+            aiPrompt={aiPrompt}
+          />
         </div>
       )}
 

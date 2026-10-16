@@ -1,5 +1,5 @@
 {
-  "scannedAt": "2026-10-15T09:33:39.229Z",
+  "scannedAt": "2026-10-16T17:28:52.593Z",
   "prisma": {
     "models": [
       "Organization",
@@ -7,7 +7,8 @@
       "Lead",
       "FollowUp",
       "Report",
-      "EmailIntegration"
+      "EmailIntegration",
+      "EmailTemplate"
     ],
     "enums": [
       "UserRole",
@@ -16,7 +17,8 @@
       "FollowUpStatus",
       "BusinessType",
       "SubscriptionPlan",
-      "SubscriptionStatus"
+      "SubscriptionStatus",
+      "TemplateType"
     ]
   },
   "apiRoutes": [
@@ -215,6 +217,22 @@
       ]
     },
     {
+      "route": "/api/organization/settings/status-labels",
+      "filePath": "src/app/api/organization/settings/status-labels/route.ts",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "route": "/api/organization/settings/templates",
+      "filePath": "src/app/api/organization/settings/templates/route.ts",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
       "route": "/api/send-followup-email",
       "filePath": "src/app/api/send-followup-email/route.ts",
       "methods": [
@@ -249,6 +267,10 @@
     {
       "name": "clerk-claims-sync",
       "fileName": "clerk-claims-sync.ts"
+    },
+    {
+      "name": "custom-labels",
+      "fileName": "custom-labels.ts"
     },
     {
       "name": "email-crypto",
@@ -337,6 +359,10 @@
     {
       "name": "subscription",
       "fileName": "subscription.ts"
+    },
+    {
+      "name": "template-service",
+      "fileName": "template-service.ts"
     },
     {
       "name": "user-sync",

@@ -66,12 +66,14 @@ model Organization {
   paymentDueAt           DateTime?
   pastDueSince           DateTime?
   suspendedAt            DateTime?
+  customStatusLabels Json?              @default("{}")
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   users              User[]
   leads              Lead[]
   reports            Report[]
   emailIntegration   EmailIntegration?
+  emailTemplates     EmailTemplate[]
 }
 
 model User {
@@ -159,5 +161,25 @@ model EmailIntegration {
   lastVerifiedAt    DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
+}
+
+enum TemplateType {
+  WELCOME
+  FOLLOWUP_DAY_1
+  FOLLOWUP_DAY_3
+}
+
+model EmailTemplate {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type            TemplateType
+  subject         String
+  body            String       @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, type])
+  @@index([organizationId])
 }
 

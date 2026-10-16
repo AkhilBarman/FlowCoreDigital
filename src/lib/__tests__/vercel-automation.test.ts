@@ -25,6 +25,7 @@ export async function runVercelAutomationTests() {
     paymentDueAt: null,
     pastDueSince: null,
     suspendedAt: null,
+    customStatusLabels: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

@@ -24,28 +24,37 @@ export async function LeadsContent() {
     );
   }
 
-  const leads = await prisma.lead.findMany({
-    where: { organizationId: user.organizationId },
-    orderBy: { createdAt: "desc" },
-    take: 500,
-    select: {
-      id: true,
-      organizationId: true,
-      name: true,
-      phone: true,
-      email: true,
-      serviceInterested: true,
-      source: true,
-      status: true,
-      joined: true,
-      lastFollowUpAt: true,
-      followUpStage: true,
-      followUpCount: true,
-      automationActive: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
+  const [leads, org] = await Promise.all([
+    prisma.lead.findMany({
+      where: { organizationId: user.organizationId },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+      select: {
+        id: true,
+        organizationId: true,
+        name: true,
+        phone: true,
+        email: true,
+        serviceInterested: true,
+        source: true,
+        status: true,
+        joined: true,
+        lastFollowUpAt: true,
+        followUpStage: true,
+        followUpCount: true,
+        automationActive: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
+    prisma.organization.findUnique({
+      where: { id: user.organizationId },
+      select: {
+        customStatusLabels: true,
+        businessType: true,
+      },
+    }),
+  ]);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -56,7 +65,11 @@ export async function LeadsContent() {
           pipeline honest.
         </p>
       </div>
-      <LeadsTable initialLeads={leads} />
+      <LeadsTable
+        initialLeads={leads}
+        customStatusLabels={org?.customStatusLabels}
+        businessType={org?.businessType}
+      />
     </div>
   );
 }

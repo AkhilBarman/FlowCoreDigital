@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lead } from "@prisma/client";
 import { LeadStatus } from "@prisma/client";
 import { toast } from "sonner";
@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { applyLeadStatusPatch } from "@/lib/lead-patch";
 import { LEAD_STATUS_DROPDOWN_ORDER, LEAD_STATUS_LABEL, LEAD_STATUS_ORDER } from "@/lib/lead-labels";
+import { resolveAllStatusLabels } from "@/lib/custom-labels";
 import {
   Select,
   SelectContent,
@@ -160,21 +161,25 @@ type LeadCardProps = {
   onStatusChange: (id: string, status: LeadStatus) => void;
   onDeleteClick: (id: string) => void;
   onViewDetails: (lead: LeadRow) => void;
+  statusLabels: Record<LeadStatus, string>;
 };
 
-function statusSelectItems(current: LeadStatus) {
+function statusSelectItems(
+  current: LeadStatus,
+  statusLabels: Record<LeadStatus, string> = LEAD_STATUS_LABEL
+) {
   const showCurrentOutsideDropdown =
     !LEAD_STATUS_DROPDOWN_ORDER.includes(current);
   return (
     <>
       {showCurrentOutsideDropdown ? (
         <SelectItem value={current}>
-          {LEAD_STATUS_LABEL[current]} (legacy)
+          {statusLabels[current]} (legacy)
         </SelectItem>
       ) : null}
       {LEAD_STATUS_DROPDOWN_ORDER.map((status) => (
         <SelectItem key={status} value={status}>
-          {LEAD_STATUS_LABEL[status]}
+          {statusLabels[status]}
         </SelectItem>
       ))}
     </>
@@ -187,6 +192,7 @@ const LeadCard = memo(function LeadCard({
   onStatusChange,
   onDeleteClick,
   onViewDetails,
+  statusLabels,
 }: LeadCardProps) {
   return (
     <motion.div
@@ -233,7 +239,7 @@ const LeadCard = memo(function LeadCard({
               STATUS_PILL[lead.status],
             )}
           >
-            {LEAD_STATUS_LABEL[lead.status]}
+            {statusLabels[lead.status]}
           </span>
           {saving && (
             <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label="Saving" />
@@ -310,7 +316,7 @@ const LeadCard = memo(function LeadCard({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="backdrop-blur-xl">
-              {statusSelectItems(lead.status)}
+              {statusSelectItems(lead.status, statusLabels)}
             </SelectContent>
           </Select>
 
@@ -331,7 +337,20 @@ const LeadCard = memo(function LeadCard({
 
 LeadCard.displayName = "LeadCard";
 
-export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
+export function LeadsTable({
+  initialLeads,
+  customStatusLabels,
+  businessType,
+}: {
+  initialLeads: LeadRow[];
+  customStatusLabels?: unknown;
+  businessType?: string | null;
+}) {
+  const statusLabels = useMemo(
+    () => resolveAllStatusLabels(customStatusLabels, businessType),
+    [customStatusLabels, businessType]
+  );
+
   const [leads, setLeads] = useState(initialLeads);
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -561,7 +580,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       : "bg-background/50 text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
                   )}
                 >
-                  <span>{LEAD_STATUS_LABEL[status]}</span>
+                  <span>{statusLabels[status]}</span>
                   <span className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors duration-200",
                     isSelected
@@ -648,6 +667,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                 onStatusChange={onStatusChange}
                 onDeleteClick={onDeleteClick}
                 onViewDetails={setSelectedLead}
+                statusLabels={statusLabels}
               />
             ))
           )}
@@ -717,7 +737,7 @@ export function LeadsTable({ initialLeads }: { initialLeads: LeadRow[] }) {
                       STATUS_PILL[selectedLead.status]
                     )}
                   >
-                    {LEAD_STATUS_LABEL[selectedLead.status]}
+                    {statusLabels[selectedLead.status]}
                   </span>
                   <Button
                     variant="outline"

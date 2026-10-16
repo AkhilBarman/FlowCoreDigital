@@ -71,6 +71,9 @@
    - Constraints: `@@unique([organizationId, reportDate])`.
 6. **`EmailIntegration`**: Outbound email configuration for the workspace.
    - Fields: `id`, `organizationId` (unique), `provider` (`gmail`, `smtp`, `microsoft`), `email`, `accessToken`, `refreshToken`, `tokenExpiresAt`, `smtpHost`, `smtpPort`, `smtpSecure`, `smtpUser`, `encryptedPassword`, `passwordIv`, `passwordTag`, `lastVerifiedAt`.
+7. **`EmailTemplate`**: Custom tenant email copy for welcome and automated follow-up outreach.
+   - Fields: `id`, `organizationId`, `type` (`WELCOME`, `FOLLOWUP_DAY_1`, `FOLLOWUP_DAY_3`), `subject`, `body`, `createdAt`, `updatedAt`.
+   - Constraints: `@@unique([organizationId, type])`.
 
 ### Enums
 - `UserRole`: `SUPER_ADMIN`, `CLIENT`
@@ -80,6 +83,7 @@
 - `BusinessType`: `Gym`, `Fitness_Studio`, `General`
 - `SubscriptionPlan`: `GROWTH`
 - `SubscriptionStatus`: `TRIAL`, `ACTIVE`, `PAST_DUE`, `SUSPENDED`, `EXPIRED`
+- `TemplateType`: `WELCOME`, `FOLLOWUP_DAY_1`, `FOLLOWUP_DAY_3`
 
 ---
 
@@ -94,6 +98,10 @@
 - `GET, PATCH, DELETE /api/leads/[id]`: Retrieve single lead, update details/status, or delete.
 - `PATCH /api/leads/[id]/followup`: Update follow-up status or schedule next outreach.
 - `GET /api/followup/pending`: Retrieve pending follow-up tasks due for automation.
+
+### Organization & Multi-Tenant Settings
+- `GET, PUT /api/organization/settings/status-labels`: Retrieve and update tenant-specific pipeline status tags.
+- `GET, PUT /api/organization/settings/templates`: Retrieve and update custom email templates with AI assistant prefill.
 
 ### Email Integration & OAuth
 - `POST /api/email-integration/detect`: Auto-detect SMTP host and settings from email domain.
@@ -131,6 +139,8 @@
 
 - `email-engine.ts`: Master dispatch engine (`dispatchOrganizationEmail`) routing between Gmail, Microsoft Graph, and SMTP.
 - `email-crypto.ts`: AES-256-GCM symmetric encryption for passwords and tokens at rest.
+- `custom-labels.ts`: Multi-tenant pipeline status tag parsing and display label resolution.
+- `template-service.ts`: Variable interpolation, AI copywriting prompt generator, and LLM output parser.
 - `smtp-ssrf-guard.ts`: Network security guard blocking private IPv4, metadata IPs, and IPv6 loopback.
 - `smtp-client.ts`: Nodemailer client wrapper with structured error handling.
 - `email-providers.ts`: Known email provider discovery and pre-verified SMTP settings.

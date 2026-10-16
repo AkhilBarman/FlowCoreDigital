@@ -6,6 +6,7 @@ import {
   generateDay1Followup,
   generateDay3Followup,
 } from "@/config/emailTemplates";
+import { renderCustomTemplate } from "@/lib/template-service";
 
 export interface FollowupProcessingDetail {
   leadId: string;
@@ -63,6 +64,7 @@ export async function processDueFollowUps(): Promise<ProcessFollowupsResult> {
       organization: {
         include: {
           emailIntegration: true,
+          emailTemplates: true,
         },
       },
     },
@@ -111,17 +113,25 @@ export async function processDueFollowUps(): Promise<ProcessFollowupsResult> {
 
     try {
       const context = getTemplateContextForLead(lead);
+      const customTemplates = org.emailTemplates || [];
+      const customDay1 = customTemplates.find((t) => t.type === "FOLLOWUP_DAY_1");
+      const customDay3 = customTemplates.find((t) => t.type === "FOLLOWUP_DAY_3");
+
       let subject = "";
       let bodyHtml = "";
       let bodyText = "";
 
       if (lead.followUpStage === 0) {
-        const template = generateDay1Followup(context);
+        const template = customDay1
+          ? renderCustomTemplate(customDay1, context)
+          : generateDay1Followup(context);
         subject = template.subject;
         bodyHtml = template.html;
         bodyText = template.text;
       } else if (lead.followUpStage === 1) {
-        const template = generateDay3Followup(context);
+        const template = customDay3
+          ? renderCustomTemplate(customDay3, context)
+          : generateDay3Followup(context);
         subject = template.subject;
         bodyHtml = template.html;
         bodyText = template.text;
