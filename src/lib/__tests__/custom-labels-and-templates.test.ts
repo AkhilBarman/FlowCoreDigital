@@ -137,6 +137,29 @@ Hi {{lead_name}}, just wanted to follow up one last time regarding {{service}} a
     console.log("✓ parseAIGeneratedTemplates successfully parses all 3 templates from AI output");
   }
 
+  // 5b. parseAIGeneratedTemplates - single email pasted without delimiters
+  {
+    const singlePastedText = `SUBJECT: Welcome to {{business_name}} - Your Fitness Journey Starts Here
+BODY:
+Hi {{lead_name}},
+
+Thank you for your interest in {{business_name}}! We're excited to help you take the next step toward your fitness goals.
+
+Whether you're looking to build muscle, lose weight, improve your fitness, or work with a personal trainer, our team is here to help you find the right approach for your needs.
+
+Best regards,
+The Team at {{business_name}}`;
+
+    const parsed = parseAIGeneratedTemplates(singlePastedText, "WELCOME");
+    assert.ok(parsed.welcome, "Should successfully parse single email without delimiters");
+    assert.strictEqual(
+      parsed.welcome?.subject,
+      "Welcome to {{business_name}} - Your Fitness Journey Starts Here"
+    );
+    assert.ok(parsed.welcome?.body.includes("Thank you for your interest"));
+    console.log("✓ parseAIGeneratedTemplates successfully parses single email without delimiters");
+  }
+
   // 6. renderCustomTemplate
   {
     const output = renderCustomTemplate(

@@ -105,7 +105,7 @@ export function EmailTemplatesManager({
       return;
     }
 
-    const parsed = parseAIGeneratedTemplates(aiRawInput);
+    const parsed = parseAIGeneratedTemplates(aiRawInput, activeTab);
     let count = 0;
 
     setTemplates((prev) => {
@@ -132,16 +132,6 @@ export function EmailTemplatesManager({
     } else {
       toast.warning("Could not auto-detect template blocks. Please ensure the response includes the delimited sections.");
     }
-  };
-
-  const handleInsertVariable = (variable: string) => {
-    setTemplates((prev) => ({
-      ...prev,
-      [activeTab]: {
-        ...prev[activeTab],
-        body: prev[activeTab].body + ` ${variable}`,
-      },
-    }));
   };
 
   const handleSave = async () => {
@@ -371,27 +361,6 @@ export function EmailTemplatesManager({
           >
             <Layers className="size-3.5" /> 3. Day 3 Follow-Up (3 days)
           </button>
-        </div>
-
-        {/* Dynamic Variable Chips */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-muted-foreground mr-1">Insert variables:</span>
-          {[
-            { tag: "{{lead_name}}", label: "Lead Name" },
-            { tag: "{{service}}", label: "Service / Program" },
-            { tag: "{{business_name}}", label: "Business Name" },
-          ].map((item) => (
-            <button
-              key={item.tag}
-              type="button"
-              onClick={() => handleInsertVariable(item.tag)}
-              className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/30 px-2 py-0.5 text-[11px] font-mono text-foreground hover:bg-muted/70 hover:border-primary/50 transition-colors cursor-pointer"
-              title={`Click to append ${item.tag}`}
-            >
-              <span>{item.tag}</span>
-              <span className="text-[10px] text-muted-foreground">({item.label})</span>
-            </button>
-          ))}
         </div>
 
         {/* Editor or Preview */}

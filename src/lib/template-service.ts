@@ -115,7 +115,10 @@ BODY:
  * Robust parser that extracts WELCOME, DAY 1, and DAY 3 templates from the LLM's response.
  * Handles delimiters (---START_WELCOME---), markdown headings (### Welcome Email), or JSON blocks.
  */
-export function parseAIGeneratedTemplates(rawText: string): ParsedTemplateSet {
+export function parseAIGeneratedTemplates(
+  rawText: string,
+  preferredTab?: "WELCOME" | "FOLLOWUP_DAY_1" | "FOLLOWUP_DAY_3"
+): ParsedTemplateSet {
   if (!rawText || typeof rawText !== "string") {
     return {};
   }
@@ -138,25 +141,50 @@ export function parseAIGeneratedTemplates(rawText: string): ParsedTemplateSet {
     result.day3 = parseSubjectAndBodyBlock(day3Match[1]);
   }
 
-  // Strategy 2: If delimiters weren't used, check for Markdown headers
+  // Strategy 2: If delimiters weren't used, check for Markdown headers or numbered emails
   if (!result.welcome) {
-    const mdWelcome = rawText.match(/(?:#+\s*Welcome\s*Email|1\.\s*Welcome\s*Email)([\s\S]*?)(?=(?:#+\s*(?:Day\s*1|Follow-?Up)|2\.\s*(?:Day\s*1|Follow-?Up)|$))/i);
+    const mdWelcome = rawText.match(/(?:#+\s*Welcome\s*Email|1\.\s*Welcome\s*Email|Email\s*1\s*[:\-]|Welcome\s*Email\s*[:\-])([\s\S]*?)(?=(?:#+\s*(?:Day\s*1|Follow-?Up)|2\.\s*(?:Day\s*1|Follow-?Up)|Email\s*2\s*[:\-]|Follow-?up\s*1\s*[:\-]|$))/i);
     if (mdWelcome && mdWelcome[1]) {
       result.welcome = parseSubjectAndBodyBlock(mdWelcome[1]);
     }
   }
 
   if (!result.day1) {
-    const mdDay1 = rawText.match(/(?:#+\s*(?:Day\s*1|Follow-?Up\s*1)|2\.\s*(?:Day\s*1|Follow-?Up\s*1))([\s\S]*?)(?=(?:#+\s*(?:Day\s*3|Follow-?Up\s*2)|3\.\s*(?:Day\s*3|Follow-?Up\s*2)|$))/i);
+    const mdDay1 = rawText.match(/(?:#+\s*(?:Day\s*1|Follow-?Up\s*1)|2\.\s*(?:Day\s*1|Follow-?Up\s*1)|Email\s*2\s*[:\-]|Follow-?up\s*(?:Email\s*)?1\s*[:\-])([\s\S]*?)(?=(?:#+\s*(?:Day\s*3|Follow-?Up\s*2)|3\.\s*(?:Day\s*3|Follow-?Up\s*2)|Email\s*3\s*[:\-]|Follow-?up\s*2\s*[:\-]|$))/i);
     if (mdDay1 && mdDay1[1]) {
       result.day1 = parseSubjectAndBodyBlock(mdDay1[1]);
     }
   }
 
   if (!result.day3) {
-    const mdDay3 = rawText.match(/(?:#+\s*(?:Day\s*3|Follow-?Up\s*2)|3\.\s*(?:Day\s*3|Follow-?Up\s*2))([\s\S]*?)$/i);
+    const mdDay3 = rawText.match(/(?:#+\s*(?:Day\s*3|Follow-?Up\s*2)|3\.\s*(?:Day\s*3|Follow-?Up\s*2)|Email\s*3\s*[:\-]|Follow-?up\s*(?:Email\s*)?2\s*[:\-])([\s\S]*?)$/i);
     if (mdDay3 && mdDay3[1]) {
       result.day3 = parseSubjectAndBodyBlock(mdDay3[1]);
+    }
+  }
+
+  // Strategy 3: Check for multiple SUBJECT: occurrences in the text
+  if (!result.welcome && !result.day1 && !result.day3) {
+    const subjectMatches = [...rawText.matchAll(/(?:^|\n)(?:SUBJECT|Subject):\s*([\s\S]+?)(?=(?:\r?\n(?:SUBJECT|Subject):)|$)/gi)];
+    if (subjectMatches.length >= 2) {
+      if (subjectMatches[0]) result.welcome = parseSubjectAndBodyBlock(subjectMatches[0][0]);
+      if (subjectMatches[1]) result.day1 = parseSubjectAndBodyBlock(subjectMatches[1][0]);
+      if (subjectMatches[2]) result.day3 = parseSubjectAndBodyBlock(subjectMatches[2][0]);
+    }
+  }
+
+  // Strategy 4: If single email is pasted (as in SUBJECT: ... BODY: ...), populate active tab or welcome
+  if (!result.welcome && !result.day1 && !result.day3) {
+    const parsedSingle = parseSubjectAndBodyBlock(rawText);
+    if (parsedSingle.body && parsedSingle.body.length > 5) {
+      const lower = rawText.toLowerCase();
+      if (preferredTab === "FOLLOWUP_DAY_1" || (!preferredTab && (lower.includes("day 1") || lower.includes("follow-up 1")))) {
+        result.day1 = parsedSingle;
+      } else if (preferredTab === "FOLLOWUP_DAY_3" || (!preferredTab && (lower.includes("day 3") || lower.includes("follow-up 2")))) {
+        result.day3 = parsedSingle;
+      } else {
+        result.welcome = parsedSingle;
+      }
     }
   }
 
