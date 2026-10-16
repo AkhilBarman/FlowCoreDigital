@@ -24,7 +24,9 @@ export function normalizeInboundLeadFields(payload: InboundLeadPayload) {
     phone,
     email,
     serviceInterested: payload.service.trim(),
-    source: payload.source.trim(),
+    source: (payload.source || "Website Form").trim(),
+    notes: payload.notes?.trim() || null,
+    customFields: payload.customFields || {},
   };
 }
 

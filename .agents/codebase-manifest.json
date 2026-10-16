@@ -1,5 +1,5 @@
 {
-  "scannedAt": "2026-10-16T18:16:01.627Z",
+  "scannedAt": "2026-10-16T19:13:37.437Z",
   "prisma": {
     "models": [
       "Organization",
@@ -147,6 +147,7 @@
       "route": "/api/intake",
       "filePath": "src/app/api/intake/route.ts",
       "methods": [
+        "GET",
         "POST",
         "OPTIONS"
       ]
@@ -214,6 +215,14 @@
       "filePath": "src/app/api/oauth/microsoft/disconnect/route.ts",
       "methods": [
         "POST"
+      ]
+    },
+    {
+      "route": "/api/organization/settings/form-config",
+      "filePath": "src/app/api/organization/settings/form-config/route.ts",
+      "methods": [
+        "GET",
+        "PUT"
       ]
     },
     {
@@ -291,6 +300,10 @@
     {
       "name": "followup-processor",
       "fileName": "followup-processor.ts"
+    },
+    {
+      "name": "form-config",
+      "fileName": "form-config.ts"
     },
     {
       "name": "inbound-lead",

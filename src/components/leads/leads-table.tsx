@@ -831,6 +831,38 @@ export function LeadsTable({
                         <span className="truncate">{selectedLead.serviceInterested}</span>
                       </div>
                     </div>
+
+                    {/* Special Notes */}
+                    {Boolean(selectedLead.notes) && (
+                      <div className="space-y-1 pt-2 border-t border-border/40">
+                        <div className="text-[11px] text-muted-foreground font-medium">Special Requests / Notes</div>
+                        <p className="text-xs text-foreground bg-background/50 rounded-lg p-2.5 border border-border/50 whitespace-pre-wrap leading-relaxed">
+                          {selectedLead.notes}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Custom Fields */}
+                    {selectedLead.customFields &&
+                      typeof selectedLead.customFields === "object" &&
+                      Object.keys(selectedLead.customFields as object).length > 0 && (
+                        <div className="space-y-2 pt-2 border-t border-border/40">
+                          <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider">
+                            Custom Form Responses
+                          </div>
+                          <div className="space-y-1.5">
+                            {Object.entries(selectedLead.customFields as Record<string, unknown>).map(
+                              ([key, val]) =>
+                                key !== "notes" && val ? (
+                                  <div key={key} className="flex justify-between text-xs gap-2">
+                                    <span className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}:</span>
+                                    <span className="font-semibold text-foreground text-right">{String(val)}</span>
+                                  </div>
+                                ) : null
+                            )}
+                          </div>
+                        </div>
+                      )}
                   </div>
 
                   <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-3 shadow-2xs">

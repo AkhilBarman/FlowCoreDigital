@@ -37,6 +37,8 @@ export async function LeadsContent() {
         email: true,
         serviceInterested: true,
         source: true,
+        notes: true,
+        customFields: true,
         status: true,
         joined: true,
         lastFollowUpAt: true,

@@ -16,6 +16,8 @@ const leadRowSelect = {
   email: true,
   serviceInterested: true,
   source: true,
+  notes: true,
+  customFields: true,
   status: true,
   joined: true,
   lastFollowUpAt: true,
@@ -33,6 +35,8 @@ export type NewLeadInput = {
   email?: string | null;
   serviceInterested: string;
   source: string;
+  notes?: string | null;
+  customFields?: Record<string, unknown> | null;
   status?: LeadStatus;
   joined?: boolean;
 };
@@ -62,6 +66,8 @@ export async function createLeadPipeline(input: NewLeadInput) {
         email: input.email,
         serviceInterested: input.serviceInterested,
         source: input.source,
+        notes: input.notes ?? null,
+        customFields: (input.customFields ?? {}) as object,
         status,
         joined,
         automationActive,

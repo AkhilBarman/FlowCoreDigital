@@ -58,12 +58,12 @@
 
 ### Models
 1. **`Organization`**: Workspace root representing a client business (gym, fitness studio).
-   - Fields: `id`, `name`, `slug` (unique), `webhookSecret`, `ownerEmail`, `allowedEmails`, `businessType`, `subscriptionPlan`, `subscriptionStatus`, `subscriptionStartedAt`, `subscriptionExpiresAt`, `paymentDueAt`, `pastDueSince`, `suspendedAt`.
-   - Relations: `users`, `leads`, `reports`, `emailIntegration`.
+   - Fields: `id`, `name`, `slug` (unique), `webhookSecret`, `ownerEmail`, `allowedEmails`, `businessType`, `subscriptionPlan`, `subscriptionStatus`, `subscriptionStartedAt`, `subscriptionExpiresAt`, `paymentDueAt`, `pastDueSince`, `suspendedAt`, `customStatusLabels`, `formConfig`.
+   - Relations: `users`, `leads`, `reports`, `emailIntegration`, `emailTemplates`.
 2. **`User`**: User entity synced from Clerk identity.
    - Fields: `id`, `clerkUserId` (unique), `email`, `name`, `role` (`SUPER_ADMIN` | `CLIENT`), `organizationId`, `organizationRole` (`OWNER` | `MEMBER`).
 3. **`Lead`**: CRM sales lead captured via embed script or webhooks.
-   - Fields: `id`, `organizationId`, `name`, `phone`, `email`, `serviceInterested`, `source`, `status` (`NEW_LEAD`, `CONTACTED`, `JOINED`, `NOT_INTERESTED`, `FOLLOW_UP_PENDING`), `joined`, `followUpStage`, `followups`.
+   - Fields: `id`, `organizationId`, `name`, `phone`, `email`, `serviceInterested`, `source`, `notes`, `customFields`, `status` (`NEW_LEAD`, `CONTACTED`, `JOINED`, `NOT_INTERESTED`, `FOLLOW_UP_PENDING`), `joined`, `followUpStage`, `followups`.
 4. **`FollowUp`**: Automated or manual follow-up schedule item.
    - Fields: `id`, `leadId`, `sequenceDay`, `dueAt`, `status` (`PENDING`, `COMPLETED`, `CANCELLED`), `cancelledReason`.
 5. **`Report`**: Daily aggregated snapshot metrics.
@@ -102,6 +102,7 @@
 ### Organization & Multi-Tenant Settings
 - `GET, PUT /api/organization/settings/status-labels`: Retrieve and update tenant-specific pipeline status tags.
 - `GET, PUT /api/organization/settings/templates`: Retrieve and update custom email templates with AI assistant prefill.
+- `GET, PUT /api/organization/settings/form-config`: Retrieve and update tenant website enquiry form configuration, custom fields, services, and styling.
 
 ### Email Integration & OAuth
 - `POST /api/email-integration/detect`: Auto-detect SMTP host and settings from email domain.
@@ -140,6 +141,7 @@
 - `email-engine.ts`: Master dispatch engine (`dispatchOrganizationEmail`) routing between Gmail, Microsoft Graph, and SMTP.
 - `email-crypto.ts`: AES-256-GCM symmetric encryption for passwords and tokens at rest.
 - `custom-labels.ts`: Multi-tenant pipeline status tag parsing and display label resolution.
+- `form-config.ts`: Website form builder configuration parser, defaults generator, and live embed snippet builder.
 - `template-service.ts`: Variable interpolation, AI copywriting prompt generator, and LLM output parser.
 - `smtp-ssrf-guard.ts`: Network security guard blocking private IPv4, metadata IPs, and IPv6 loopback.
 - `smtp-client.ts`: Nodemailer client wrapper with structured error handling.

@@ -51,6 +51,7 @@ export async function runBrandingEmailThemeTests() {
     pastDueSince: null,
     suspendedAt: null,
     customStatusLabels: null,
+    formConfig: null,
     onboardingNotes: JSON.stringify({
       branding: {
         primaryColor: "#0284c7",
@@ -70,6 +71,8 @@ export async function runBrandingEmailThemeTests() {
     serviceInterested: "Personal Training",
     source: "Website Enquiry Form",
     status: "NEW_LEAD",
+    notes: null,
+    customFields: {},
     joined: false,
     lastFollowUpAt: null,
     followUpStage: 0,

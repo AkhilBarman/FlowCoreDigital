@@ -5,7 +5,6 @@ import {
   Mail,
   Sparkles,
   ExternalLink,
-  Copy,
   Check,
   Save,
   Eye,
@@ -50,7 +49,6 @@ export function EmailTemplatesManager({
   aiPrompt,
 }: EmailTemplatesManagerProps) {
   const [activeTab, setActiveTab] = useState<TabType>("WELCOME");
-  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [showImportBox, setShowImportBox] = useState(false);
   const [aiRawInput, setAiRawInput] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -81,13 +79,6 @@ export function EmailTemplatesManager({
         `Hi {{lead_name}},\n\nI know life gets busy, but I wanted to make sure you didn't miss out on exploring {{service}} at {{business_name}}.\n\nReply to this email if you'd like to reserve your spot!`,
     },
   });
-
-  const handleCopyPrompt = () => {
-    void navigator.clipboard.writeText(aiPrompt);
-    setCopiedPrompt(true);
-    toast.success("AI copywriting prompt copied to clipboard!");
-    setTimeout(() => setCopiedPrompt(false), 2000);
-  };
 
   const handleOpenChatGPT = () => {
     const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(aiPrompt)}`;
@@ -258,26 +249,6 @@ export function EmailTemplatesManager({
             >
               <ExternalLink className="size-3.5" />
               Open in Claude
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleCopyPrompt}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm"
-            >
-              {copiedPrompt ? (
-                <>
-                  <Check className="size-3.5 text-emerald-500" />
-                  <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3.5" />
-                  <span>Copy AI Prompt</span>
-                </>
-              )}
             </Button>
           </div>
         </div>

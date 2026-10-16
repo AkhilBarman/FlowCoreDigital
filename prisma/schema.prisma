@@ -67,6 +67,7 @@ model Organization {
   pastDueSince           DateTime?
   suspendedAt            DateTime?
   customStatusLabels Json?              @default("{}")
+  formConfig         Json?              @default("{}")
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   users              User[]
@@ -100,6 +101,8 @@ model Lead {
   email             String?
   serviceInterested String
   source            String
+  notes             String?
+  customFields      Json?        @default("{}")
   status            LeadStatus   @default(NEW_LEAD)
   joined            Boolean      @default(false)
   followUpStage     Int          @default(0)

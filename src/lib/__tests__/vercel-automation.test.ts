@@ -26,6 +26,7 @@ export async function runVercelAutomationTests() {
     pastDueSince: null,
     suspendedAt: null,
     customStatusLabels: null,
+    formConfig: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -39,6 +40,8 @@ export async function runVercelAutomationTests() {
     serviceInterested: "Strength Training",
     source: "Website Enquiry Form",
     status: "NEW_LEAD",
+    notes: null,
+    customFields: {},
     joined: false,
     followUpStage: 0,
     lastFollowUpAt: null,

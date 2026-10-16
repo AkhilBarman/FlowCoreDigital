@@ -7,11 +7,44 @@ import { prisma } from "@/lib/prisma";
 import { publicIntakeSchema } from "@/lib/validations";
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from "@/lib/security";
 
+import { parseFormConfig } from "@/lib/form-config";
+
 export const runtime = "nodejs";
 
 /** Browser CORS preflight (required before cross-origin POST with JSON body). */
 export function OPTIONS() {
   return corsPreflightResponse();
+}
+
+/** Public form configuration lookup by organizationSlug */
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const slug = url.searchParams.get("slug") || url.searchParams.get("organizationSlug");
+  if (!slug) {
+    return corsJsonResponse({ error: "Missing 'slug' query parameter" }, { status: 400 });
+  }
+
+  const org = await prisma.organization.findUnique({
+    where: { slug: slug.trim() },
+    select: {
+      name: true,
+      slug: true,
+      businessType: true,
+      formConfig: true,
+    },
+  });
+
+  if (!org) {
+    return corsJsonResponse({ error: "Organization not found" }, { status: 404 });
+  }
+
+  const config = parseFormConfig(org.formConfig, org.businessType);
+
+  return corsJsonResponse({
+    organizationName: org.name,
+    organizationSlug: org.slug,
+    config,
+  });
 }
 
 /** Public lead intake — organizationSlug + lead fields in JSON body (no webhook secret). */

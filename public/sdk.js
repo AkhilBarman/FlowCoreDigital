@@ -62,6 +62,8 @@
           "Weight Loss / Conditioning",
           "Group Classes"
         ],
+        customFields: options.customFields || [],
+        primaryColor: options.primaryColor || null,
         showServices: options.showServices !== false,
         source: options.source || "Website Enquiry Form",
         autoRender: options.autoRender !== false,
@@ -269,6 +271,42 @@
         ].join("\n");
       }
 
+      var customFieldsHtml = "";
+      if (config.customFields && Array.isArray(config.customFields)) {
+        customFieldsHtml = config.customFields.map(function (field) {
+          var reqAttr = field.required ? " required" : "";
+          var reqMark = field.required ? " *" : "";
+          var fieldId = formId + "-cf-" + field.id;
+
+          if (field.type === "textarea") {
+            return [
+              '<div class="flowcore-field-group">',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
+              '  <textarea class="flowcore-input" id="' + fieldId + '" name="' + field.id + '" rows="3" placeholder="' + (field.placeholder || '') + '"' + reqAttr + ' style="resize: vertical; min-height: 70px;"></textarea>',
+              '</div>'
+            ].join("\n");
+          } else if (field.type === "select" && field.options && field.options.length > 0) {
+            return [
+              '<div class="flowcore-field-group">',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
+              '  <select class="flowcore-select" id="' + fieldId + '" name="' + field.id + '"' + reqAttr + '>',
+              field.options.map(function (opt) {
+                return '    <option value="' + opt + '">' + opt + '</option>';
+              }).join("\n"),
+              '  </select>',
+              '</div>'
+            ].join("\n");
+          } else {
+            return [
+              '<div class="flowcore-field-group">',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
+              '  <input type="' + (field.type === 'date' ? 'date' : 'text') + '" class="flowcore-input" id="' + fieldId + '" name="' + field.id + '" placeholder="' + (field.placeholder || '') + '"' + reqAttr + ' />',
+              '</div>'
+            ].join("\n");
+          }
+        }).join("\n");
+      }
+
       var formHtml = [
         '<div class="flowcore-form-container">',
         (config.title ? [
@@ -294,6 +332,7 @@
         '      </div>',
         '    </div>',
         serviceOptionsHtml,
+        customFieldsHtml,
         '    <button type="submit" id="' + formId + '-submit" class="flowcore-submit-btn">',
         '      <span>' + config.buttonText + '</span>',
         '    </button>',
@@ -313,9 +352,13 @@
       var feedbackElement = document.getElementById(formId + "-feedback");
       var submitButton = document.getElementById(formId + "-submit");
 
-      var detectedTheme = FlowCore._extractWebsiteTheme();
-      if (detectedTheme && detectedTheme.primaryColor) {
-        submitButton.style.backgroundColor = detectedTheme.primaryColor;
+      if (config.primaryColor) {
+        submitButton.style.backgroundColor = config.primaryColor;
+      } else {
+        var detectedTheme = FlowCore._extractWebsiteTheme();
+        if (detectedTheme && detectedTheme.primaryColor) {
+          submitButton.style.backgroundColor = detectedTheme.primaryColor;
+        }
       }
 
       formElement.addEventListener("submit", function (e) {
@@ -344,6 +387,28 @@
           return;
         }
 
+        // Collect custom fields
+        var customFieldsData = {};
+        var extractedNotes = "";
+        if (config.customFields && Array.isArray(config.customFields)) {
+          for (var i = 0; i < config.customFields.length; i++) {
+            var cf = config.customFields[i];
+            var cfInput = document.getElementById(formId + "-cf-" + cf.id);
+            var cfVal = cfInput ? (cfInput.value || "").trim() : "";
+            if (cf.required && !cfVal) {
+              FlowCore._showFeedback(feedbackElement, "Please fill in " + (cf.label || cf.id) + ".", "error");
+              if (cfInput) cfInput.focus();
+              return;
+            }
+            if (cfVal) {
+              customFieldsData[cf.id] = cfVal;
+              if (cf.id === "notes" || cf.type === "textarea") {
+                extractedNotes = cfVal;
+              }
+            }
+          }
+        }
+
         // Prepare lead payload with extracted website CSS & theme
         var payload = {
           organizationSlug: config.organizationSlug,
@@ -351,6 +416,8 @@
           phone: phoneVal || undefined,
           email: emailVal || undefined,
           service: serviceVal,
+          notes: extractedNotes || undefined,
+          customFields: Object.keys(customFieldsData).length > 0 ? customFieldsData : undefined,
           source: config.source,
           branding: FlowCore._extractWebsiteTheme()
         };

@@ -136,6 +136,7 @@ async function SettingsContent({
         slug: true,
         businessType: true,
         customStatusLabels: true,
+        formConfig: true,
         subscriptionPlan: true,
         subscriptionStatus: true,
         subscriptionStartedAt: true,
@@ -280,7 +281,11 @@ async function SettingsContent({
 
       {/* Website Integration */}
       <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
-        <WebsiteIntegration slug={org?.slug ?? null} />
+        <WebsiteIntegration
+          slug={org?.slug ?? null}
+          initialConfig={org?.formConfig}
+          businessType={org?.businessType}
+        />
       </div>
     </div>
   );

@@ -709,6 +709,19 @@
           </select>
         </div>
 
+        <!-- Custom Field / Special Requests -->
+        <div class="form-field">
+          <label class="field-label" for="lead-notes" id="label-notes">Special Requests / Notes (Custom Field)</label>
+          <textarea
+            id="lead-notes"
+            name="notes"
+            class="field-input"
+            rows="2"
+            placeholder="e.g. Preferred appointment time, stylist preference, or questions..."
+            style="resize: vertical; min-height: 60px;"
+          ></textarea>
+        </div>
+
         <!-- Submit Button -->
         <button type="submit" id="btn-submit" class="btn-submit">
           <span id="btn-submit-text">Book Appointment</span>
@@ -785,7 +798,8 @@
           name: "Sophia Loren",
           email: "sophia.loren@example.com",
           phone: "+1 (555) 382-9912",
-          service: "HydraFacial & Skin Glow"
+          service: "HydraFacial & Skin Glow",
+          notes: "Prefers evening appointment, consultation with senior aesthetician"
         },
         services: [
           "HydraFacial & Skin Glow",
@@ -824,7 +838,8 @@
           name: "Marcus Vance",
           email: "marcus.vance@example.com",
           phone: "+1 (555) 749-3310",
-          service: "Personal Training"
+          service: "Personal Training",
+          notes: "Looking for morning strength & conditioning assessment"
         },
         services: [
           "Personal Training",
@@ -950,6 +965,7 @@
       document.getElementById("lead-name").value = org.sampleLead.name;
       document.getElementById("lead-email").value = org.sampleLead.email;
       document.getElementById("lead-phone").value = org.sampleLead.phone;
+      document.getElementById("lead-notes").value = org.sampleLead.notes || "";
 
       const serviceSelect = document.getElementById("lead-service");
       if (serviceSelect) {
@@ -972,6 +988,7 @@
       const email = document.getElementById("lead-email").value.trim();
       const phone = document.getElementById("lead-phone").value.trim();
       const service = document.getElementById("lead-service").value;
+      const notes = document.getElementById("lead-notes").value.trim();
 
       if (!name) {
         alertEl.innerText = "Please enter your full name.";
@@ -1001,6 +1018,8 @@
         email: email || undefined,
         phone: phone || undefined,
         service: service,
+        notes: notes || undefined,
+        customFields: notes ? { special_requests: notes } : undefined,
         source: `Localhost Multi-Tenant Sandbox (${ORGANIZATIONS[activeOrgKey].name})`
       };
 

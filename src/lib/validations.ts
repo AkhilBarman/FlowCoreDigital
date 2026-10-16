@@ -15,6 +15,8 @@ export const inboundLeadSchema = z.object({
   ),
   service: z.string().min(1).max(200),
   source: z.string().min(1).max(200).default("Website Form"),
+  notes: z.string().max(3000).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
   branding: z
     .object({
       primaryColor: z.string().max(50).optional(),
