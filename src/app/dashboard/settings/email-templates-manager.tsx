@@ -106,26 +106,26 @@ export function EmailTemplatesManager({
     }
 
     const parsed = parseAIGeneratedTemplates(aiRawInput, activeTab);
-    let count = 0;
-
-    setTemplates((prev) => {
-      const next = { ...prev };
-      if (parsed.welcome && parsed.welcome.subject && parsed.welcome.body) {
-        next.WELCOME = { subject: parsed.welcome.subject, body: parsed.welcome.body };
-        count++;
-      }
-      if (parsed.day1 && parsed.day1.subject && parsed.day1.body) {
-        next.FOLLOWUP_DAY_1 = { subject: parsed.day1.subject, body: parsed.day1.body };
-        count++;
-      }
-      if (parsed.day3 && parsed.day3.subject && parsed.day3.body) {
-        next.FOLLOWUP_DAY_3 = { subject: parsed.day3.subject, body: parsed.day3.body };
-        count++;
-      }
-      return next;
-    });
+    const hasWelcome = Boolean(parsed.welcome?.subject && parsed.welcome?.body);
+    const hasDay1 = Boolean(parsed.day1?.subject && parsed.day1?.body);
+    const hasDay3 = Boolean(parsed.day3?.subject && parsed.day3?.body);
+    const count = (hasWelcome ? 1 : 0) + (hasDay1 ? 1 : 0) + (hasDay3 ? 1 : 0);
 
     if (count > 0) {
+      setTemplates((prev) => {
+        const next = { ...prev };
+        if (hasWelcome) {
+          next.WELCOME = { subject: parsed.welcome!.subject, body: parsed.welcome!.body };
+        }
+        if (hasDay1) {
+          next.FOLLOWUP_DAY_1 = { subject: parsed.day1!.subject, body: parsed.day1!.body };
+        }
+        if (hasDay3) {
+          next.FOLLOWUP_DAY_3 = { subject: parsed.day3!.subject, body: parsed.day3!.body };
+        }
+        return next;
+      });
+
       toast.success(`Successfully imported ${count} template${count > 1 ? "s" : ""} from AI! Review and click Save.`);
       setShowImportBox(false);
       setAiRawInput("");

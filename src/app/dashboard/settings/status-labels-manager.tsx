@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Tag, Save, RotateCcw, Check, Sparkles, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ export function StatusLabelsManager({
   initialLabels,
   businessType = "General",
 }: StatusLabelsManagerProps) {
+  const router = useRouter();
   const [labels, setLabels] = useState<Record<string, string>>({
     NEW_LEAD: initialLabels.NEW_LEAD || LEAD_STATUS_LABEL.NEW_LEAD,
     CONTACTED: initialLabels.CONTACTED || LEAD_STATUS_LABEL.CONTACTED,
@@ -61,6 +63,7 @@ export function StatusLabelsManager({
 
       setSavedSuccess(true);
       toast.success("Pipeline status tags updated successfully!");
+      router.refresh();
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Error saving status tags");

@@ -312,8 +312,8 @@ const LeadCard = memo(function LeadCard({
             disabled={saving}
             onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
           >
-            <SelectTrigger className="h-8.5 w-[130px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
-              <SelectValue />
+            <SelectTrigger className="h-8.5 min-w-[130px] w-auto max-w-[160px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+              <SelectValue>{statusLabels[lead.status]}</SelectValue>
             </SelectTrigger>
             <SelectContent className="backdrop-blur-xl">
               {statusSelectItems(lead.status, statusLabels)}
@@ -501,10 +501,10 @@ export function LeadsTable({
         </div>
         <p className="leading-relaxed text-muted-foreground">
           Update the status to move leads through your pipeline —{" "}
-          <span className="font-medium text-foreground">New Lead</span> and{" "}
-          <span className="font-medium text-foreground">Contacted</span> keep follow-ups running.{" "}
-          <span className="font-medium text-foreground">Joined</span> or{" "}
-          <span className="font-medium text-foreground">Not Interested</span> stops automation automatically.
+          <span className="font-medium text-foreground">{statusLabels.NEW_LEAD}</span> and{" "}
+          <span className="font-medium text-foreground">{statusLabels.CONTACTED}</span> keep follow-ups running.{" "}
+          <span className="font-medium text-foreground">{statusLabels.JOINED}</span> or{" "}
+          <span className="font-medium text-foreground">{statusLabels.NOT_INTERESTED}</span> stops automation automatically.
         </p>
       </div>
 
@@ -901,10 +901,10 @@ export function LeadsTable({
                           onValueChange={(value) => onStatusChange(selectedLead.id, value as LeadStatus)}
                         >
                           <SelectTrigger className="h-9 w-full border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
-                            <SelectValue />
+                            <SelectValue>{statusLabels[selectedLead.status]}</SelectValue>
                           </SelectTrigger>
                           <SelectContent className="backdrop-blur-xl">
-                            {statusSelectItems(selectedLead.status)}
+                            {statusSelectItems(selectedLead.status, statusLabels)}
                           </SelectContent>
                         </Select>
                         {savingIds.has(selectedLead.id) && (
