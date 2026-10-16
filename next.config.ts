@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/test-form",
+        destination: "/demo-embed.html",
+      },
+    ];
+  },
   async headers() {
     return [
       {

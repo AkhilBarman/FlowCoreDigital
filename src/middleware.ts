@@ -13,6 +13,8 @@ const isPublicRoute = createRouteMatcher([
   "/api/followup/pending",
   "/api/send-welcome-email",
   "/api/send-followup-email",
+  "/demo-embed.html",
+  "/test-form(.*)",
 ]);
 
 /** Allow local clock drift vs Clerk servers (ms). Default 5s is too small when OS time is behind. */

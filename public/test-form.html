@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowCore — Universal Multi-Tenant Testing Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Dynamic Theme Variables (Updated on Org Switch) */
+      --brand-primary: #f43f5e;
+      --brand-accent: #fb7185;
+      --brand-bg: #110914;
+      --brand-surface: #1a0f20;
+      --brand-surface-card: #22152b;
+      --brand-border: rgba(255, 255, 255, 0.1);
+      --brand-text: #fdf2f8;
+      --brand-muted: #d8b4e2;
+      --brand-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --brand-glow: rgba(244, 63, 94, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--brand-font);
+      background-color: var(--brand-bg);
+      color: var(--brand-text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Top Sticky Testing Sandbox Bar */
+    .sandbox-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 12, 22, 0.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.65rem 1.25rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .sandbox-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .sandbox-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+    }
+
+    .sandbox-url-badge {
+      font-size: 0.72rem;
+      font-family: monospace;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.35rem;
+      color: #cbd5e1;
+    }
+
+    .sandbox-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.25rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sandbox-pill {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .sandbox-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .sandbox-pill.active {
+      background: var(--brand-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--brand-glow);
+    }
+
+    .sandbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sandbox-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .sandbox-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    /* Client Website Nav Header */
+    header {
+      border-bottom: 1px solid var(--brand-border);
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.15rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .brand span {
+      color: var(--brand-primary);
+      transition: color 0.3s ease;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.75rem;
+      list-style: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--brand-muted);
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.95rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      color: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      color: var(--brand-muted);
+      transition: all 0.3s ease;
+    }
+
+    /* Enquiry Embed Section */
+    .enquiry-section {
+      max-width: 760px;
+      margin: 1.5rem auto 3.5rem;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    .enquiry-card {
+      background: var(--brand-surface-card);
+      border: 1px solid var(--brand-border);
+      border-radius: 1.5rem;
+      padding: 2.25rem 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 35px var(--brand-glow);
+      position: relative;
+      transition: all 0.35s ease;
+    }
+
+    /* In-Form Switcher Field Container */
+    .in-form-switcher-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--brand-border);
+      border-radius: 1rem;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .in-form-switcher-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .switcher-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--brand-accent);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .slug-badge {
+      font-size: 0.72rem;
+      font-family: monospace;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--brand-border);
+      color: #f1f5f9;
+    }
+
+    .org-select-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-radius: 0.65rem;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .org-select-input:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px var(--brand-glow);
+    }
+
+    .org-select-input option {
+      background: #1e1526;
+      color: #ffffff;
+    }
+
+    /* Form Fields */
+    .flowcore-form-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .flowcore-form-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    .flowcore-form-subtitle {
+      font-size: 0.92rem;
+      color: var(--brand-muted);
+      line-height: 1.45;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      text-align: left;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+
+    .field-input, .field-select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 0.65rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px var(--brand-glow);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .field-select option {
+      background: #181122;
+      color: #ffffff;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 540px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .btn-submit {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--brand-primary);
+      border: none;
+      border-radius: 0.65rem;
+      padding: 0.85rem 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px var(--brand-glow);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-quick-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: var(--brand-muted);
+    }
+
+    .quick-link {
+      color: var(--brand-accent);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .quick-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Live Intake Inspector Result Box */
+    .inspector-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .inspector-box.visible {
+      display: block;
+    }
+
+    .inspector-header {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .inspector-meta {
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      margin-bottom: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .inspector-code {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      margin-bottom: 0.85rem;
+      overflow-x: auto;
+    }
+
+    /* Alert Boxes */
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 0.6rem;
+      font-size: 0.88rem;
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    .alert.visible {
+      display: block;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--brand-border);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--brand-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================== -->
+  <!-- 🎛️ TOP LOCALHOST MULTI-TENANT SANDBOX CONTROL BAR -->
+  <!-- ======================================================== -->
+  <div class="sandbox-bar">
+    <div class="sandbox-inner">
+      <div class="sandbox-brand">
+        <span>⚡ FlowCore Sandbox</span>
+        <span class="sandbox-url-badge">localhost:3000/demo-embed.html</span>
+      </div>
+
+      <!-- Quick Switcher Pills -->
+      <div class="sandbox-pill-group">
+        <button
+          type="button"
+          class="sandbox-pill active"
+          id="btn-top-looks"
+          onclick="setOrganization('looks')"
+        >
+          💇‍♀️ Looks Salon
+        </button>
+        <button
+          type="button"
+          class="sandbox-pill"
+          id="btn-top-apex"
+          onclick="setOrganization('apex')"
+        >
+          🏋️ Apex Fitness
+        </button>
+        <button
+          type="button"
+          class="sandbox-pill"
+          id="btn-top-custom"
+          onclick="setOrganization('custom')"
+        >
+          ✏️ Custom
+        </button>
+      </div>
+
+      <div class="sandbox-actions">
+        <button type="button" class="sandbox-btn" onclick="fillSampleLead()">
+          ✨ Fill Lead
+        </button>
+
+        <a href="/dashboard/leads" target="_blank" class="sandbox-btn" style="color: #38bdf8;">
+          📊 Leads Inbox ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Website Header (Theme Morphs with Selected Org) -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand" id="site-logo">
+        LOOKS<span>SALON</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#services" id="nav-services">Treatments</a></li>
+        <li><a href="#team" id="nav-team">Stylists</a></li>
+        <li><a href="#enquire" id="nav-cta" style="color: var(--brand-accent); font-weight: 700;">Book Now</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Client Website Hero -->
+  <section class="hero">
+    <div class="badge" id="hero-badge">Luxury Hair, Skin &amp; Spa</div>
+    <h1 id="hero-title">Redefine Your Elegance &amp; Radiance</h1>
+    <p id="hero-desc">
+      Award-winning stylists, organic skin therapies, and couture bridal artistry crafted exclusively for you.
+    </p>
+  </section>
+
+  <!-- FlowCore Enquiry Form Section -->
+  <section class="enquiry-section" id="enquire">
+    <div class="enquiry-card">
+
+      <!-- ======================================================== -->
+      <!-- 🏢 IN-FORM WORKSPACE SWITCHER (User Requested Field)      -->
+      <!-- ======================================================== -->
+      <div class="in-form-switcher-card">
+        <div class="in-form-switcher-header">
+          <label class="switcher-label" for="in-form-org-select">
+            <span>🏢 TARGET WORKSPACE / ORGANIZATION:</span>
+          </label>
+          <span class="slug-badge" id="in-form-slug-badge">Slug: <strong>looks-salon-692cfc</strong></span>
+        </div>
+
+        <select id="in-form-org-select" class="org-select-input" onchange="setOrganization(this.value)">
+          <option value="looks" selected>💇‍♀️ Looks Salon (General / Salon) — looks-salon-692cfc</option>
+          <option value="apex">🏋️ Apex Fitness (Gym &amp; Conditioning) — apex-fitness-f6f440</option>
+          <option value="custom">✏️ Custom Workspace (Enter custom slug)</option>
+        </select>
+
+        <div id="custom-slug-row" style="display: none; margin-top: 0.75rem;">
+          <input
+            type="text"
+            id="custom-slug-input"
+            class="field-input"
+            placeholder="Type target organization slug here (e.g. acme-corp-123)"
+            oninput="handleCustomSlugInput(this.value)"
+            style="font-family: monospace; font-size: 0.88rem;"
+          />
+        </div>
+      </div>
+
+      <!-- Form Header -->
+      <div class="flowcore-form-header">
+        <h3 class="flowcore-form-title" id="form-title">Book Your Styling &amp; Beauty Session</h3>
+        <p class="flowcore-form-subtitle" id="form-subtitle">
+          Fill in your details and our salon concierge will confirm your appointment time.
+        </p>
+      </div>
+
+      <!-- Feedback Alert -->
+      <div id="form-alert" class="alert alert-error"></div>
+
+      <!-- Main Submission Form -->
+      <form id="lead-form" class="form-grid" onsubmit="handleFormSubmit(event)" novalidate>
+        
+        <!-- Full Name -->
+        <div class="form-field">
+          <label class="field-label" for="lead-name">Your Full Name *</label>
+          <input
+            type="text"
+            id="lead-name"
+            name="name"
+            class="field-input"
+            placeholder="e.g. Sophia Loren"
+            required
+            autocomplete="name"
+          />
+        </div>
+
+        <!-- Phone & Email Row -->
+        <div class="form-row">
+          <div class="form-field">
+            <label class="field-label" for="lead-phone">Phone Number *</label>
+            <input
+              type="tel"
+              id="lead-phone"
+              name="phone"
+              class="field-input"
+              placeholder="+1 (555) 000-0000"
+              autocomplete="tel"
+            />
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="lead-email">Email Address *</label>
+            <input
+              type="email"
+              id="lead-email"
+              name="email"
+              class="field-input"
+              placeholder="sophia@example.com"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <!-- Dynamic Service / Goal Dropdown -->
+        <div class="form-field">
+          <label class="field-label" for="lead-service" id="label-service">Select Treatment / Service *</label>
+          <select id="lead-service" name="service" class="field-select" required>
+            <!-- Populated dynamically via JS -->
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-submit" class="btn-submit">
+          <span id="btn-submit-text">Book Appointment</span>
+        </button>
+
+        <!-- Quick Form Footer Helpers -->
+        <div class="form-quick-tools">
+          <span class="quick-link" onclick="fillSampleLead()">
+            ✨ Pre-fill Realistic Sample Lead
+          </span>
+          <a href="/dashboard/leads" target="_blank" class="quick-link">
+            Open Leads Table ↗
+          </a>
+        </div>
+      </form>
+
+      <!-- Live Submission Inspector Box -->
+      <div id="inspector" class="inspector-box">
+        <div class="inspector-header">
+          <span>🎉 Lead Successfully Saved!</span>
+        </div>
+        <p class="inspector-meta" id="inspector-summary">
+          Your lead was ingested into FlowCore multi-tenant database for <strong>Looks Salon</strong>.
+        </p>
+        <div class="inspector-code" id="inspector-code">
+          { "ok": true }
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <a href="/dashboard/leads" target="_blank" class="sandbox-btn" style="background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #fff;">
+            View in Dashboard Leads Table ➔
+          </a>
+          <button type="button" class="sandbox-btn" onclick="document.getElementById('inspector').classList.remove('visible')">
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 <span id="footer-brand">Looks Salon &amp; Spa</span>. Powered by FlowCore Digital Multi-Tenant Engine.
+  </footer>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    // Organization Presets with Accurate Neon DB Slugs & Theming
+    // ─────────────────────────────────────────────────────────────────────────
+    const ORGANIZATIONS = {
+      looks: {
+        name: "Looks Salon",
+        slug: "looks-salon-692cfc",
+        type: "General (Salon)",
+        primary: "#f43f5e",
+        accent: "#fb7185",
+        bg: "#110914",
+        surface: "#1a0f20",
+        surfaceCard: "#22152b",
+        glow: "rgba(244, 63, 94, 0.25)",
+        text: "#fdf2f8",
+        muted: "#d8b4e2",
+        logo: "LOOKS<span>SALON</span>",
+        badge: "Luxury Hair, Skin & Spa",
+        heroTitle: "Redefine Your Elegance & Radiance",
+        heroDesc: "Award-winning stylists, organic skin therapies, and couture bridal artistry crafted exclusively for you.",
+        navServices: "Treatments",
+        navTeam: "Stylists",
+        navCta: "Book Appointment",
+        formTitle: "Book Your Styling & Beauty Session",
+        formSubtitle: "Fill in your details and our salon concierge will confirm your appointment time.",
+        serviceLabel: "Select Treatment / Service *",
+        buttonText: "Book Appointment",
+        sampleLead: {
+          name: "Sophia Loren",
+          email: "sophia.loren@example.com",
+          phone: "+1 (555) 382-9912",
+          service: "HydraFacial & Skin Glow"
+        },
+        services: [
+          "HydraFacial & Skin Glow",
+          "Haircut & Creative Styling",
+          "Balayage & Global Hair Color",
+          "Keratin Therapy & Hair Spa",
+          "Bridal & Party Glam Makeup",
+          "Manicure & Pedicure Luxury Spa",
+          "Consultation & Custom Styling"
+        ]
+      },
+      apex: {
+        name: "Apex Fitness",
+        slug: "apex-fitness-f6f440",
+        type: "Gym & Fitness",
+        primary: "#0284c7",
+        accent: "#38bdf8",
+        bg: "#090d16",
+        surface: "#111827",
+        surfaceCard: "#162032",
+        glow: "rgba(2, 132, 199, 0.25)",
+        text: "#f3f4f6",
+        muted: "#94a3b8",
+        logo: "APEX<span>FITNESS</span>",
+        badge: "Elevate Your Potential",
+        heroTitle: "Transform Your Body & Mind at Apex",
+        heroDesc: "State-of-the-art facilities, Olympic-tier trainers, and personalized nutrition plans designed to push you beyond limits.",
+        navServices: "Programs",
+        navTeam: "Coaches",
+        navCta: "Claim Pass",
+        formTitle: "Claim Your Free 3-Day Trial Pass",
+        formSubtitle: "Leave your contact info and our head coach will schedule your initial fitness assessment.",
+        serviceLabel: "Select Fitness Goal / Program *",
+        buttonText: "Claim Free Pass",
+        sampleLead: {
+          name: "Marcus Vance",
+          email: "marcus.vance@example.com",
+          phone: "+1 (555) 749-3310",
+          service: "Personal Training"
+        },
+        services: [
+          "Personal Training",
+          "General Membership",
+          "Free 3-Day Trial Session",
+          "Weight Loss & Conditioning",
+          "CrossFit & HIIT Classes",
+          "Nutrition Consultation"
+        ]
+      },
+      custom: {
+        name: "Custom Workspace",
+        slug: "",
+        type: "Custom",
+        primary: "#8b5cf6",
+        accent: "#a78bfa",
+        bg: "#0d0c1d",
+        surface: "#15132d",
+        surfaceCard: "#1c193c",
+        glow: "rgba(139, 92, 246, 0.25)",
+        text: "#f5f3ff",
+        muted: "#c4b5fd",
+        logo: "CUSTOM<span>ORGANIZATION</span>",
+        badge: "Custom Multi-Tenant Integration",
+        heroTitle: "Universal Lead Intake Sandbox",
+        heroDesc: "Test lead capture and email automation for any organization slug in your database.",
+        navServices: "Services",
+        navTeam: "Team",
+        navCta: "Contact Us",
+        formTitle: "Get in Touch With Our Team",
+        formSubtitle: "Enter your information below to submit a test lead.",
+        serviceLabel: "Inquiry Category *",
+        buttonText: "Send Enquiry",
+        sampleLead: {
+          name: "Alex Mercer",
+          email: "alex.mercer@example.com",
+          phone: "+1 (555) 441-2099",
+          service: "General Enquiry"
+        },
+        services: [
+          "General Enquiry",
+          "Product Consultation",
+          "Pricing Plan Inquiry",
+          "Custom Support Request"
+        ]
+      }
+    };
+
+    let activeOrgKey = "looks";
+    let activeSlug = ORGANIZATIONS.looks.slug;
+
+    function setOrganization(key) {
+      activeOrgKey = key;
+      const org = ORGANIZATIONS[key];
+      if (!org) return;
+
+      if (key === "custom") {
+        document.getElementById("custom-slug-row").style.display = "block";
+        const customInput = document.getElementById("custom-slug-input");
+        activeSlug = customInput.value.trim() || "custom-slug";
+      } else {
+        document.getElementById("custom-slug-row").style.display = "none";
+        activeSlug = org.slug;
+      }
+
+      // Sync both top bar pills and in-form select
+      document.querySelectorAll(".sandbox-pill").forEach(el => el.classList.remove("active"));
+      const topBtn = document.getElementById("btn-top-" + key);
+      if (topBtn) topBtn.classList.add("active");
+
+      const inFormSelect = document.getElementById("in-form-org-select");
+      if (inFormSelect && inFormSelect.value !== key) {
+        inFormSelect.value = key;
+      }
+
+      // Update badge
+      document.getElementById("in-form-slug-badge").innerHTML = 
+        `Slug: <strong>${activeSlug || "Enter slug..."}</strong> • <span style="color: ${org.accent};">${org.type}</span>`;
+
+      // Apply dynamic CSS variables
+      document.documentElement.style.setProperty("--brand-primary", org.primary);
+      document.documentElement.style.setProperty("--brand-accent", org.accent);
+      document.documentElement.style.setProperty("--brand-bg", org.bg);
+      document.documentElement.style.setProperty("--brand-surface", org.surface);
+      document.documentElement.style.setProperty("--brand-surface-card", org.surfaceCard);
+      document.documentElement.style.setProperty("--brand-glow", org.glow);
+      document.documentElement.style.setProperty("--brand-text", org.text);
+      document.documentElement.style.setProperty("--brand-muted", org.muted);
+
+      // Morph website copy
+      document.getElementById("site-logo").innerHTML = org.logo;
+      document.getElementById("hero-badge").innerText = org.badge;
+      document.getElementById("hero-title").innerHTML = org.heroTitle;
+      document.getElementById("hero-desc").innerText = org.heroDesc;
+      document.getElementById("nav-services").innerText = org.navServices;
+      document.getElementById("nav-team").innerText = org.navTeam;
+      document.getElementById("nav-cta").innerText = org.navCta;
+      document.getElementById("footer-brand").innerText = org.name;
+
+      // Morph form headers & button
+      document.getElementById("form-title").innerText = org.formTitle;
+      document.getElementById("form-subtitle").innerText = org.formSubtitle;
+      document.getElementById("label-service").innerText = org.serviceLabel;
+      document.getElementById("btn-submit-text").innerText = org.buttonText;
+
+      // Populate services dropdown
+      const serviceSelect = document.getElementById("lead-service");
+      serviceSelect.innerHTML = org.services
+        .map(s => `<option value="${s}">${s}</option>`)
+        .join("");
+    }
+
+    function handleCustomSlugInput(val) {
+      activeSlug = val.trim();
+      document.getElementById("in-form-slug-badge").innerHTML = 
+        `Slug: <strong>${activeSlug || "Enter slug..."}</strong> • <span style="color: #a78bfa;">Custom</span>`;
+    }
+
+    function fillSampleLead() {
+      const org = ORGANIZATIONS[activeOrgKey];
+      if (!org || !org.sampleLead) return;
+
+      document.getElementById("lead-name").value = org.sampleLead.name;
+      document.getElementById("lead-email").value = org.sampleLead.email;
+      document.getElementById("lead-phone").value = org.sampleLead.phone;
+
+      const serviceSelect = document.getElementById("lead-service");
+      if (serviceSelect) {
+        serviceSelect.value = org.sampleLead.service;
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const alertEl = document.getElementById("form-alert");
+      const inspectorEl = document.getElementById("inspector");
+      const submitBtn = document.getElementById("btn-submit");
+      const submitText = document.getElementById("btn-submit-text");
+
+      alertEl.classList.remove("visible");
+      alertEl.innerText = "";
+      inspectorEl.classList.remove("visible");
+
+      const name = document.getElementById("lead-name").value.trim();
+      const email = document.getElementById("lead-email").value.trim();
+      const phone = document.getElementById("lead-phone").value.trim();
+      const service = document.getElementById("lead-service").value;
+
+      if (!name) {
+        alertEl.innerText = "Please enter your full name.";
+        alertEl.classList.add("visible");
+        return;
+      }
+
+      if (!email && !phone) {
+        alertEl.innerText = "Please provide at least an email address or phone number.";
+        alertEl.classList.add("visible");
+        return;
+      }
+
+      if (!activeSlug) {
+        alertEl.innerText = "Please enter a valid organization slug.";
+        alertEl.classList.add("visible");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalText = submitText.innerText;
+      submitText.innerText = "Submitting Lead...";
+
+      const payload = {
+        organizationSlug: activeSlug,
+        name: name,
+        email: email || undefined,
+        phone: phone || undefined,
+        service: service,
+        source: `Localhost Multi-Tenant Sandbox (${ORGANIZATIONS[activeOrgKey].name})`
+      };
+
+      try {
+        const res = await fetch("/api/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || (data.issues ? JSON.stringify(data.issues) : "Submission failed"));
+        }
+
+        // Show successful inspector card
+        inspectorEl.classList.add("visible");
+        document.getElementById("inspector-summary").innerHTML = 
+          `Lead captured successfully for <strong>${ORGANIZATIONS[activeOrgKey].name}</strong> (Slug: <code>${activeSlug}</code>). Saved with ID: <code>${data.leadId}</code>. Email automation triggered.`;
+        document.getElementById("inspector-code").innerText = JSON.stringify(data, null, 2);
+
+        // Reset form inputs
+        document.getElementById("lead-name").value = "";
+        document.getElementById("lead-email").value = "";
+        document.getElementById("lead-phone").value = "";
+
+      } catch (err) {
+        alertEl.innerText = "Error: " + err.message;
+        alertEl.classList.add("visible");
+      } finally {
+        submitBtn.disabled = false;
+        submitText.innerText = originalText;
+      }
+    }
+
+    // Initialize with Looks Salon as default on page load
+    document.addEventListener("DOMContentLoaded", () => {
+      setOrganization("looks");
+    });
+  </script>
+</body>
+</html>
