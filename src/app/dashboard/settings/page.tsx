@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Mail, CheckCircle2, AlertTriangle, Building2 } from "lucide-react";
+import { Mail, CheckCircle2, AlertTriangle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
@@ -157,13 +157,6 @@ async function SettingsContent({
     }),
   ]);
 
-  const businessTypeLabel =
-    org?.businessType === "Gym"
-      ? "Gym"
-      : org?.businessType === "Fitness_Studio"
-        ? "Fitness Studio"
-        : "General";
-
   const resolvedLabels = org
     ? resolveAllStatusLabels(org.customStatusLabels, org.businessType)
     : {};
@@ -187,45 +180,6 @@ async function SettingsContent({
   return (
     <div className="space-y-6 sm:space-y-8 w-full">
       <StatusMessage success={success} error={error} />
-
-      {/* Organization */}
-      {org && (
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
-          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
-              <Building2 className="size-5" />
-            </div>
-            <div className="min-w-0 flex-1 space-y-4">
-              <div>
-                <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  Organization
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Your workspace identity and business profile.
-                </p>
-              </div>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Organization name
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-foreground break-words">
-                    {org.name}
-                  </dd>
-                </div>
-                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Business type
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-foreground">
-                    {businessTypeLabel}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Pipeline Status Tags */}
       {org && (

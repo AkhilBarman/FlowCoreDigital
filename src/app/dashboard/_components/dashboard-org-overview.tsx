@@ -9,7 +9,11 @@ import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 export async function DashboardOrgOverview({ orgId }: { orgId: string }) {
   const since = subDays(new Date(), 7);
 
-  const [totalLeads, newLeads, contactedLeads, joinedCustomers] = await Promise.all([
+  const [org, totalLeads, newLeads, contactedLeads, joinedCustomers] = await Promise.all([
+    prisma.organization.findUnique({
+      where: { id: orgId },
+      select: { name: true, businessType: true },
+    }),
     prisma.lead.count({
       where: { organizationId: orgId },
     }),
@@ -55,5 +59,11 @@ export async function DashboardOrgOverview({ orgId }: { orgId: string }) {
     },
   ];
 
-  return <DashboardOverview stats={stats} />;
+  return (
+    <DashboardOverview
+      stats={stats}
+      orgName={org?.name}
+      businessType={org?.businessType}
+    />
+  );
 }

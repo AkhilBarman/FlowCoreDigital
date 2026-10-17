@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BarChart2, Users, UserCheck, MessageSquare, Inbox } from "lucide-react";
+import { ArrowRight, BarChart2, Users, UserCheck, MessageSquare, Inbox, Building2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +19,36 @@ const statColors = [
   "text-emerald-600 bg-emerald-500/10",
 ];
 
-export function DashboardOverview({ stats }: { stats: DashboardStat[] }) {
+export function DashboardOverview({
+  stats,
+  orgName,
+  businessType,
+}: {
+  stats: DashboardStat[];
+  orgName?: string | null;
+  businessType?: string | null;
+}) {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Page heading */}
-      <div className="animate-in fade-in duration-200">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Overview</h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Live snapshot of enquiries and outcomes for your workspace.
+      <div className="animate-in fade-in duration-200 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
+            <Building2 className="size-3.5" /> Workspace Overview
+          </div>
+          {businessType && (
+            <span className="rounded-full bg-muted/80 border border-border/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              {businessType.replace("_", " ")}
+            </span>
+          )}
+        </div>
+
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          {orgName || "Overview"}
+        </h1>
+
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Live snapshot of enquiries, automations, and customer outcomes.
         </p>
       </div>
 
