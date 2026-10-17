@@ -36,11 +36,6 @@ export function DashboardOverview({
           <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
             <Building2 className="size-3.5" /> Workspace Overview
           </div>
-          {businessType && (
-            <span className="rounded-full bg-muted/80 border border-border/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {businessType.replace("_", " ")}
-            </span>
-          )}
         </div>
 
         <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
