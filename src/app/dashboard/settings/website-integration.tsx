@@ -11,7 +11,6 @@ import {
   Plus,
   Trash2,
   Save,
-  Palette,
   Layers,
   FileText,
   Calendar,
@@ -34,14 +33,6 @@ interface WebsiteIntegrationProps {
   initialConfig?: unknown;
   businessType?: string | null;
 }
-
-const COLOR_PRESETS = [
-  { name: "Luxury Rose (Salon)", hex: "#f43f5e" },
-  { name: "Ocean Sky (Fitness)", hex: "#0284c7" },
-  { name: "Emerald Mint (Wellness)", hex: "#10b981" },
-  { name: "Royal Purple (Boutique)", hex: "#8b5cf6" },
-  { name: "Sunset Amber (Energy)", hex: "#f59e0b" },
-];
 
 export function WebsiteIntegration({
   slug,
@@ -266,41 +257,20 @@ export function WebsiteIntegration({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <Label htmlFor="form-button" className="text-xs font-semibold text-foreground">
-                        Button Label
-                      </Label>
-                      <Input
-                        id="form-button"
-                        value={config.buttonText}
-                        onChange={(e) => setConfig((prev) => ({ ...prev, buttonText: e.target.value }))}
-                        placeholder="e.g. Book Appointment"
-                        className="mt-1.5 h-8.5 text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <Label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                        <Palette className="size-3 text-muted-foreground" /> Button Color Theme
-                      </Label>
-                      <div className="flex items-center gap-2 mt-2">
-                        {COLOR_PRESETS.map((p) => (
-                          <button
-                            key={p.hex}
-                            type="button"
-                            title={p.name}
-                            onClick={() => setConfig((prev) => ({ ...prev, primaryColor: p.hex }))}
-                            className={`size-6 rounded-full cursor-pointer transition-transform hover:scale-110 shadow-xs border ${
-                              config.primaryColor === p.hex
-                                ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-110"
-                                : "border-border/60"
-                            }`}
-                            style={{ backgroundColor: p.hex }}
-                          />
-                        ))}
-                      </div>
-                    </div>
+                  <div className="pt-1">
+                    <Label htmlFor="form-button" className="text-xs font-semibold text-foreground">
+                      Button Label
+                    </Label>
+                    <Input
+                      id="form-button"
+                      value={config.buttonText}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, buttonText: e.target.value }))}
+                      placeholder="e.g. Book Appointment"
+                      className="mt-1.5 h-8.5 text-xs max-w-sm"
+                    />
+                    <p className="text-[11px] text-muted-foreground mt-1.5">
+                      Button color, styling, and typography automatically adapt to your website&apos;s CSS styles.
+                    </p>
                   </div>
                 </div>
 
@@ -569,18 +539,17 @@ export function WebsiteIntegration({
                 {/* Submit Button Preview */}
                 <button
                   type="button"
-                  className="w-full rounded-lg px-4 py-2.5 text-xs font-semibold text-white shadow-sm cursor-default transition-all duration-200"
-                  style={{ backgroundColor: config.primaryColor || "#0284c7" }}
+                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm cursor-default transition-all duration-200"
                 >
                   {config.buttonText || "Send Enquiry"}
                 </button>
 
                 {/* Bottom logo badge */}
                 <div className="flex items-center justify-center gap-1.5 pt-3 border-t border-border/40 text-[11px] text-muted-foreground">
-                  <svg className="size-3.5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="size-3.5 text-primary" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                       d="M10 22c-3.314 0-6-2.686-6-6s2.686-6 6-6c3.5 0 4.5 4 6 6s2.5 6 6 6c3.314 0 6-2.686 6-6s-2.686-6-6-6"
-                      stroke={config.primaryColor || "#0284c7"}
+                      stroke="currentColor"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"

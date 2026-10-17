@@ -32,7 +32,6 @@ export function getDefaultFormConfig(businessType?: string | null): FormConfig {
         "Group Classes",
       ],
       customFields: [],
-      primaryColor: "#0284c7",
     };
   }
 
@@ -59,7 +58,6 @@ export function getDefaultFormConfig(businessType?: string | null): FormConfig {
         required: false,
       },
     ],
-    primaryColor: "#f43f5e",
   };
 }
 

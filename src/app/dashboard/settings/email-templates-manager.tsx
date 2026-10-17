@@ -8,12 +8,11 @@ import {
   Check,
   Save,
   Eye,
-  FileCode,
-  ArrowRight,
+  Edit3,
   ClipboardPaste,
-  HelpCircle,
   Clock,
   Layers,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,16 +41,63 @@ interface EmailTemplatesManagerProps {
 
 type TabType = "WELCOME" | "FOLLOWUP_DAY_1" | "FOLLOWUP_DAY_3";
 
+interface EmailStepMeta {
+  id: TabType;
+  stepNumber: number;
+  title: string;
+  timing: string;
+  description: string;
+  icon: typeof Clock;
+}
+
+const EMAIL_STEPS: EmailStepMeta[] = [
+  {
+    id: "WELCOME",
+    stepNumber: 1,
+    title: "Welcome Email",
+    timing: "Immediate",
+    description: "Dispatched automatically the instant a lead submits your enquiry form.",
+    icon: Clock,
+  },
+  {
+    id: "FOLLOWUP_DAY_1",
+    stepNumber: 2,
+    title: "Day 1 Follow-Up",
+    timing: "24 Hours Later",
+    description: "Dispatched 24 hours after enquiry if the lead status is still pending.",
+    icon: Layers,
+  },
+  {
+    id: "FOLLOWUP_DAY_3",
+    stepNumber: 3,
+    title: "Day 3 Follow-Up",
+    timing: "3 Days Later",
+    description: "Final automated follow-up sent 72 hours after enquiry.",
+    icon: Layers,
+  },
+];
+
 export function EmailTemplatesManager({
   initialTemplates,
   organizationName,
-  businessType = "General",
   aiPrompt,
 }: EmailTemplatesManagerProps) {
-  const [activeTab, setActiveTab] = useState<TabType>("WELCOME");
+  // Dropdown states: which emails are currently open/visible
+  const [openEmails, setOpenEmails] = useState<Record<TabType, boolean>>({
+    WELCOME: false,
+    FOLLOWUP_DAY_1: false,
+    FOLLOWUP_DAY_3: false,
+  });
+
+  // Preview toggle per email
+  const [previewModes, setPreviewModes] = useState<Record<TabType, boolean>>({
+    WELCOME: false,
+    FOLLOWUP_DAY_1: false,
+    FOLLOWUP_DAY_3: false,
+  });
+
   const [showImportBox, setShowImportBox] = useState(false);
   const [aiRawInput, setAiRawInput] = useState("");
-  const [showPreview, setShowPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
@@ -80,6 +126,18 @@ export function EmailTemplatesManager({
     },
   });
 
+  const toggleEmail = (id: TabType) => {
+    setOpenEmails((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const setAllEmails = (open: boolean) => {
+    setOpenEmails({
+      WELCOME: open,
+      FOLLOWUP_DAY_1: open,
+      FOLLOWUP_DAY_3: open,
+    });
+  };
+
   const handleOpenChatGPT = () => {
     const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(aiPrompt)}`;
     window.open(chatGptUrl, "_blank", "noopener,noreferrer");
@@ -96,7 +154,7 @@ export function EmailTemplatesManager({
       return;
     }
 
-    const parsed = parseAIGeneratedTemplates(aiRawInput, activeTab);
+    const parsed = parseAIGeneratedTemplates(aiRawInput, "WELCOME");
     const hasWelcome = Boolean(parsed.welcome?.subject && parsed.welcome?.body);
     const hasDay1 = Boolean(parsed.day1?.subject && parsed.day1?.body);
     const hasDay3 = Boolean(parsed.day3?.subject && parsed.day3?.body);
@@ -115,6 +173,13 @@ export function EmailTemplatesManager({
           next.FOLLOWUP_DAY_3 = { subject: parsed.day3!.subject, body: parsed.day3!.body };
         }
         return next;
+      });
+
+      // Automatically open the imported emails so the user can inspect them
+      setOpenEmails({
+        WELCOME: hasWelcome,
+        FOLLOWUP_DAY_1: hasDay1,
+        FOLLOWUP_DAY_3: hasDay3,
       });
 
       toast.success(`Successfully imported ${count} template${count > 1 ? "s" : ""} from AI! Review and click Save.`);
@@ -149,30 +214,37 @@ export function EmailTemplatesManager({
     }
   };
 
-  // Preview generator
-  const currentTemplate = templates[activeTab];
-  const previewSubject = currentTemplate.subject
-    .replace(/\{\{\s*(lead_name|leadName|name)\s*\}\}/gi, "Sarah Connor")
-    .replace(/\{\{\s*(business_name|businessName|org_name|organizationName)\s*\}\}/gi, organizationName)
-    .replace(/\{\{\s*(service|service_interested|serviceInterested)\s*\}\}/gi, "VIP Consultation");
+  // Helper for live preview interpolation
+  const getInterpolatedPreview = (id: TabType) => {
+    const current = templates[id];
+    const previewSubject = current.subject
+      .replace(/\{\{\s*(lead_name|leadName|name)\s*\}\}/gi, "Sarah Connor")
+      .replace(/\{\{\s*(business_name|businessName|org_name|organizationName)\s*\}\}/gi, organizationName)
+      .replace(/\{\{\s*(service|service_interested|serviceInterested)\s*\}\}/gi, "Signature Session");
 
-  const previewBody = currentTemplate.body
-    .replace(/\{\{\s*(lead_name|leadName|name)\s*\}\}/gi, "Sarah Connor")
-    .replace(/\{\{\s*(business_name|businessName|org_name|organizationName)\s*\}\}/gi, organizationName)
-    .replace(/\{\{\s*(service|service_interested|serviceInterested)\s*\}\}/gi, "VIP Consultation");
+    const previewBody = current.body
+      .replace(/\{\{\s*(lead_name|leadName|name)\s*\}\}/gi, "Sarah Connor")
+      .replace(/\{\{\s*(business_name|businessName|org_name|organizationName)\s*\}\}/gi, organizationName)
+      .replace(/\{\{\s*(service|service_interested|serviceInterested)\s*\}\}/gi, "Signature Session");
+
+    return { previewSubject, previewBody };
+  };
+
+  const anyOpen = openEmails.WELCOME || openEmails.FOLLOWUP_DAY_1 || openEmails.FOLLOWUP_DAY_3;
 
   return (
     <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 w-full">
       <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
         <Mail className="size-5" />
       </div>
+
       <div className="min-w-0 flex-1 space-y-6 w-full">
-        {/* Header */}
+        {/* Header with Title and Global Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-semibold tracking-tight text-foreground">
-                Email Templates & AI Copywriter
+                Email Templates &amp; AI Copywriter
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <Sparkles className="size-3" /> AI Powered
@@ -180,7 +252,7 @@ export function EmailTemplatesManager({
             </div>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Customize the Welcome email and 2 automated follow-up emails sent to your leads.
-              Use Claude or ChatGPT to generate compelling industry copy in seconds.
+              Click any email below to view or edit its contents.
             </p>
           </div>
 
@@ -198,13 +270,12 @@ export function EmailTemplatesManager({
 
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => setShowPreview(!showPreview)}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm"
+              onClick={() => setAllEmails(!anyOpen)}
+              className="h-8 text-xs cursor-pointer text-muted-foreground hover:text-foreground"
             >
-              <Eye className="size-3.5" />
-              {showPreview ? "Edit Mode" : "Live Preview"}
+              {anyOpen ? "Collapse All" : "Expand All"}
             </Button>
           </div>
         </div>
@@ -294,125 +365,229 @@ export function EmailTemplatesManager({
           </div>
         )}
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-border/60 gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab("WELCOME")}
-            className={cn(
-              "px-3.5 py-2.5 text-xs font-semibold border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer",
-              activeTab === "WELCOME"
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Clock className="size-3.5" /> 1. Welcome Email (Immediate)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("FOLLOWUP_DAY_1")}
-            className={cn(
-              "px-3.5 py-2.5 text-xs font-semibold border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer",
-              activeTab === "FOLLOWUP_DAY_1"
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Layers className="size-3.5" /> 2. Day 1 Follow-Up (24 hrs)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("FOLLOWUP_DAY_3")}
-            className={cn(
-              "px-3.5 py-2.5 text-xs font-semibold border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer",
-              activeTab === "FOLLOWUP_DAY_3"
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Layers className="size-3.5" /> 3. Day 3 Follow-Up (3 days)
-          </button>
+        {/* Collapsible Email Dropdowns Accordion */}
+        <div className="space-y-3">
+          {EMAIL_STEPS.map((step) => {
+            const isOpen = Boolean(openEmails[step.id]);
+            const isPreview = Boolean(previewModes[step.id]);
+            const { previewSubject, previewBody } = getInterpolatedPreview(step.id);
+
+            return (
+              <div
+                key={step.id}
+                className={cn(
+                  "rounded-xl border transition-all duration-200 overflow-hidden",
+                  isOpen
+                    ? "border-primary/40 bg-card shadow-sm ring-1 ring-primary/20"
+                    : "border-border/60 bg-muted/15 hover:bg-muted/30 hover:border-border"
+                )}
+              >
+                {/* Header Toggle / Click to Open or Close */}
+                <button
+                  type="button"
+                  onClick={() => toggleEmail(step.id)}
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={cn(
+                        "rounded-lg p-2 shrink-0 transition-colors",
+                        isOpen ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      <step.icon className="size-4" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {step.stepNumber}. {step.title}
+                        </span>
+                        <span className="rounded-full bg-muted/80 border border-border/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          {step.timing}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate mt-0.5 max-w-xl">
+                        <span className="font-medium text-foreground/80">Subject:</span>{" "}
+                        {templates[step.id].subject || "(No subject set)"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <span className="text-xs font-medium text-primary hidden sm:inline">
+                      {isOpen ? "Close" : "View & Edit"}
+                    </span>
+                    <div
+                      className={cn(
+                        "size-7 rounded-full flex items-center justify-center border border-border/60 bg-background text-muted-foreground transition-transform duration-200",
+                        isOpen && "rotate-180 text-primary border-primary/40"
+                      )}
+                    >
+                      <ChevronDown className="size-4" />
+                    </div>
+                  </div>
+                </button>
+
+                {/* Dropdown Content (Expands when clicked) */}
+                {isOpen && (
+                  <div className="px-3.5 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-border/50 space-y-4 animate-in fade-in slide-in-from-top-1 duration-150">
+                    {/* Inner header controls */}
+                    <div className="flex items-center justify-between pt-2">
+                      <p className="text-xs text-muted-foreground">{step.description}</p>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant={!isPreview ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setPreviewModes((prev) => ({ ...prev, [step.id]: false }))}
+                          className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
+                        >
+                          <Edit3 className="size-3" /> Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={isPreview ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setPreviewModes((prev) => ({ ...prev, [step.id]: true }))}
+                          className="h-7 px-2.5 text-xs gap-1 cursor-pointer"
+                        >
+                          <Eye className="size-3" /> Preview
+                        </Button>
+                      </div>
+                    </div>
+
+                    {!isPreview ? (
+                      /* Edit Mode */
+                      <div className="space-y-4">
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor={`subject-${step.id}`}
+                            className="text-xs font-semibold text-foreground"
+                          >
+                            Email Subject Line
+                          </Label>
+                          <Input
+                            id={`subject-${step.id}`}
+                            value={templates[step.id].subject}
+                            onChange={(e) =>
+                              setTemplates((prev) => ({
+                                ...prev,
+                                [step.id]: { ...prev[step.id], subject: e.target.value },
+                              }))
+                            }
+                            placeholder={`e.g. Welcome to ${organizationName}!`}
+                            className="text-sm font-medium"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor={`body-${step.id}`}
+                            className="text-xs font-semibold text-foreground"
+                          >
+                            Email Body Content
+                          </Label>
+                          <Textarea
+                            id={`body-${step.id}`}
+                            value={templates[step.id].body}
+                            onChange={(e) =>
+                              setTemplates((prev) => ({
+                                ...prev,
+                                [step.id]: { ...prev[step.id], body: e.target.value },
+                              }))
+                            }
+                            rows={7}
+                            placeholder="Write your email body here..."
+                            className="text-sm leading-relaxed"
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-muted-foreground">
+                            <span>
+                              FlowCore automatically wraps this inside your brand layout, greeting, and signature.
+                            </span>
+                            <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                              <span>Tags:</span>
+                              <span className="rounded bg-muted px-1 py-0.5 text-foreground">
+                                {"{{lead_name}}"}
+                              </span>
+                              <span className="rounded bg-muted px-1 py-0.5 text-foreground">
+                                {"{{business_name}}"}
+                              </span>
+                              <span className="rounded bg-muted px-1 py-0.5 text-foreground">
+                                {"{{service}}"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end pt-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleEmail(step.id)}
+                            className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                          >
+                            Close Email
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Live Preview Mode */
+                      <div className="rounded-xl border border-border/60 bg-muted/10 p-4 sm:p-5 space-y-4">
+                        <div className="border-b border-border/50 pb-2.5">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            Live Preview for {step.title} (Recipient: Sarah Connor)
+                          </span>
+                          <p className="text-sm font-bold text-foreground mt-1">
+                            Subject: <span className="font-semibold text-primary">{previewSubject}</span>
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl border border-border/60 bg-card p-5 shadow-xs max-w-lg mx-auto space-y-3.5">
+                          <div className="border-b border-border/40 pb-2.5 text-center">
+                            <span className="text-base font-extrabold text-primary tracking-tight">
+                              {organizationName}
+                            </span>
+                          </div>
+                          <div className="text-sm text-foreground/90 space-y-2.5 leading-relaxed whitespace-pre-wrap">
+                            <p className="font-semibold">Hello Sarah Connor,</p>
+                            <p>{previewBody}</p>
+                            <div className="pt-2 text-center">
+                              <span className="inline-block rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm">
+                                Reply to {organizationName}
+                              </span>
+                            </div>
+                            <hr className="border-border/40 my-2.5" />
+                            <p className="text-xs text-muted-foreground">
+                              Best regards,<br />
+                              <span className="font-semibold text-foreground">The {organizationName} Team</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end pt-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleEmail(step.id)}
+                            className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                          >
+                            Close Preview
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Editor or Preview */}
-        {!showPreview ? (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor={`subject-${activeTab}`} className="text-xs font-semibold text-foreground">
-                Email Subject Line
-              </Label>
-              <Input
-                id={`subject-${activeTab}`}
-                value={templates[activeTab].subject}
-                onChange={(e) =>
-                  setTemplates((prev) => ({
-                    ...prev,
-                    [activeTab]: { ...prev[activeTab], subject: e.target.value },
-                  }))
-                }
-                placeholder="e.g. Welcome to {{business_name}}!"
-                className="text-sm font-medium"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`body-${activeTab}`} className="text-xs font-semibold text-foreground">
-                Email Body Content
-              </Label>
-              <Textarea
-                id={`body-${activeTab}`}
-                value={templates[activeTab].body}
-                onChange={(e) =>
-                  setTemplates((prev) => ({
-                    ...prev,
-                    [activeTab]: { ...prev[activeTab], body: e.target.value },
-                  }))
-                }
-                rows={9}
-                placeholder="Write your email body here..."
-                className="text-sm leading-relaxed"
-              />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                FlowCore automatically wraps this body inside your brand header, greeting, signature, and unsubscribe footer.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-border/60 bg-muted/10 p-5 space-y-4">
-            <div className="border-b border-border/50 pb-3">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Live Preview (Sample Lead: Sarah Connor)
-              </span>
-              <p className="text-sm font-bold text-foreground mt-1">
-                Subject: <span className="font-semibold text-primary">{previewSubject}</span>
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border/60 bg-card p-6 shadow-sm max-w-xl mx-auto space-y-4">
-              <div className="border-b border-border/40 pb-3 text-center">
-                <span className="text-base font-extrabold text-primary tracking-tight">
-                  {organizationName}
-                </span>
-              </div>
-              <div className="text-sm text-foreground/90 space-y-3 leading-relaxed whitespace-pre-wrap">
-                <p className="font-semibold">Hello Sarah Connor,</p>
-                <p>{previewBody}</p>
-                <div className="pt-2 text-center">
-                  <span className="inline-block rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm">
-                    Reply to {organizationName}
-                  </span>
-                </div>
-                <hr className="border-border/40 my-3" />
-                <p className="text-xs text-muted-foreground">
-                  Best regards,<br />
-                  <span className="font-semibold text-foreground">The {organizationName} Team</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Action Buttons */}
+        {/* Global Save Button */}
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
           <span className="text-[11px] text-muted-foreground">
             Changes apply instantly to all subsequent automated emails.

@@ -204,7 +204,7 @@ async function SettingsContent({
                   Your workspace identity and business profile.
                 </p>
               </div>
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Organization name
@@ -220,12 +220,6 @@ async function SettingsContent({
                   <dd className="mt-1 text-sm font-medium text-foreground">
                     {businessTypeLabel}
                   </dd>
-                </div>
-                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Organization slug
-                  </dt>
-                  <dd className="mt-1 font-mono text-sm text-foreground break-all">{org.slug}</dd>
                 </div>
               </dl>
             </div>
