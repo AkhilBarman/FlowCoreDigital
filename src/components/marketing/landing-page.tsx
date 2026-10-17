@@ -673,6 +673,12 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                 {l.label}
               </a>
             ))}
+            <Link href="/privacy" className="hover:text-foreground transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">
+              Terms of Service
+            </Link>
           </div>
 
           <p className="text-xs text-muted-foreground">
