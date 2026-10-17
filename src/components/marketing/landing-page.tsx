@@ -57,7 +57,7 @@ const features = [
   {
     icon: Mail,
     title: "Automated Welcome Emails",
-    body: "Every new lead gets a professional welcome email the moment they submit—using your own Gmail account.",
+    body: "Every new lead gets a professional welcome email the moment they submit—using your own email account.",
   },
   {
     icon: BellRing,
@@ -90,8 +90,8 @@ const faqs = [
     a: "No. FlowCore works with your existing website. You add a small script or point your form to the FlowCore webhook — that's it.",
   },
   {
-    q: "Can I connect my business Gmail account?",
-    a: "Yes. FlowCore integrates with Gmail via OAuth 2.0. Welcome emails and follow-ups are sent directly from your Google account, so recipients see your real email address.",
+    q: "Can I connect my business email account?",
+    a: "Yes. FlowCore integrates with your business email via OAuth 2.0 or SMTP. Welcome emails and follow-ups are sent directly from your email account, so recipients see your real email address.",
   },
   {
     q: "How do automated follow-ups work?",
@@ -420,7 +420,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               {[
                 { icon: Shield, text: "OAuth 2.0 secured" },
                 { icon: Zap, text: "Instant lead capture" },
-                { icon: Mail, text: "Gmail integration" },
+                { icon: Mail, text: "Email integration" },
                 { icon: BellRing, text: "Automated follow-ups" },
                 { icon: BarChart3, text: "Live analytics" },
               ].map((item) => (

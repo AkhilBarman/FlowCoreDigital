@@ -82,7 +82,7 @@ const STEP_DESCRIPTIONS = [
   "A potential customer discovers your business online and lands on your site.",
   "They fill in your contact or enquiry form — the moment that matters most.",
   "FlowCore receives the enquiry instantly and adds it to your pipeline.",
-  "A professional welcome email goes out automatically from your Gmail account.",
+  "A professional welcome email goes out automatically from your email account.",
   "Timed follow-up emails keep the conversation going without manual effort.",
   "Your team reviews, updates status, and manages every lead in one workspace.",
   "Track progress from first enquiry through to a booked, joined customer.",
