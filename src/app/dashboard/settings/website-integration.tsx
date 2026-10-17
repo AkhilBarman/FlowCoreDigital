@@ -172,13 +172,13 @@ export function WebsiteIntegration({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <Button
               type="button"
               variant={activeTab === "customize" ? "default" : "outline"}
               size="sm"
               onClick={() => setActiveTab("customize")}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm"
+              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm w-full sm:w-auto justify-center"
             >
               <SlidersHorizontal className="size-3.5" />
               Customize Fields
@@ -189,7 +189,7 @@ export function WebsiteIntegration({
               variant={activeTab === "snippet" ? "default" : "outline"}
               size="sm"
               onClick={() => setActiveTab("snippet")}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm"
+              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm w-full sm:w-auto justify-center"
             >
               <Code className="size-3.5" />
               Embed Snippet
@@ -203,7 +203,7 @@ export function WebsiteIntegration({
           <div className="lg:col-span-7 space-y-5">
             {activeTab === "customize" ? (
               <div className="space-y-5 rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-                <div className="flex items-center justify-between border-b border-border/50 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/50 pb-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <SlidersHorizontal className="size-3.5 text-primary" /> Form Content &amp; Fields
                   </span>
@@ -213,7 +213,7 @@ export function WebsiteIntegration({
                     size="sm"
                     onClick={handleSaveConfig}
                     disabled={saving}
-                    className="h-8 gap-1.5 text-xs font-semibold cursor-pointer shadow-sm"
+                    className="w-full sm:w-auto h-8 gap-1.5 text-xs font-semibold cursor-pointer shadow-sm justify-center"
                   >
                     {savedSuccess ? (
                       <>
@@ -369,7 +369,7 @@ export function WebsiteIntegration({
                             />
                           </div>
 
-                          <div className="flex items-center gap-2 w-full sm:w-auto">
+                          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
                             <select
                               value={field.type}
                               onChange={(e) =>
@@ -377,7 +377,7 @@ export function WebsiteIntegration({
                                   type: e.target.value as CustomFormField["type"],
                                 })
                               }
-                              className="h-8 rounded-lg border border-border/70 bg-background px-2 text-xs font-medium text-foreground outline-none"
+                              className="h-8 rounded-lg border border-border/70 bg-background px-2 text-xs font-medium text-foreground outline-none flex-1 sm:flex-initial"
                             >
                               <option value="text">Short Text</option>
                               <option value="textarea">Long Textarea</option>

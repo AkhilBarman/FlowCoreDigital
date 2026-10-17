@@ -299,13 +299,13 @@ export function EmailTemplatesManager({
             The AI will ask you 3 quick diagnostic questions before crafting your 3 templates.
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1 w-full">
             <Button
               type="button"
               size="sm"
               variant="default"
               onClick={handleOpenChatGPT}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="w-full sm:w-auto h-8 gap-1.5 text-xs cursor-pointer shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               <ExternalLink className="size-3.5" />
               Open in ChatGPT
@@ -316,7 +316,7 @@ export function EmailTemplatesManager({
               size="sm"
               variant="default"
               onClick={handleOpenClaude}
-              className="h-8 gap-1.5 text-xs cursor-pointer shadow-sm bg-orange-600 hover:bg-orange-700 text-white"
+              className="w-full sm:w-auto h-8 gap-1.5 text-xs cursor-pointer shadow-sm bg-orange-600 hover:bg-orange-700 text-white"
             >
               <ExternalLink className="size-3.5" />
               Open in Claude
@@ -588,7 +588,7 @@ export function EmailTemplatesManager({
         </div>
 
         {/* Global Save Button */}
-        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-border/50">
           <span className="text-[11px] text-muted-foreground">
             Changes apply instantly to all subsequent automated emails.
           </span>
@@ -597,7 +597,7 @@ export function EmailTemplatesManager({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="h-9 gap-1.5 cursor-pointer shadow-sm text-xs font-semibold"
+            className="w-full sm:w-auto h-9 gap-1.5 cursor-pointer shadow-sm text-xs font-semibold"
           >
             {savedSuccess ? (
               <>

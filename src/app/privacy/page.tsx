@@ -65,7 +65,7 @@ export default function PrivacyPage() {
             <div className="space-y-2 text-sm sm:text-base">
               <p>
                 <strong className="text-foreground">Scope of Access:</strong> We request only the permissions necessary
-                to deliver messages (<code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground font-mono">https://www.googleapis.com/auth/gmail.send</code> and <code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground font-mono">https://www.googleapis.com/auth/userinfo.email</code>).
+                to deliver messages (<code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground font-mono break-all">https://www.googleapis.com/auth/gmail.send</code> and <code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground font-mono break-all">https://www.googleapis.com/auth/userinfo.email</code>).
               </p>
               <p>
                 <strong className="text-foreground">No Inbox Scanning or Reading:</strong> We do not read, view, parse,

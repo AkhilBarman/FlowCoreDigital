@@ -200,11 +200,11 @@ export function StatusLabelsManager({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
             <Button
               type="submit"
               disabled={saving}
-              className="h-9 gap-1.5 cursor-pointer shadow-sm text-xs font-medium"
+              className="w-full sm:w-auto h-9 gap-1.5 cursor-pointer shadow-sm text-xs font-medium"
             >
               {savedSuccess ? (
                 <>

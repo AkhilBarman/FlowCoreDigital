@@ -358,14 +358,14 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
           )}
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1 w-full">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-1 w-full">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={testEmailStatus.loading}
               onClick={handleSendTestEmail}
-              className="flex items-center gap-1.5 cursor-pointer text-xs"
+              className="flex items-center justify-center gap-1.5 cursor-pointer text-xs w-full sm:w-auto"
               id="test-email-btn"
             >
               {testEmailStatus.loading ? (
@@ -381,7 +381,7 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
               variant="outline"
               size="sm"
               onClick={() => setIsReconnecting(true)}
-              className="flex items-center gap-1.5 cursor-pointer text-xs"
+              className="flex items-center justify-center gap-1.5 cursor-pointer text-xs w-full sm:w-auto"
               id="reconnect-email-btn"
             >
               <RefreshCw className="size-3.5" />
@@ -394,7 +394,7 @@ export function EmailIntegrationManager({ initialIntegration }: EmailIntegration
               size="sm"
               disabled={isDisconnecting || isPending}
               onClick={handleDisconnect}
-              className="flex items-center gap-1.5 cursor-pointer text-xs ml-auto"
+              className="flex items-center justify-center gap-1.5 cursor-pointer text-xs w-full sm:w-auto sm:ml-auto"
               id="disconnect-email-btn"
             >
               {isDisconnecting ? (

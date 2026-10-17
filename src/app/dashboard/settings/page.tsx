@@ -191,7 +191,7 @@ async function SettingsContent({
       {/* Organization */}
       {org && (
         <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
-          <div className="flex items-start gap-3.5 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
             <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
               <Building2 className="size-5" />
             </div>
