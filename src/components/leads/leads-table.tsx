@@ -202,8 +202,8 @@ const LeadCard = memo(function LeadCard({
       exit={{ opacity: 0, scale: 0.97, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-5 shadow-sm transition-all duration-200",
-        "hover:-translate-y-1 hover:shadow-md hover:border-border/90",
+        "group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-card/60 p-5.5 shadow-xs backdrop-blur-md transition-all duration-300",
+        "hover:border-border/90 hover:shadow-md",
         saving && "opacity-60"
       )}
     >
@@ -312,10 +312,10 @@ const LeadCard = memo(function LeadCard({
             disabled={saving}
             onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
           >
-            <SelectTrigger className="h-8.5 min-w-[130px] w-auto max-w-[160px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+            <SelectTrigger className="h-9 min-w-[130px] w-auto max-w-[160px] rounded-xl border-border/70 bg-card/60 text-left text-xs shadow-2xs backdrop-blur-sm">
               <SelectValue>{statusLabels[lead.status]}</SelectValue>
             </SelectTrigger>
-            <SelectContent className="backdrop-blur-xl">
+            <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
               {statusSelectItems(lead.status, statusLabels)}
             </SelectContent>
           </Select>
@@ -323,7 +323,7 @@ const LeadCard = memo(function LeadCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-8.5 text-xs px-3 font-semibold cursor-pointer border-border/80 bg-background/50 hover:bg-muted/50 hover:text-foreground shrink-0 shadow-xs"
+            className="h-9 rounded-xl text-xs px-3.5 font-semibold cursor-pointer border-border/70 bg-card/60 hover:bg-muted/60 hover:text-foreground shrink-0 shadow-2xs backdrop-blur-sm"
             onClick={() => onViewDetails(lead)}
             disabled={saving}
           >
@@ -495,16 +495,16 @@ export function LeadsTable({
   return (
     <div className="animate-in fade-in duration-200 space-y-6">
       {/* Top Info Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border border-border/50 bg-card/60 px-4 py-3.5 text-sm shadow-sm sm:px-5">
-        <div className="mt-0.5 shrink-0 rounded-lg bg-primary/10 p-1.5">
-          <Tag className="size-3.5 text-primary" />
+      <div className="flex items-start gap-3 rounded-2xl border border-border/60 bg-card/60 px-5 py-4 text-sm shadow-xs backdrop-blur-md">
+        <div className="mt-0.5 shrink-0 rounded-xl bg-primary/10 p-2 text-primary ring-1 ring-primary/20">
+          <Tag className="size-3.5" />
         </div>
-        <p className="leading-relaxed text-muted-foreground">
+        <p className="leading-relaxed text-xs sm:text-sm text-muted-foreground">
           Update the status to move leads through your pipeline —{" "}
-          <span className="font-medium text-foreground">{statusLabels.NEW_LEAD}</span> and{" "}
-          <span className="font-medium text-foreground">{statusLabels.CONTACTED}</span> keep follow-ups running.{" "}
-          <span className="font-medium text-foreground">{statusLabels.JOINED}</span> or{" "}
-          <span className="font-medium text-foreground">{statusLabels.NOT_INTERESTED}</span> stops automation automatically.
+          <span className="font-semibold text-foreground">{statusLabels.NEW_LEAD}</span> and{" "}
+          <span className="font-semibold text-foreground">{statusLabels.CONTACTED}</span> keep follow-ups running.{" "}
+          <span className="font-semibold text-foreground">{statusLabels.JOINED}</span> or{" "}
+          <span className="font-semibold text-foreground">{statusLabels.NOT_INTERESTED}</span> stops automation automatically.
         </p>
       </div>
 
@@ -513,26 +513,26 @@ export function LeadsTable({
         {/* Row 1: Search & Sorting */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full max-w-md flex-1">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/60" />
             <input
               type="text"
               placeholder="Search by name, email, phone or service…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 w-full rounded-xl border border-border/70 bg-background pl-9 pr-4 text-sm outline-none transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground shadow-sm"
+              className="h-9.5 w-full rounded-xl border border-border/70 bg-card/60 pl-10 pr-4 text-xs font-medium outline-none transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground shadow-2xs backdrop-blur-sm"
             />
           </div>
 
           <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
               <ArrowUpDown className="size-3.5 text-muted-foreground/70" />
               Sort:
             </span>
             <Select value={sortBy} onValueChange={(val) => setSortBy(val as "NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA")}>
-              <SelectTrigger className="h-9 w-[180px] border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
+              <SelectTrigger className="h-9.5 w-[180px] rounded-xl border-border/70 bg-card/60 text-left text-xs shadow-2xs backdrop-blur-sm">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="backdrop-blur-xl">
+              <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
                 <SelectItem value="NEWEST">Newest First</SelectItem>
                 <SelectItem value="OLDEST">Oldest First</SelectItem>
                 <SelectItem value="RECENTLY_UPDATED">Recently Updated</SelectItem>
@@ -543,56 +543,54 @@ export function LeadsTable({
           </div>
         </div>
 
-        {/* Row 2: Status Pills */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-            <button
-              onClick={() => setStatusFilter("ALL")}
-              className={cn(
-                "flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border whitespace-nowrap transition-all duration-200 cursor-pointer shadow-xs",
-                statusFilter === "ALL"
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background/50 text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
-              )}
-            >
-              <span>All Leads</span>
-              <span className={cn(
-                "rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors duration-200",
-                statusFilter === "ALL"
-                  ? "bg-primary-foreground/20 text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-              )}>
-                {counts.ALL}
-              </span>
-            </button>
+        {/* Row 2: Status Segmented Controls */}
+        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-muted/30 p-1.5 backdrop-blur-sm sm:w-fit overflow-x-auto">
+          <button
+            onClick={() => setStatusFilter("ALL")}
+            className={cn(
+              "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap",
+              statusFilter === "ALL"
+                ? "bg-background text-foreground shadow-2xs font-semibold border border-border/70"
+                : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
+            )}
+          >
+            <span>All Leads</span>
+            <span className={cn(
+              "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors duration-200",
+              statusFilter === "ALL"
+                ? "bg-primary/15 text-primary"
+                : "bg-muted text-muted-foreground"
+            )}>
+              {counts.ALL}
+            </span>
+          </button>
 
-            {LEAD_STATUS_ORDER.map((status) => {
-              const count = counts[status];
-              const isSelected = statusFilter === status;
-              return (
-                <button
-                  key={status}
-                  onClick={() => setStatusFilter(status)}
-                  className={cn(
-                    "flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border whitespace-nowrap transition-all duration-200 cursor-pointer shadow-xs",
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background/50 text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
-                  )}
-                >
-                  <span>{statusLabels[status]}</span>
-                  <span className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors duration-200",
-                    isSelected
-                      ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                  )}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {LEAD_STATUS_ORDER.map((status) => {
+            const count = counts[status];
+            const isSelected = statusFilter === status;
+            return (
+              <button
+                key={status}
+                onClick={() => setStatusFilter(status)}
+                className={cn(
+                  "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  isSelected
+                    ? "bg-background text-foreground shadow-2xs font-semibold border border-border/70"
+                    : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
+                )}
+              >
+                <span>{statusLabels[status]}</span>
+                <span className={cn(
+                  "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors duration-200",
+                  isSelected
+                    ? "bg-primary/15 text-primary"
+                    : "bg-muted text-muted-foreground"
+                )}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

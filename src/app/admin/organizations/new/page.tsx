@@ -71,16 +71,18 @@ export default function NewOrganizationPage() {
         <span className="text-foreground">New organization</span>
       </nav>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">New organization</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          New Organization
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Creates an isolated tenant with webhook credentials and owner routing.
+          Creates an isolated workspace tenant with webhook credentials and owner routing.
         </p>
       </div>
 
-      <form action={onSubmit} className="space-y-5 rounded-2xl border border-border/60 bg-card/60 p-4 shadow-sm sm:p-6">
+      <form action={onSubmit} className="space-y-6 rounded-2xl border border-border/60 bg-card/60 p-6 shadow-xs backdrop-blur-md sm:p-8">
         <div className="space-y-2">
           <Label htmlFor="name">Business name</Label>
-          <Input id="name" name="name" required placeholder="Apex Fitness Studio" />
+          <Input id="name" name="name" required placeholder="Apex Fitness Studio" className="h-9.5 rounded-xl border-border/70 bg-card/60" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="ownerEmail">Owner email</Label>

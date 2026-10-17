@@ -60,24 +60,24 @@ export default async function OrganizationDetailPage({ params }: Props) {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
                 {organization.name}
               </h1>
               <SubscriptionStatusBadge status={organization.subscriptionStatus} />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               {businessTypeLabel(organization.businessType)} · Slug{" "}
-              <span className="font-mono text-foreground">{organization.slug}</span>
+              <span className="font-mono text-foreground font-semibold">{organization.slug}</span>
             </p>
           </div>
           <Link
             href={`/admin/organizations/${id}/leads`}
             prefetch
-            className={cn(buttonVariants(), "shrink-0 self-start gap-1.5")}
+            className={cn(buttonVariants(), "h-9.5 rounded-xl px-4 text-xs font-semibold shadow-2xs shrink-0 self-start gap-1.5 cursor-pointer")}
           >
             <Users className="size-4" />
-            View leads
+            View Leads
           </Link>
         </div>
       </div>
@@ -88,23 +88,23 @@ export default async function OrganizationDetailPage({ params }: Props) {
       {/* Operational snapshot */}
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Total leads", value: organization._count.leads, icon: Inbox },
-          { label: "Synced users", value: organization._count.users, icon: Users },
-          { label: "Report snapshots", value: organization._count.reports, icon: FileBarChart },
+          { label: "Total Leads", value: organization._count.leads, icon: Inbox },
+          { label: "Synced Users", value: organization._count.users, icon: Users },
+          { label: "Report Snapshots", value: organization._count.reports, icon: FileBarChart },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-border/60 bg-card/60 p-4 shadow-sm"
+            className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5.5 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {stat.label}
               </p>
-              <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                <stat.icon className="size-4" />
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-2xs">
+                <stat.icon className="size-4.5" />
               </div>
             </div>
-            <p className="mt-3 text-2xl font-bold tabular-nums text-foreground">
+            <p className="mt-3 text-3xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-4xl">
               {stat.value}
             </p>
           </div>

@@ -46,7 +46,7 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
 
             <div className="hidden h-5 w-px bg-border/60 md:block" />
 
-            <nav className="hidden items-center gap-0.5 md:flex">
+            <nav className="hidden items-center gap-1.5 md:flex rounded-2xl border border-border/60 bg-muted/30 p-1 backdrop-blur-sm">
               {links.map((link) => {
                 const active = isActive(link);
                 return (
@@ -56,13 +56,13 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
                     prefetch
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                      "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
                       active
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        ? "bg-background text-foreground shadow-2xs border border-border/70"
+                        : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
                     )}
                   >
-                    <link.icon className="size-4 shrink-0" />
+                    <link.icon className="size-3.5 shrink-0" />
                     {link.label}
                   </Link>
                 );

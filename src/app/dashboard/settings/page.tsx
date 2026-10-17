@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Mail, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Mail, CheckCircle2, AlertTriangle, Settings2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import { DashboardLoadingView } from "@/components/dashboard/dashboard-loading-view";
@@ -183,7 +183,7 @@ async function SettingsContent({
 
       {/* Pipeline Status Tags */}
       {org && (
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-5.5 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md">
           <StatusLabelsManager
             initialLabels={resolvedLabels}
             businessType={org.businessType}
@@ -193,7 +193,7 @@ async function SettingsContent({
 
       {/* Email Templates & AI Copywriter */}
       {org && (
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-5.5 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md">
           <EmailTemplatesManager
             initialTemplates={templatesMap}
             organizationName={org.name}
@@ -207,18 +207,23 @@ async function SettingsContent({
       {org && <ClientSubscriptionCard organization={org} />}
 
       {/* Email Integration */}
-      <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
-          <div className="rounded-xl bg-primary/10 p-2.5 text-primary ring-1 ring-primary/15 shrink-0">
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-5.5 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md">
+        <div className="flex flex-col sm:flex-row items-start gap-4">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-2xs">
             <Mail className="size-5" />
           </div>
           <div className="min-w-0 flex-1 space-y-4 w-full">
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-foreground">
-                Email Integration
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Connect Gmail or your business email provider to send automated welcome emails and follow-ups.
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold tracking-tight text-foreground">
+                  Email Integration
+                </h2>
+                <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                  Dispatch
+                </span>
+              </div>
+              <p className="mt-1 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                Connect your business email provider or OAuth account to send automated welcome emails and scheduled follow-ups.
               </p>
             </div>
 
@@ -228,7 +233,7 @@ async function SettingsContent({
       </div>
 
       {/* Website Integration */}
-      <div className="rounded-2xl border border-border/60 bg-card/60 p-4 sm:p-6 shadow-sm">
+      <div className="rounded-2xl border border-border/60 bg-card/60 p-5.5 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md">
         <WebsiteIntegration
           slug={org?.slug ?? null}
           initialConfig={org?.formConfig}
@@ -242,10 +247,23 @@ async function SettingsContent({
 export default function SettingsPage({ searchParams }: SettingsPageProps) {
   return (
     <div className="space-y-8 sm:space-y-10 w-full max-w-full">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Manage your organization, email integration, website connection, and subscription.
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+            </span>
+            <Settings2 className="size-3.5" />
+            Workspace Configuration & Settings
+          </div>
+        </div>
+
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          Settings
+        </h1>
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Configure pipeline stages, AI email templates, provider integrations, and website embeds.
         </p>
       </div>
 

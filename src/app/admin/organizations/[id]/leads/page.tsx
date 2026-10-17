@@ -68,26 +68,26 @@ export default async function OrganizationLeadsPage({ params }: Props) {
             <span aria-hidden>/</span>
             <span className="font-medium text-foreground">Leads</span>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
             Leads · {organization.name}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Enquiries for this organization only. Slug{" "}
-            <span className="font-mono text-foreground font-medium">{organization.slug}</span>
+            <span className="font-mono text-foreground font-semibold">{organization.slug}</span>
           </p>
         </div>
         <Link
           href={`/admin/organizations/${id}`}
           prefetch
-          className={cn(buttonVariants({ variant: "outline" }), "shrink-0 self-start")}
+          className={cn(buttonVariants({ variant: "outline" }), "h-9 rounded-xl px-4 text-xs font-semibold border-border/70 bg-card/60 shadow-2xs shrink-0 self-start")}
         >
-          Organization settings
+          Organization Settings
         </Link>
       </div>
 
       {/* Cards Grid View */}
       {leads.length === 0 ? (
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-12 text-center text-sm text-muted-foreground shadow-sm backdrop-blur-md">
+        <div className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-12 text-center text-sm text-muted-foreground shadow-xs backdrop-blur-md">
           <ShieldAlert className="mx-auto size-8 opacity-40 mb-2 text-muted-foreground" />
           <p className="font-semibold text-foreground">No leads for this organization yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -99,7 +99,7 @@ export default async function OrganizationLeadsPage({ params }: Props) {
           {leads.map((lead) => (
             <div
               key={lead.id}
-              className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card/60 p-5 shadow-sm backdrop-blur-md transition-all duration-200 hover:shadow-md hover:border-border/90"
+              className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card/60 p-5.5 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-border/90 hover:shadow-md"
             >
               <div className="space-y-4">
                 {/* Header & Badges */}
