@@ -90,6 +90,12 @@ Before generating the final templates, please ask me 3 quick questions about:
 2. The tone (e.g. professional, friendly, energetic, direct)
 3. The main Call to Action (e.g. reply to this email, book a consultation call, drop in)
 
+CRITICAL WRITING RULES:
+- Write like a real human founder or business manager: concise, warm, crisp, and direct.
+- DO NOT use em-dashes (—), en-dashes (–), or mid-sentence hyphens (-). Use clean commas or separate sentences.
+- Avoid robotic AI filler phrases like "delighted to be part of your journey", "whether your goal is", or "look no further".
+- Keep every email under 100 words. High clarity, clear next step, zero fluff.
+
 Once I answer, produce the 3 emails strictly inside these delimiters so our software can automatically import them:
 
 ---START_WELCOME---

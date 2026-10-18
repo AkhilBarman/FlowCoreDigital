@@ -500,11 +500,11 @@ export function LeadsTable({
           <Tag className="size-3.5" />
         </div>
         <p className="leading-relaxed text-xs sm:text-sm text-muted-foreground">
-          Update the status to move leads through your pipeline —{" "}
+          Move leads across stages to control automations.{" "}
           <span className="font-semibold text-foreground">{statusLabels.NEW_LEAD}</span> and{" "}
-          <span className="font-semibold text-foreground">{statusLabels.CONTACTED}</span> keep follow-ups running.{" "}
-          <span className="font-semibold text-foreground">{statusLabels.JOINED}</span> or{" "}
-          <span className="font-semibold text-foreground">{statusLabels.NOT_INTERESTED}</span> stops automation automatically.
+          <span className="font-semibold text-foreground">{statusLabels.CONTACTED}</span> keep scheduled outreach active, while{" "}
+          <span className="font-semibold text-foreground">{statusLabels.JOINED}</span> and{" "}
+          <span className="font-semibold text-foreground">{statusLabels.NOT_INTERESTED}</span> conclude the sequence.
         </p>
       </div>
 
@@ -981,7 +981,7 @@ export function LeadsTable({
                                 </h5>
                                 {event.timestamp && (
                                   <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-                                    {format(new Date(event.timestamp), "MMM d, yyyy — h:mm a")}
+                                    {format(new Date(event.timestamp), "MMM d, yyyy, h:mm a")}
                                   </span>
                                 )}
                               </div>

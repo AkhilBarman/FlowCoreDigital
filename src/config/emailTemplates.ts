@@ -210,7 +210,7 @@ export const industryTemplates: Record<BusinessType, IndustryTemplateContent> = 
   // ─────────────────────────────────────────────────────────────────────────
   Clinic: {
     welcome: {
-      subject: (orgName) => `Welcome to ${orgName} - Consultation Inquiry`,
+      subject: (orgName) => `Welcome to ${orgName}: Consultation Inquiry`,
       body: (_leadName, orgName, service) =>
         `Thank you for choosing <strong>${orgName}</strong>.<br/><br/>` +
         `We have received your consultation inquiry regarding <strong>${service}</strong>. Our clinical team is dedicated to providing high-quality, personalized healthcare services.<br/><br/>` +

@@ -142,7 +142,7 @@ export default function NewOrganizationPage() {
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Default Subscription Settings</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-              🟡 Trial (Growth — $39/mo)
+              🟡 Trial (Growth: $39/mo)
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

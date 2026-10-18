@@ -77,7 +77,7 @@ export async function LeadsContent() {
           Leads
         </h1>
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Every enquiry in one place — prioritize follow-ups, update pipeline stages, and automate customer conversions.
+          Manage incoming leads, advance pipeline stages, and track conversions in real time.
         </p>
       </div>
       <LeadsTable

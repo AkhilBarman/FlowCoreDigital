@@ -90,7 +90,7 @@ export async function exportToPdf(
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text("FlowCore — Analytics Report", 14, 10);
+  doc.text("FlowCore Analytics Report", 14, 10);
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.text(`Generated: ${generatedOn}`, 14, 17);

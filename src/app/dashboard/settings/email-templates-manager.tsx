@@ -77,6 +77,23 @@ const EMAIL_STEPS: EmailStepMeta[] = [
   },
 ];
 
+function cleanLoadedSubject(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/\s*[—–]\s*/g, ": ")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function cleanLoadedBody(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/(\w+)\s*[—–]\s*(\w+)/g, "$1, $2")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 export function EmailTemplatesManager({
   initialTemplates,
   organizationName,
@@ -103,26 +120,33 @@ export function EmailTemplatesManager({
 
   const [templates, setTemplates] = useState({
     WELCOME: {
-      subject: initialTemplates.WELCOME?.subject || `Welcome to ${organizationName}!`,
-      body:
+      subject: cleanLoadedSubject(
+        initialTemplates.WELCOME?.subject || `Welcome to ${organizationName}`
+      ),
+      body: cleanLoadedBody(
         initialTemplates.WELCOME?.body ||
-        `Thank you for reaching out to {{business_name}}!\n\nWe received your inquiry regarding our {{service}} programs and would love to get you started.\n\nReply directly to this email to book your introductory session.`,
+          `Hi {{lead_name}},\n\nThanks for reaching out to {{business_name}}. We received your inquiry regarding our {{service}} programs and would love to help you get started.\n\nReply directly to this email to book your introductory session or ask any questions.`
+      ),
     },
     FOLLOWUP_DAY_1: {
-      subject:
+      subject: cleanLoadedSubject(
         initialTemplates.FOLLOWUP_DAY_1?.subject ||
-        `Checking in from ${organizationName}`,
-      body:
+          `Quick check-in from ${organizationName}`
+      ),
+      body: cleanLoadedBody(
         initialTemplates.FOLLOWUP_DAY_1?.body ||
-        `Hi {{lead_name}},\n\nI wanted to quickly check in! Are you still looking to get started with {{service}} at {{business_name}}?\n\nLet me know if you have any questions or when you might be free to chat.`,
+          `Hi {{lead_name}},\n\nI wanted to follow up on your enquiry about {{service}} at {{business_name}}.\n\nDo you have a few minutes this week for a brief call to go over options and next steps?`
+      ),
     },
     FOLLOWUP_DAY_3: {
-      subject:
+      subject: cleanLoadedSubject(
         initialTemplates.FOLLOWUP_DAY_3?.subject ||
-        `Your special invitation to ${organizationName}`,
-      body:
+          `Your reservation at ${organizationName}`
+      ),
+      body: cleanLoadedBody(
         initialTemplates.FOLLOWUP_DAY_3?.body ||
-        `Hi {{lead_name}},\n\nI know life gets busy, but I wanted to make sure you didn't miss out on exploring {{service}} at {{business_name}}.\n\nReply to this email if you'd like to reserve your spot!`,
+          `Hi {{lead_name}},\n\nChecking in one last time regarding {{service}} at {{business_name}}.\n\nSpots for this week are filling up quickly. If you are still interested, reply to this email and we will secure your place.`
+      ),
     },
   });
 
@@ -164,13 +188,22 @@ export function EmailTemplatesManager({
       setTemplates((prev) => {
         const next = { ...prev };
         if (hasWelcome) {
-          next.WELCOME = { subject: parsed.welcome!.subject, body: parsed.welcome!.body };
+          next.WELCOME = {
+            subject: cleanLoadedSubject(parsed.welcome!.subject),
+            body: cleanLoadedBody(parsed.welcome!.body),
+          };
         }
         if (hasDay1) {
-          next.FOLLOWUP_DAY_1 = { subject: parsed.day1!.subject, body: parsed.day1!.body };
+          next.FOLLOWUP_DAY_1 = {
+            subject: cleanLoadedSubject(parsed.day1!.subject),
+            body: cleanLoadedBody(parsed.day1!.body),
+          };
         }
         if (hasDay3) {
-          next.FOLLOWUP_DAY_3 = { subject: parsed.day3!.subject, body: parsed.day3!.body };
+          next.FOLLOWUP_DAY_3 = {
+            subject: cleanLoadedSubject(parsed.day3!.subject),
+            body: cleanLoadedBody(parsed.day3!.body),
+          };
         }
         return next;
       });

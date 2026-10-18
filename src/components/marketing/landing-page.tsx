@@ -46,60 +46,60 @@ const navLinks = [
 const features = [
   {
     icon: Globe,
-    title: "Website Lead Capture",
-    body: "A simple webhook or form embed drops every enquiry straight into FlowCore—no manual entry, no missed leads.",
+    title: "Instant Lead Capture",
+    body: "Route website enquiries directly into your pipeline using our plug-and-play form embed or webhooks.",
   },
   {
     icon: Inbox,
-    title: "Centralized Lead Management",
-    body: "All your enquiries in one searchable, filterable workspace. Know who to follow up with at a glance.",
+    title: "Unified Lead Desk",
+    body: "Every prospect organized in one searchable inbox. Prioritize hot inquiries and take action in seconds.",
   },
   {
     icon: Mail,
-    title: "Automated Welcome Emails",
-    body: "Every new lead gets a professional welcome email the moment they submit—using your own email account.",
+    title: "Direct Welcome Dispatch",
+    body: "Send instant personal confirmations from your authenticated Google, Microsoft, or SMTP business email.",
   },
   {
     icon: BellRing,
-    title: "Smart Follow-up Sequences",
-    body: "Two-stage follow-up emails run automatically. They pause the second a lead joins—no awkward extra messages.",
+    title: "Automated Follow-Up Cadence",
+    body: "Deliver timely multi-touch follow-ups that automatically stop the moment a client books or joins.",
   },
   {
     icon: Tag,
-    title: "Pipeline Status Tracking",
-    body: "Move leads through New → Contacted → Joined with a single click. Automation adapts to each status change.",
+    title: "Custom Pipeline Stages",
+    body: "Tailor your pipeline stages to match your exact sales process and trigger status-aware automations.",
   },
   {
     icon: BarChart3,
-    title: "Reports & Conversion Insights",
-    body: "Daily snapshots and live metrics show your contact rates, conversion trends, and follow-up performance.",
+    title: "Conversion Intelligence",
+    body: "Track contact velocity, close rates, and outreach volume with automated daily and monthly reports.",
   },
 ];
 
 const faqs = [
   {
     q: "What is FlowCore?",
-    a: "FlowCore is a lead management and automation platform for service businesses. It captures website enquiries, sends automated emails, and keeps your pipeline organized in one clean workspace.",
+    a: "FlowCore is an inbound revenue engine built specifically for service businesses. It captures prospective clients from your website, triggers instant personalized email outreach, and tracks every lead to conversion.",
   },
   {
-    q: "How does FlowCore capture website enquiries?",
-    a: "FlowCore provides a webhook endpoint and a simple embed snippet you add to your website contact form. Enquiries are captured instantly, with no manual work required.",
+    q: "How does FlowCore capture leads from my website?",
+    a: "You can embed our lightweight enquiry widget with one line of script or connect your existing forms via webhook. Leads stream directly into your dashboard with zero latency.",
   },
   {
-    q: "Do I need to rebuild my website?",
-    a: "No. FlowCore works with your existing website. You add a small script or point your form to the FlowCore webhook — that's it.",
+    q: "Do I need to rebuild or change my website?",
+    a: "Not at all. FlowCore works on any website platform including WordPress, Webflow, Squarespace, Shopify, or custom React and HTML builds.",
   },
   {
-    q: "Can I connect my business email account?",
-    a: "Yes. FlowCore integrates with your business email via OAuth 2.0 or SMTP. Welcome emails and follow-ups are sent directly from your email account, so recipients see your real email address.",
+    q: "Will emails come from my own business domain?",
+    a: "Yes. FlowCore connects directly to your Google Workspace, Microsoft 365, or custom SMTP inbox. All emails arrive from your verified domain address, maintaining trust and high deliverability.",
   },
   {
-    q: "How do automated follow-ups work?",
-    a: "After a lead arrives, FlowCore sends a follow-up email on day 1, and another on day 3. The sequence stops automatically when a lead's status changes to Joined or Not Interested.",
+    q: "How do automated follow-up sequences run?",
+    a: "When a lead arrives, FlowCore dispatches a welcome email immediately, followed by scheduled day 1 and day 3 touchpoints. When you advance the lead status to Joined or Won, further outreach halts instantly.",
   },
   {
-    q: "Who is FlowCore designed for?",
-    a: "FlowCore is built for service businesses that receive website enquiries — gyms, clinics, consultancies, trades, academies, and similar businesses that live on inbound leads.",
+    q: "Who gets the most value from FlowCore?",
+    a: "Service organizations relying on high-intent inbound inquiries, including fitness studios, wellness clinics, consultancies, specialized academies, and high-ticket trade professionals.",
   },
 ];
 
@@ -312,10 +312,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
             <motion.p
               custom={2}
               variants={fadeUp}
-              className="mx-auto mt-6 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg"
+              className="mx-auto mt-6 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg leading-relaxed"
             >
-              FlowCore captures leads the moment they arrive, sends a welcome email, runs timely
-              follow-ups, and keeps your pipeline visible — so nothing slips through the cracks.
+              Capture incoming web leads instantly, dispatch verified personal outreach, and track conversions through an intuitive sales pipeline built for service businesses.
             </motion.p>
 
             <motion.div
@@ -492,12 +491,10 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                 <BarChart3 className="size-3.5 text-primary" /> Built for clarity
               </div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Your entire pipeline, visible at a glance
+                Total pipeline visibility without the clutter
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Every lead that comes through your website appears in a clean, organized card view. 
-                Update statuses, view timelines, manage follow-ups, and see your conversion 
-                insights — all from one workspace.
+                Every inbound inquiry arrives in a focused workspace with contact details, activity timelines, and live conversion analytics.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -557,7 +554,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               </div>
               {/* Mini chart bars */}
               <div className="mt-4 rounded-xl border border-border/40 bg-background/60 p-4">
-                <p className="mb-3 text-[11px] font-medium text-muted-foreground">New leads — last 7 days</p>
+                <p className="mb-3 text-[11px] font-medium text-muted-foreground">New leads in the last 7 days</p>
                 <div className="flex items-end gap-1.5 h-16">
                   {[3, 7, 5, 12, 8, 15, 10].map((h, i) => (
                     <div
@@ -626,11 +623,10 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                 <Zap className="size-6 text-primary" />
               </div>
               <h2 className="text-2xl font-bold tracking-tight md:text-3xl">
-                Ready to grow without the chaos?
+                Ready to scale your client bookings?
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-                Set up in minutes. No website rebuilds. No complicated CRM. Just a clean workspace 
-                that turns enquiries into customers — automatically.
+                Set up in under five minutes. Keep your existing website and let FlowCore automate your inbound follow-ups.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 {signedIn ? (

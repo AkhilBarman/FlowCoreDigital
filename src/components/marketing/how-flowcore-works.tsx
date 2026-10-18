@@ -80,7 +80,7 @@ const WORKFLOW_STEPS: WorkflowStep[] = [
 
 const STEP_DESCRIPTIONS = [
   "A potential customer discovers your business online and lands on your site.",
-  "They fill in your contact or enquiry form — the moment that matters most.",
+  "They complete your enquiry or booking form directly on your website.",
   "FlowCore receives the enquiry instantly and adds it to your pipeline.",
   "A professional welcome email goes out automatically from your email account.",
   "Timed follow-up emails keep the conversation going without manual effort.",
@@ -169,7 +169,7 @@ export function HowFlowCoreWorks() {
           <Zap className="size-3.5 text-primary" /> How FlowCore Works
         </div>
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          From enquiry to customer — automatically
+          From first enquiry to confirmed customer
         </h2>
         <p className="mt-3 text-sm text-muted-foreground sm:text-base">
           Seven steps. Zero manual chasing. FlowCore handles the workflow so you can

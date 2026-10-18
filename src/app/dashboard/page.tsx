@@ -41,13 +41,12 @@ export default async function DashboardHomePage({ searchParams }: DashboardPageP
             <CardHeader>
               <CardTitle className="text-lg">Welcome to FlowCore Digital</CardTitle>
               <CardDescription className="text-sm leading-relaxed">
-                A calmer way to run enquiries, follow-ups, and customer outcomes—built
-                for busy service teams.
+                Automate inbound inquiries, nurture follow-ups, and track conversions with precision.
               </CardDescription>
             </CardHeader>
             <CardContent className="text-sm leading-relaxed text-muted-foreground">
-              Once your workspace is linked, you will see live pipeline health, follow-up
-              status, and reporting here—everything in one place.
+              Once your workspace is connected, your live pipeline metrics, pending follow-ups,
+              and conversion reports will appear here in one unified view.
             </CardContent>
           </Card>
           <Card className="overflow-hidden border-border/60 bg-card/70 shadow-sm backdrop-blur-md transition-shadow hover:shadow-md">
