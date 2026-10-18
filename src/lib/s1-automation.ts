@@ -3,8 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { dispatchOrganizationEmail } from "@/lib/email-engine";
 import { getTemplateContextForLead, generateWelcomeEmail } from "@/config/emailTemplates";
 import { renderCustomTemplate } from "@/lib/template-service";
+import { validateWebhookUrl } from "@/lib/smtp-ssrf-guard";
 
 async function postJson(url: string, body: unknown) {
+  const ssrfCheck = await validateWebhookUrl(url);
+  if (!ssrfCheck.allowed) {
+    throw new Error(`SSRF guard blocked webhook destination: ${ssrfCheck.reason}`);
+  }
+
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

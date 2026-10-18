@@ -271,3 +271,47 @@ export async function validateSmtpDestination(
     };
   }
 }
+
+/**
+ * Validates an external HTTP/HTTPS webhook destination URL against SSRF attacks
+ * (blocks loopback, AWS/GCP metadata 169.254.169.254, internal IPs, and non-standard schemes).
+ */
+export async function validateWebhookUrl(rawUrl: string): Promise<{ allowed: boolean; reason?: string }> {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { allowed: false, reason: "Webhook URL must use http or https protocol" };
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    if (net.isIP(host)) {
+      if (isProhibitedIp(host)) {
+        return { allowed: false, reason: `Target IP ${host} is prohibited (private or reserved)` };
+      }
+      return { allowed: true };
+    }
+
+    if (!isValidHostnameFormat(host)) {
+      return { allowed: false, reason: `Disallowed hostname syntax: ${host}` };
+    }
+
+    if (VERIFIED_PROVIDER_HOSTS.has(host)) {
+      return { allowed: true };
+    }
+
+    const lookupResults = await dns.promises.lookup(host, { all: true });
+    if (!lookupResults || lookupResults.length === 0) {
+      return { allowed: false, reason: `Could not resolve hostname "${host}"` };
+    }
+
+    for (const res of lookupResults) {
+      if (isProhibitedIp(res.address)) {
+        return { allowed: false, reason: `Hostname resolves to prohibited IP ${res.address}` };
+      }
+    }
+
+    return { allowed: true };
+  } catch {
+    return { allowed: false, reason: "Invalid webhook URL format" };
+  }
+}

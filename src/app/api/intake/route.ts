@@ -52,7 +52,15 @@ export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   const rateCheck = checkRateLimit(`intake:${clientIp}`, 30, 60 * 1000);
   if (!rateCheck.allowed) {
-    return rateLimitExceededResponse(rateCheck.resetMs);
+    return corsJsonResponse(
+      { error: "Too many requests. Please try again later." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": Math.ceil(rateCheck.resetMs / 1000).toString(),
+        },
+      }
+    );
   }
 
   let json: unknown;
@@ -71,6 +79,19 @@ export async function POST(req: Request) {
   }
 
   const { organizationSlug, ...leadPayload } = parsed.data;
+
+  // Anti-Bot Honeypot Defense: Discard automated bot submissions silently
+  if (leadPayload.honeypot && leadPayload.honeypot.trim().length > 0) {
+    console.warn(`[intake:bot_filtered] Honeypot triggered from IP ${clientIp} for slug ${organizationSlug}`);
+    return corsJsonResponse(
+      {
+        ok: true,
+        leadId: "filtered_bot",
+        automationActive: false,
+      },
+      { status: 201 }
+    );
+  }
 
   const org = await prisma.organization.findUnique({
     where: { slug: organizationSlug },

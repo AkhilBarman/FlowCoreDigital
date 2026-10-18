@@ -11,6 +11,7 @@ import { runPart2SubscriptionTests } from "./subscription-part2.test";
 import { runBrandingEmailThemeTests } from "./branding-email-theme.test";
 import { runVercelAutomationTests } from "./vercel-automation.test";
 import { runCustomLabelsAndTemplatesTests } from "./custom-labels-and-templates.test";
+import { runSdkAndSecurityTests } from "./sdk-and-intake-security.test";
 
 async function main() {
   console.log("=================================================");
@@ -19,7 +20,7 @@ async function main() {
 
   const startTime = Date.now();
   let passedSuites = 0;
-  const totalSuites = 13;
+  const totalSuites = 14;
 
   try {
     // 1. Email Crypto Tests
@@ -72,6 +73,10 @@ async function main() {
 
     // 13. Custom Status Labels & AI Templates Tests
     await runCustomLabelsAndTemplatesTests();
+    passedSuites++;
+
+    // 14. SDK Security & Anti-Bot Hardening Tests
+    await runSdkAndSecurityTests();
     passedSuites++;
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);

@@ -17,13 +17,32 @@ export const inboundLeadSchema = z.object({
   source: z.string().min(1).max(200).default("Website Form"),
   notes: z.string().max(3000).optional(),
   customFields: z.record(z.string(), z.unknown()).optional(),
+  honeypot: z.string().max(100).optional(),
+  elapsedMs: z.number().int().min(0).max(86400000).optional(),
   branding: z
     .object({
-      primaryColor: z.string().max(50).optional(),
-      fontFamily: z.string().max(200).optional(),
-      logoUrl: z.string().max(500).optional(),
-      backgroundColor: z.string().max(50).optional(),
-      textColor: z.string().max(50).optional(),
+      primaryColor: z
+        .string()
+        .max(50)
+        .regex(/^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9,.\s%]+\)$/i, "Invalid color format")
+        .optional(),
+      fontFamily: z.string().max(100).optional(),
+      logoUrl: z
+        .string()
+        .url()
+        .max(500)
+        .refine((val) => /^https?:\/\//i.test(val), "Must use http or https")
+        .optional(),
+      backgroundColor: z
+        .string()
+        .max(50)
+        .regex(/^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9,.\s%]+\)$/i, "Invalid color format")
+        .optional(),
+      textColor: z
+        .string()
+        .max(50)
+        .regex(/^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9,.\s%]+\)$/i, "Invalid color format")
+        .optional(),
     })
     .optional(),
 });

@@ -32,8 +32,42 @@
     }
   }
 
+  // Security Helpers
+  function _escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function _sanitizeId(str) {
+    if (!str) return "field";
+    return String(str).toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 50);
+  }
+
+  function _sanitizeUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    var trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed.slice(0, 500);
+    }
+    return "";
+  }
+
+  function _sanitizeColor(color) {
+    if (!color || typeof color !== "string") return null;
+    var trimmed = color.trim();
+    if (/^#[0-9a-fA-F]{3,8}$/.test(trimmed) || /^rgba?\([0-9,.\s%]+\)$/i.test(trimmed)) {
+      return trimmed.slice(0, 50);
+    }
+    return null;
+  }
+
   var FlowCore = {
-    version: "1.1.0",
+    version: "1.2.0",
     _initialized: false,
     _config: {},
 
@@ -48,7 +82,7 @@
       }
 
       this._config = {
-        organizationSlug: options.organizationSlug,
+        organizationSlug: String(options.organizationSlug).trim().slice(0, 120),
         apiUrl: options.apiUrl || defaultApiUrl,
         container: options.container || "#flowcore-enquiry, #flowcore-form, [data-flowcore-form]",
         title: options.title !== undefined ? options.title : "Get in Touch",
@@ -255,6 +289,7 @@
       }
 
       var formId = "flowcore-form-" + Math.random().toString(36).substring(2, 9);
+      var formMountedAt = Date.now();
       var config = this._config;
 
       var serviceOptionsHtml = "";
@@ -264,7 +299,8 @@
           '  <label class="flowcore-label" for="' + formId + '-service">Service / Goal</label>',
           '  <select class="flowcore-select" id="' + formId + '-service" name="service" required>',
           config.serviceOptions.map(function (opt) {
-            return '    <option value="' + opt + '">' + opt + '</option>';
+            var safeOpt = _escapeHtml(opt);
+            return '    <option value="' + safeOpt + '">' + safeOpt + '</option>';
           }).join("\n"),
           '  </select>',
           '</div>'
@@ -276,22 +312,26 @@
         customFieldsHtml = config.customFields.map(function (field) {
           var reqAttr = field.required ? " required" : "";
           var reqMark = field.required ? " *" : "";
-          var fieldId = formId + "-cf-" + field.id;
+          var safeKey = _sanitizeId(field.id || "");
+          var fieldId = formId + "-cf-" + safeKey;
+          var safeLabel = _escapeHtml(field.label || field.id || "Field");
+          var safePlaceholder = _escapeHtml(field.placeholder || "");
 
           if (field.type === "textarea") {
             return [
               '<div class="flowcore-field-group">',
-              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
-              '  <textarea class="flowcore-input" id="' + fieldId + '" name="' + field.id + '" rows="3" placeholder="' + (field.placeholder || '') + '"' + reqAttr + ' style="resize: vertical; min-height: 70px;"></textarea>',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + safeLabel + reqMark + '</label>',
+              '  <textarea class="flowcore-input" id="' + fieldId + '" name="' + safeKey + '" rows="3" maxlength="2500" placeholder="' + safePlaceholder + '"' + reqAttr + ' style="resize: vertical; min-height: 70px;"></textarea>',
               '</div>'
             ].join("\n");
           } else if (field.type === "select" && field.options && field.options.length > 0) {
             return [
               '<div class="flowcore-field-group">',
-              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
-              '  <select class="flowcore-select" id="' + fieldId + '" name="' + field.id + '"' + reqAttr + '>',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + safeLabel + reqMark + '</label>',
+              '  <select class="flowcore-select" id="' + fieldId + '" name="' + safeKey + '"' + reqAttr + '>',
               field.options.map(function (opt) {
-                return '    <option value="' + opt + '">' + opt + '</option>';
+                var safeOpt = _escapeHtml(opt);
+                return '    <option value="' + safeOpt + '">' + safeOpt + '</option>';
               }).join("\n"),
               '  </select>',
               '</div>'
@@ -299,42 +339,51 @@
           } else {
             return [
               '<div class="flowcore-field-group">',
-              '  <label class="flowcore-label" for="' + fieldId + '">' + (field.label || field.id) + reqMark + '</label>',
-              '  <input type="' + (field.type === 'date' ? 'date' : 'text') + '" class="flowcore-input" id="' + fieldId + '" name="' + field.id + '" placeholder="' + (field.placeholder || '') + '"' + reqAttr + ' />',
+              '  <label class="flowcore-label" for="' + fieldId + '">' + safeLabel + reqMark + '</label>',
+              '  <input type="' + (field.type === 'date' ? 'date' : 'text') + '" class="flowcore-input" id="' + fieldId + '" name="' + safeKey + '" maxlength="250" placeholder="' + safePlaceholder + '"' + reqAttr + ' />',
               '</div>'
             ].join("\n");
           }
         }).join("\n");
       }
 
+      var safeTitle = _escapeHtml(config.title);
+      var safeSubtitle = _escapeHtml(config.subtitle);
+      var safeButtonText = _escapeHtml(config.buttonText);
+
       var formHtml = [
         '<div class="flowcore-form-container">',
         (config.title ? [
           '  <div class="flowcore-form-header">',
-          '    <h3 class="flowcore-form-title">' + config.title + '</h3>',
-          (config.subtitle ? '    <p class="flowcore-form-subtitle">' + config.subtitle + '</p>' : ''),
+          '    <h3 class="flowcore-form-title">' + safeTitle + '</h3>',
+          (config.subtitle ? '    <p class="flowcore-form-subtitle">' + safeSubtitle + '</p>' : ''),
           '  </div>'
         ].join("\n") : ''),
         '  <div id="' + formId + '-feedback" class="flowcore-alert" role="alert"></div>',
         '  <form id="' + formId + '" class="flowcore-form-grid" novalidate>',
+        '    <!-- Security Anti-Bot Honeypot -->',
+        '    <div style="position: absolute !important; left: -9999px !important; top: -9999px !important; opacity: 0 !important; width: 0 !important; height: 0 !important; overflow: hidden !important; pointer-events: none !important;" aria-hidden="true" tabindex="-1">',
+        '      <label for="' + formId + '-hp">Leave this field blank</label>',
+        '      <input type="text" id="' + formId + '-hp" name="_fc_hp_check" tabindex="-1" autocomplete="off" value="" />',
+        '    </div>',
         '    <div class="flowcore-field-group">',
         '      <label class="flowcore-label" for="' + formId + '-name">Your Full Name *</label>',
-        '      <input type="text" class="flowcore-input" id="' + formId + '-name" name="name" placeholder="John Doe" required autocomplete="name" />',
+        '      <input type="text" class="flowcore-input" id="' + formId + '-name" name="name" maxlength="120" placeholder="John Doe" required autocomplete="name" />',
         '    </div>',
         '    <div class="flowcore-row">',
         '      <div class="flowcore-field-group">',
         '        <label class="flowcore-label" for="' + formId + '-phone">Phone Number</label>',
-        '        <input type="tel" class="flowcore-input" id="' + formId + '-phone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel" />',
+        '        <input type="tel" class="flowcore-input" id="' + formId + '-phone" name="phone" maxlength="40" placeholder="+1 (555) 000-0000" autocomplete="tel" />',
         '      </div>',
         '      <div class="flowcore-field-group">',
         '        <label class="flowcore-label" for="' + formId + '-email">Email Address</label>',
-        '        <input type="email" class="flowcore-input" id="' + formId + '-email" name="email" placeholder="john@example.com" autocomplete="email" />',
+        '        <input type="email" class="flowcore-input" id="' + formId + '-email" name="email" maxlength="120" placeholder="john@example.com" autocomplete="email" />',
         '      </div>',
         '    </div>',
         serviceOptionsHtml,
         customFieldsHtml,
         '    <button type="submit" id="' + formId + '-submit" class="flowcore-submit-btn">',
-        '      <span>' + config.buttonText + '</span>',
+        '      <span>' + safeButtonText + '</span>',
         '    </button>',
         '    <a href="https://flow-core-digital-9gbr.vercel.app" target="_blank" rel="noopener noreferrer" class="flowcore-brand-badge" title="Automated lead & follow-up engine by FlowCore Digital">',
         '      <svg class="flowcore-brand-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">',
@@ -352,8 +401,9 @@
       var feedbackElement = document.getElementById(formId + "-feedback");
       var submitButton = document.getElementById(formId + "-submit");
 
-      if (config.primaryColor) {
-        submitButton.style.backgroundColor = config.primaryColor;
+      var sanitizedPrimary = _sanitizeColor(config.primaryColor);
+      if (sanitizedPrimary) {
+        submitButton.style.backgroundColor = sanitizedPrimary;
       } else {
         var detectedTheme = FlowCore._extractWebsiteTheme();
         if (detectedTheme && detectedTheme.primaryColor) {
@@ -364,26 +414,34 @@
       formElement.addEventListener("submit", function (e) {
         e.preventDefault();
 
+        // Prevent double submit / race conditions
+        if (formElement._isSubmitting) {
+          return;
+        }
+
         var nameInput = document.getElementById(formId + "-name");
         var phoneInput = document.getElementById(formId + "-phone");
         var emailInput = document.getElementById(formId + "-email");
         var serviceInput = document.getElementById(formId + "-service");
+        var hpInput = document.getElementById(formId + "-hp");
 
-        var nameVal = (nameInput.value || "").trim();
-        var phoneVal = (phoneInput ? phoneInput.value : "").trim();
-        var emailVal = (emailInput ? emailInput.value : "").trim();
-        var serviceVal = serviceInput ? serviceInput.value : "General Enquiry";
+        var nameVal = (nameInput ? nameInput.value : "").trim().slice(0, 120);
+        var phoneVal = (phoneInput ? phoneInput.value : "").trim().slice(0, 40);
+        var emailVal = (emailInput ? emailInput.value : "").trim().slice(0, 120);
+        var serviceVal = (serviceInput ? serviceInput.value : "General Enquiry").trim().slice(0, 120);
+        var hpVal = hpInput ? (hpInput.value || "").trim().slice(0, 100) : "";
+        var elapsedMs = Math.max(0, Date.now() - formMountedAt);
 
         // Client-side validations
         if (!nameVal) {
           FlowCore._showFeedback(feedbackElement, "Please enter your full name.", "error");
-          nameInput.focus();
+          if (nameInput) nameInput.focus();
           return;
         }
 
         if (!phoneVal && !emailVal) {
           FlowCore._showFeedback(feedbackElement, "Please provide at least a phone number or email address.", "error");
-          (emailInput || phoneInput).focus();
+          if (emailInput || phoneInput) (emailInput || phoneInput).focus();
           return;
         }
 
@@ -393,23 +451,24 @@
         if (config.customFields && Array.isArray(config.customFields)) {
           for (var i = 0; i < config.customFields.length; i++) {
             var cf = config.customFields[i];
-            var cfInput = document.getElementById(formId + "-cf-" + cf.id);
-            var cfVal = cfInput ? (cfInput.value || "").trim() : "";
+            var safeKey = _sanitizeId(cf.id || "");
+            var cfInput = document.getElementById(formId + "-cf-" + safeKey);
+            var cfVal = cfInput ? (cfInput.value || "").trim().slice(0, 2500) : "";
             if (cf.required && !cfVal) {
-              FlowCore._showFeedback(feedbackElement, "Please fill in " + (cf.label || cf.id) + ".", "error");
+              FlowCore._showFeedback(feedbackElement, "Please fill in " + _escapeHtml(cf.label || cf.id) + ".", "error");
               if (cfInput) cfInput.focus();
               return;
             }
             if (cfVal) {
-              customFieldsData[cf.id] = cfVal;
-              if (cf.id === "notes" || cf.type === "textarea") {
+              customFieldsData[safeKey] = cfVal;
+              if (safeKey === "notes" || cf.type === "textarea") {
                 extractedNotes = cfVal;
               }
             }
           }
         }
 
-        // Prepare lead payload with extracted website CSS & theme
+        // Prepare sanitized lead payload with bot detection tokens
         var payload = {
           organizationSlug: config.organizationSlug,
           name: nameVal,
@@ -418,16 +477,20 @@
           service: serviceVal,
           notes: extractedNotes || undefined,
           customFields: Object.keys(customFieldsData).length > 0 ? customFieldsData : undefined,
-          source: config.source,
+          source: String(config.source || "Website Form").slice(0, 120),
+          honeypot: hpVal || undefined,
+          elapsedMs: elapsedMs,
           branding: FlowCore._extractWebsiteTheme()
         };
 
-        // UI loading state
+        // UI loading state & submission lock
+        formElement._isSubmitting = true;
         submitButton.disabled = true;
         var originalBtnHtml = submitButton.innerHTML;
         submitButton.innerHTML = '<span>Sending...</span>';
 
         FlowCore._sendIntake(payload, function (err, data) {
+          formElement._isSubmitting = false;
           submitButton.disabled = false;
           submitButton.innerHTML = originalBtnHtml;
 
@@ -437,6 +500,7 @@
           } else {
             FlowCore._showFeedback(feedbackElement, "✓ Thank you! We received your enquiry and will be in touch shortly.", "success");
             formElement.reset();
+            formMountedAt = Date.now(); // Reset anti-bot timer for subsequent submissions
             if (config.onSuccess) config.onSuccess(data);
           }
         });
@@ -455,22 +519,23 @@
           if (form._flowcoreBound) return;
           form._flowcoreBound = true;
 
-          form.addEventListener("submit", function (e) {
+          form.addEventListener("submit", function () {
             var formData = new FormData(form);
             var name = formData.get("name") || formData.get("fullname") || formData.get("full_name") || "";
             var phone = formData.get("phone") || formData.get("tel") || formData.get("mobile") || "";
             var email = formData.get("email") || "";
             var service = formData.get("service") || formData.get("interest") || formData.get("message") || "Website Enquiry";
 
-            if (!name) return; // Allow natural submission if mandatory name is missing
+            var nameStr = String(name || "").trim().slice(0, 120);
+            if (!nameStr) return; // Allow natural submission if mandatory name is missing
 
             var payload = {
               organizationSlug: config.organizationSlug,
-              name: String(name),
-              phone: phone ? String(phone) : undefined,
-              email: email ? String(email) : undefined,
-              service: String(service),
-              source: config.source || "Website Form",
+              name: nameStr,
+              phone: phone ? String(phone).trim().slice(0, 40) : undefined,
+              email: email ? String(email).trim().slice(0, 120) : undefined,
+              service: String(service || "Website Enquiry").trim().slice(0, 120),
+              source: String(config.source || "Website Form").slice(0, 120),
               branding: FlowCore._extractWebsiteTheme()
             };
 
@@ -532,11 +597,11 @@
       var customTheme = config.theme || {};
 
       var theme = {
-        primaryColor: customTheme.primaryColor || "",
-        fontFamily: customTheme.fontFamily || "",
-        backgroundColor: customTheme.backgroundColor || "",
-        textColor: customTheme.textColor || "",
-        logoUrl: customTheme.logoUrl || ""
+        primaryColor: _sanitizeColor(customTheme.primaryColor) || "",
+        fontFamily: typeof customTheme.fontFamily === "string" ? customTheme.fontFamily.replace(/[<>"'`;{}]/g, "").trim().slice(0, 100) : "",
+        backgroundColor: _sanitizeColor(customTheme.backgroundColor) || "",
+        textColor: _sanitizeColor(customTheme.textColor) || "",
+        logoUrl: _sanitizeUrl(customTheme.logoUrl)
       };
 
       try {
@@ -544,13 +609,13 @@
         var bodyStyle = window.getComputedStyle(document.body);
         if (bodyStyle) {
           if (!theme.fontFamily && bodyStyle.fontFamily) {
-            theme.fontFamily = bodyStyle.fontFamily.split(",")[0].replace(/['"]/g, "").trim();
+            theme.fontFamily = bodyStyle.fontFamily.split(",")[0].replace(/['"<>{};]/g, "").trim().slice(0, 100);
           }
           if (!theme.backgroundColor) {
-            theme.backgroundColor = bodyStyle.backgroundColor;
+            theme.backgroundColor = _sanitizeColor(bodyStyle.backgroundColor) || "";
           }
           if (!theme.textColor) {
-            theme.textColor = bodyStyle.color;
+            theme.textColor = _sanitizeColor(bodyStyle.color) || "";
           }
         }
 
@@ -571,8 +636,9 @@
           ];
           for (var i = 0; i < vars.length; i++) {
             var val = (rootStyle.getPropertyValue(vars[i]) || (bodyStyle ? bodyStyle.getPropertyValue(vars[i]) : "")).trim();
-            if (val && val !== "transparent") {
-              theme.primaryColor = val;
+            var sanitizedVarColor = _sanitizeColor(val);
+            if (sanitizedVarColor && val !== "transparent") {
+              theme.primaryColor = sanitizedVarColor;
               break;
             }
           }
@@ -584,8 +650,9 @@
           for (var j = 0; j < elements.length; j++) {
             var elStyle = window.getComputedStyle(elements[j]);
             var bg = elStyle.backgroundColor;
-            if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)" && bg !== "rgb(0, 0, 0)") {
-              theme.primaryColor = bg;
+            var sanitizedBg = _sanitizeColor(bg);
+            if (sanitizedBg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)" && bg !== "rgb(0, 0, 0)") {
+              theme.primaryColor = sanitizedBg;
               break;
             }
           }
@@ -594,8 +661,8 @@
         // 4. Inspect site logo if present
         if (!theme.logoUrl) {
           var logoImg = document.querySelector("header img, .logo img, .brand img, img[alt*='logo' i], img[class*='logo' i]");
-          if (logoImg && logoImg.src && logoImg.src.startsWith("http")) {
-            theme.logoUrl = logoImg.src;
+          if (logoImg && logoImg.src) {
+            theme.logoUrl = _sanitizeUrl(logoImg.src);
           }
         }
 

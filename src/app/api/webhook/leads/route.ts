@@ -22,7 +22,13 @@ export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   const rateCheck = checkRateLimit(`webhook-leads:${clientIp}`, 30, 60 * 1000);
   if (!rateCheck.allowed) {
-    return rateLimitExceededResponse(rateCheck.resetMs);
+    return webhookCorsJsonResponse(
+      { error: "Too many requests. Please try again later." },
+      {
+        status: 429,
+        headers: { "Retry-After": Math.ceil(rateCheck.resetMs / 1000).toString() },
+      },
+    );
   }
 
   const slug = req.headers.get("x-flowcore-organization-slug");

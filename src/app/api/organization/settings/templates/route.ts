@@ -96,8 +96,8 @@ export async function PUT(req: Request) {
     for (const type of validTypes) {
       const entry = incomingTemplates[type];
       if (entry && typeof entry === "object") {
-        const subject = typeof entry.subject === "string" ? entry.subject.trim() : "";
-        const bodyText = typeof entry.body === "string" ? entry.body.trim() : "";
+        const subject = typeof entry.subject === "string" ? entry.subject.trim().slice(0, 300) : "";
+        const bodyText = typeof entry.body === "string" ? entry.body.trim().slice(0, 20000) : "";
 
         if (subject.length > 0 && bodyText.length > 0) {
           updates.push(

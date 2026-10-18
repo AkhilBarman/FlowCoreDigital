@@ -10,45 +10,46 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(req: Request, ctx: Params) {
   const { id } = await ctx.params;
 
-  // Secure Make.com API authentication
+  // API authentication: Supports Make.com API key or authenticated dashboard user
   const apiKey =
     req.headers.get("x-api-key") ||
     req.headers.get("x-make-api-key") ||
     new URL(req.url).searchParams.get("apiKey");
 
   const expectedKey = process.env.MAKE_API_KEY;
-
-  if (!expectedKey || !timingSafeCompare(apiKey, expectedKey)) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-
   let organizationId: string | null = null;
 
-  // Try Make.com organization header first
-  const organizationName = req.headers.get(
-    "x-flowcore-organization-name"
-  );
-
-  if (organizationName) {
-    const org = await prisma.organization.findFirst({
-      where: {
-        name: organizationName,
-      },
-    });
-
-    if (!org) {
+  if (apiKey) {
+    if (!expectedKey || !timingSafeCompare(apiKey, expectedKey)) {
       return NextResponse.json(
-        { error: "Invalid organization name" },
+        { error: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    organizationId = org.id;
+    // Try Make.com organization header
+    const organizationName = req.headers.get(
+      "x-flowcore-organization-name"
+    );
+
+    if (organizationName) {
+      const org = await prisma.organization.findFirst({
+        where: {
+          name: organizationName,
+        },
+      });
+
+      if (!org) {
+        return NextResponse.json(
+          { error: "Invalid organization name" },
+          { status: 401 }
+        );
+      }
+
+      organizationId = org.id;
+    }
   } else {
-    // Fallback to dashboard logged-in user auth
+    // Authenticated dashboard user session
     try {
       const user = await requireOrgUser();
       organizationId = user.organizationId;
@@ -71,7 +72,7 @@ export async function GET(req: Request, ctx: Params) {
     const lead = await prisma.lead.findFirst({
       where: {
         id,
-        organizationId,
+        ...(organizationId ? { organizationId } : {}),
       },
     });
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { requireOrgUser } from "@/lib/user-sync";
 import { prisma } from "@/lib/prisma";
+import { encryptToken } from "@/lib/email-crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -118,19 +119,24 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${settingsUrl}?error=missing_refresh_token`);
     }
 
+    const encryptedAccessToken = encryptToken(accessToken);
+    const encryptedRefreshToken = encryptToken(finalRefreshToken);
+
     await prisma.emailIntegration.upsert({
       where: { organizationId },
       create: {
         organizationId,
         provider: "gmail",
         email,
-        accessToken,
-        refreshToken: finalRefreshToken,
+        accessToken: encryptedAccessToken,
+        refreshToken: encryptedRefreshToken,
+        lastVerifiedAt: new Date(),
       },
       update: {
         email,
-        accessToken,
-        refreshToken: finalRefreshToken,
+        accessToken: encryptedAccessToken,
+        refreshToken: encryptedRefreshToken,
+        lastVerifiedAt: new Date(),
       },
     });
 

@@ -290,11 +290,19 @@ export function wrapHtmlLayout(
   context: EmailTemplateContext
 ): string {
   const branding = context.organizationBranding || {};
-  const primaryColor = branding.primaryColor || "#4F46E5";
-  const fontFamily =
-    branding.fontFamily ||
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const rawColor = branding.primaryColor || "";
+  const primaryColor =
+    /^#[0-9a-fA-F]{3,8}$|^rgba?\([0-9,.\s%]+\)$/i.test(rawColor.trim())
+      ? rawColor.trim()
+      : "#4F46E5";
+  const fontFamily = branding.fontFamily
+    ? branding.fontFamily.replace(/[<>"'`;{}]/g, "").slice(0, 100)
+    : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
   const orgName = context.organizationName;
+  const safeLogoUrl =
+    branding.logoUrl && /^https?:\/\//i.test(branding.logoUrl.trim())
+      ? branding.logoUrl.trim().replace(/[<>"']/g, "")
+      : null;
 
   return `
     <div style="background-color: #f8fafc; padding: 36px 16px; font-family: ${fontFamily}; min-height: 100%; box-sizing: border-box;">
@@ -305,8 +313,8 @@ export function wrapHtmlLayout(
         <!-- Header / Branding logo or Brand Name styled in website color -->
         <div style="padding: 28px 32px 20px 32px; border-bottom: 1px solid #f1f5f9; text-align: center;">
           ${
-            branding.logoUrl
-              ? `<img src="${branding.logoUrl}" alt="${orgName}" style="max-height: 48px; display: inline-block;" />`
+            safeLogoUrl
+              ? `<img src="${safeLogoUrl}" alt="${orgName}" style="max-height: 48px; display: inline-block;" />`
               : `<span style="font-size: 22px; font-weight: 800; color: ${primaryColor}; letter-spacing: -0.02em;">${orgName}</span>`
           }
         </div>
