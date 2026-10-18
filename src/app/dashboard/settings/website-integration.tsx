@@ -230,39 +230,25 @@ export function WebsiteIntegration({
                       <SlidersHorizontal className="size-3.5 text-primary" /> Form Content &amp; Fields
                     </span>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleSaveConfig}
-                        disabled={saving}
-                        className="flex-1 sm:flex-initial h-8 gap-1.5 text-xs font-semibold cursor-pointer shadow-sm justify-center"
-                      >
-                        {savedSuccess ? (
-                          <>
-                            <Check className="size-3.5 text-emerald-400" />
-                            <span>Saved</span>
-                          </>
-                        ) : (
-                          <>
-                            <Save className="size-3.5" />
-                            <span>{saving ? "Saving..." : "Save Form Settings"}</span>
-                          </>
-                        )}
-                      </Button>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setActivePanel(null)}
-                        className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 cursor-pointer shrink-0"
-                        title="Close Customize Fields"
-                      >
-                        <X className="size-3.5" />
-                        <span className="hidden sm:inline">Close</span>
-                      </Button>
-                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleSaveConfig}
+                      disabled={saving}
+                      className="w-full sm:w-auto h-8 gap-1.5 text-xs font-semibold cursor-pointer shadow-sm justify-center"
+                    >
+                      {savedSuccess ? (
+                        <>
+                          <Check className="size-3.5 text-emerald-400" />
+                          <span>Saved</span>
+                        </>
+                      ) : (
+                        <>
+                          <Save className="size-3.5" />
+                          <span>{saving ? "Saving..." : "Save Form Settings"}</span>
+                        </>
+                      )}
+                    </Button>
                   </div>
 
                   {/* Form Copy Inputs */}
@@ -456,41 +442,27 @@ export function WebsiteIntegration({
                       <Code className="size-3.5 text-primary" /> Generated Embed Code
                     </span>
 
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleCopyCode}
-                        className="h-8 gap-1.5 cursor-pointer shadow-sm text-xs"
-                      >
-                        {copiedCode ? (
-                          <>
-                            <Check className="size-3.5 text-emerald-500" />
-                            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                              Copied
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="size-3.5" />
-                            <span className="text-xs font-medium">Copy snippet</span>
-                          </>
-                        )}
-                      </Button>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setActivePanel(null)}
-                        className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 cursor-pointer shrink-0"
-                        title="Close Embed Snippet"
-                      >
-                        <X className="size-3.5" />
-                        <span className="hidden sm:inline">Close</span>
-                      </Button>
-                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCopyCode}
+                      className="h-8 gap-1.5 cursor-pointer shadow-sm text-xs"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check className="size-3.5 text-emerald-500" />
+                          <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            Copied
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3.5" />
+                          <span className="text-xs font-medium">Copy snippet</span>
+                        </>
+                      )}
+                    </Button>
                   </div>
 
                   <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-border/60 bg-zinc-950">

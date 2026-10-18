@@ -520,18 +520,6 @@ export function EmailTemplatesManager({
                             </div>
                           </div>
                         </div>
-
-                        <div className="flex justify-end pt-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => toggleEmail(step.id)}
-                            className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                          >
-                            Close Email
-                          </Button>
-                        </div>
                       </div>
                     ) : (
                       /* Live Preview Mode */
@@ -565,18 +553,6 @@ export function EmailTemplatesManager({
                               <span className="font-semibold text-foreground">The {organizationName} Team</span>
                             </p>
                           </div>
-                        </div>
-
-                        <div className="flex justify-end pt-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => toggleEmail(step.id)}
-                            className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                          >
-                            Close Preview
-                          </Button>
                         </div>
                       </div>
                     )}
