@@ -1399,41 +1399,68 @@ export function LeadsTable({
                       </span>
                     </div>
 
-                    {/* Timeline stepper */}
-                    <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-linear-to-b before:from-emerald-500 before:via-primary/40 before:to-border/60">
-                      {getTimelineEvents(selectedLead, statusLabels).map(
-                        (event, index) => {
-                          let statusIcon = <Clock className="size-3 text-amber-500" />;
-                          let badgeBg = "bg-amber-500/10 border-amber-500/30 text-amber-600";
+                    {/* Clean Timeline Stepper: Connecting lines strictly between nodes without overlapping icons */}
+                    <div className="space-y-0 pt-1">
+                      {(() => {
+                        const events = getTimelineEvents(selectedLead, statusLabels);
+                        return events.map((event, index) => {
+                          const isLast = index === events.length - 1;
+
+                          let statusIcon = (
+                            <Clock className="size-3.5 text-amber-500 shrink-0" />
+                          );
+                          let nodeStyle =
+                            "border-amber-500/30 text-amber-600 bg-amber-500/10";
+                          let lineColor = "bg-border/80";
 
                           if (event.status === "completed") {
                             statusIcon = (
-                              <CheckCircle2 className="size-3 text-emerald-500" />
+                              <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             );
-                            badgeBg =
-                              "bg-emerald-500/10 border-emerald-500/30 text-emerald-600";
+                            nodeStyle =
+                              "border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/15";
+                            lineColor = "bg-emerald-500/50";
                           } else if (event.status === "cancelled") {
                             statusIcon = (
-                              <XCircle className="size-3 text-slate-400" />
+                              <XCircle className="size-3.5 text-slate-400 shrink-0" />
                             );
-                            badgeBg =
-                              "bg-slate-500/10 border-slate-500/30 text-slate-500";
+                            nodeStyle =
+                              "border-slate-500/30 text-slate-400 bg-slate-500/10";
+                            lineColor = "bg-border/60";
                           }
 
                           return (
-                            <div key={index} className="relative group">
-                              {/* Node Circle */}
-                              <span
+                            <div key={index} className="flex items-stretch gap-3.5 group">
+                              {/* Left Column: Node Icon + Vertical Connecting Line strictly between nodes */}
+                              <div className="flex flex-col items-center shrink-0">
+                                {/* Node Circle with solid backing so nothing bleeds through */}
+                                <div
+                                  className={cn(
+                                    "relative z-10 flex size-7 items-center justify-center rounded-full border shadow-2xs transition-transform duration-200 group-hover:scale-105 bg-card",
+                                    nodeStyle
+                                  )}
+                                >
+                                  {statusIcon}
+                                </div>
+
+                                {/* Continuous Connection Line strictly between nodes (never overlapping tick marks) */}
+                                {!isLast && (
+                                  <div
+                                    className={cn(
+                                      "w-0.5 grow min-h-6 my-1 rounded-full transition-colors",
+                                      lineColor
+                                    )}
+                                  />
+                                )}
+                              </div>
+
+                              {/* Right Column: Event Content */}
+                              <div
                                 className={cn(
-                                  "absolute -left-6 top-0.5 flex size-5.5 items-center justify-center rounded-full border bg-card shrink-0 shadow-2xs transition-transform duration-200 group-hover:scale-110",
-                                  badgeBg
+                                  "min-w-0 flex-1",
+                                  !isLast ? "pb-6" : "pb-1"
                                 )}
                               >
-                                {statusIcon}
-                              </span>
-
-                              {/* Content */}
-                              <div className="space-y-1">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                                   <h5 className="text-xs font-bold text-foreground leading-tight">
                                     {event.title}
@@ -1447,14 +1474,14 @@ export function LeadsTable({
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                <p className="text-xs text-muted-foreground leading-relaxed pt-1">
                                   {event.description}
                                 </p>
                               </div>
                             </div>
                           );
-                        }
-                      )}
+                        });
+                      })()}
                     </div>
                   </div>
                 </div>
