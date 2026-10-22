@@ -22,6 +22,11 @@ import {
   Check,
   User,
   ArrowUpDown,
+  Zap,
+  Sparkles,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -414,6 +419,7 @@ export function LeadsTable({
   const [sortBy, setSortBy] = useState<"NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA">("NEWEST");
   const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [isGuideOpen, setIsGuideOpen] = useState(true);
 
   const leadsRef = useRef(leads);
 
@@ -548,18 +554,198 @@ export function LeadsTable({
 
   return (
     <div className="animate-in fade-in duration-200 space-y-6">
-      {/* Top Info Banner */}
-      <div className="flex items-start gap-3 rounded-2xl border border-border/60 bg-card/60 px-5 py-4 text-sm shadow-xs backdrop-blur-md">
-        <div className="mt-0.5 shrink-0 rounded-xl bg-primary/10 p-2 text-primary ring-1 ring-primary/20">
-          <Tag className="size-3.5" />
+      {/* Interactive Pipeline Automation Guide Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-card/85 via-primary/[0.03] to-card/65 p-4 sm:p-5 shadow-xs backdrop-blur-xl transition-all duration-300 hover:border-primary/35 hover:shadow-md">
+        {/* Ambient Gradient Glows */}
+        <div className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-12 -bottom-12 size-40 rounded-full bg-emerald-500/10 blur-3xl" />
+
+        {/* Top Header Row */}
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary border border-primary/25 shadow-2xs shrink-0">
+              <Zap className="size-4 text-primary fill-primary/20" />
+              <span className="absolute -top-0.5 -right-0.5 flex size-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+              </span>
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-xs sm:text-sm font-bold text-foreground tracking-tight">
+                  Pipeline Automation Flow
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                  <Sparkles className="size-2.5" />
+                  Live Rules
+                </span>
+              </div>
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
+                Moving leads between stages governs your automated email follow-ups.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsGuideOpen((prev) => !prev)}
+              className="h-8 gap-1.5 rounded-xl border-border/70 bg-card/60 px-3 text-xs font-semibold text-muted-foreground hover:bg-muted/60 hover:text-foreground cursor-pointer shadow-2xs backdrop-blur-sm"
+            >
+              <span>{isGuideOpen ? "Hide Details" : "Show Workflow"}</span>
+              {isGuideOpen ? (
+                <ChevronUp className="size-3.5 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="size-3.5 text-muted-foreground" />
+              )}
+            </Button>
+          </div>
         </div>
-        <p className="leading-relaxed text-xs sm:text-sm text-muted-foreground">
-          Move leads across stages to control automations.{" "}
-          <span className="font-semibold text-foreground">{statusLabels.NEW_LEAD}</span> and{" "}
-          <span className="font-semibold text-foreground">{statusLabels.CONTACTED}</span> keep scheduled outreach active, while{" "}
-          <span className="font-semibold text-foreground">{statusLabels.JOINED}</span> and{" "}
-          <span className="font-semibold text-foreground">{statusLabels.NOT_INTERESTED}</span> conclude the sequence.
-        </p>
+
+        {/* Expandable Flow Visualization */}
+        <AnimatePresence initial={false}>
+          {isGuideOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: "easeInOut" }}
+              className="overflow-hidden"
+            >
+              <div className="mt-4 pt-4 border-t border-border/40 space-y-3.5">
+                {/* Two Visual Flow Lanes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+                  {/* Lane 1: Active Outreach */}
+                  <div className="flex flex-col justify-between rounded-xl border border-primary/20 bg-background/50 p-3.5 backdrop-blur-sm shadow-2xs space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="relative flex size-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                          Active Outreach
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground font-medium">
+                        Emails Dispatch
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setStatusFilter("NEW_LEAD")}
+                        title={`Filter leads by ${statusLabels.NEW_LEAD}`}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
+                          STATUS_PILL.NEW_LEAD,
+                          statusFilter === "NEW_LEAD" && "ring-2 ring-primary ring-offset-1 ring-offset-background"
+                        )}
+                      >
+                        <span>{statusLabels.NEW_LEAD}</span>
+                      </button>
+
+                      <ArrowRight className="size-3 text-muted-foreground/60 shrink-0" />
+
+                      <button
+                        type="button"
+                        onClick={() => setStatusFilter("CONTACTED")}
+                        title={`Filter leads by ${statusLabels.CONTACTED}`}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
+                          STATUS_PILL.CONTACTED,
+                          statusFilter === "CONTACTED" && "ring-2 ring-primary ring-offset-1 ring-offset-background"
+                        )}
+                      >
+                        <span>{statusLabels.CONTACTED}</span>
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-muted-foreground leading-relaxed pt-1 border-t border-border/30">
+                      Keeps Day 1 and Day 3 follow-ups scheduled until response or manual update.
+                    </p>
+                  </div>
+
+                  {/* Lane 2: Sequence Concluded */}
+                  <div className="flex flex-col justify-between rounded-xl border border-border/70 bg-background/50 p-3.5 backdrop-blur-sm shadow-2xs space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="size-2 rounded-full bg-slate-400" />
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Automation Stopped
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground font-medium">
+                        Outreach Safely Halted
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setStatusFilter("JOINED")}
+                        title={`Filter leads by ${statusLabels.JOINED}`}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
+                          STATUS_PILL.JOINED,
+                          statusFilter === "JOINED" && "ring-2 ring-emerald-500 ring-offset-1 ring-offset-background"
+                        )}
+                      >
+                        <CheckCircle2 className="size-3 shrink-0" />
+                        <span>{statusLabels.JOINED}</span>
+                      </button>
+
+                      <span className="text-[11px] text-muted-foreground/60 font-medium">or</span>
+
+                      <button
+                        type="button"
+                        onClick={() => setStatusFilter("NOT_INTERESTED")}
+                        title={`Filter leads by ${statusLabels.NOT_INTERESTED}`}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
+                          STATUS_PILL.NOT_INTERESTED,
+                          statusFilter === "NOT_INTERESTED" && "ring-2 ring-slate-500 ring-offset-1 ring-offset-background"
+                        )}
+                      >
+                        <XCircle className="size-3 shrink-0" />
+                        <span>{statusLabels.NOT_INTERESTED}</span>
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-muted-foreground leading-relaxed pt-1 border-t border-border/30">
+                      Cancels all pending follow-ups to ensure converted or declined leads are never spammed.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Smart 24-Hour Auto-Close Micro Banner */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-6 items-center justify-center rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
+                      <Clock className="size-3.5" />
+                    </div>
+                    <div className="text-[11px] leading-relaxed">
+                      <span className="font-bold text-amber-950 dark:text-amber-100">
+                        24-Hour Response Window:
+                      </span>{" "}
+                      After Follow-up #2 is dispatched, leads automatically switch to{" "}
+                      <span className="font-semibold underline decoration-amber-500/40">
+                        {statusLabels.NOT_INTERESTED}
+                      </span>{" "}
+                      after 24 hours if no reply — or you can update their status anytime.
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                    Auto-Close Enabled
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Search, Filters and Sorting Controls */}
