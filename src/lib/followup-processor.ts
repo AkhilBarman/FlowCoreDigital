@@ -7,6 +7,7 @@ import {
   generateDay3Followup,
 } from "@/config/emailTemplates";
 import { renderCustomTemplate } from "@/lib/template-service";
+import { upsertOrgReportForUtcDate } from "@/lib/reports-service";
 
 export interface FollowupProcessingDetail {
   leadId: string;
@@ -34,6 +35,11 @@ export interface ProcessFollowupsResult {
  * and increments lead sequence stages. Designed for execution by cron-jobs.org and Vercel Cron.
  */
 export async function processDueFollowUps(): Promise<ProcessFollowupsResult> {
+  // 1. First, auto-close any leads whose 24-hour response window post Follow-up #2 has passed
+  await autoCloseExpiredFollowups().catch((err) => {
+    console.error("[followup:auto-close] Error auto-closing expired leads:", err);
+  });
+
   const now = new Date();
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
   const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
@@ -171,9 +177,8 @@ export async function processDueFollowUps(): Promise<ProcessFollowupsResult> {
             lastFollowUpAt: now,
             followUpCount: { increment: 1 },
             status: LeadStatus.CONTACTED,
-            ...(nextStage >= 2 && {
-              automationActive: false,
-            }),
+            // Keep automationActive: true during the 24-hour response window post Follow-up #2.
+            // autoCloseExpiredFollowups() will auto-switch to NOT_INTERESTED after 24h.
           },
         });
 
@@ -218,4 +223,83 @@ export async function processDueFollowUps(): Promise<ProcessFollowupsResult> {
   }
 
   return result;
+}
+
+/**
+ * Auto-closes leads whose Follow-up #2 (Day 3 follow-up) was sent more than 24 hours ago,
+ * and who have not yet converted or been manually closed.
+ * Automatically switches lead status to NOT_INTERESTED and stops automation.
+ */
+export async function autoCloseExpiredFollowups(targetOrgId?: string): Promise<{
+  closedCount: number;
+  leadIds: string[];
+}> {
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+  const cutoff = new Date(Date.now() - ONE_DAY_MS);
+
+  // Find leads where Follow-up #2 was sent at least 24h ago,
+  // and who remain unconverted in NEW_LEAD or CONTACTED status
+  const expiredLeads = await prisma.lead.findMany({
+    where: {
+      followUpStage: { gte: 2 },
+      lastFollowUpAt: { lte: cutoff },
+      joined: false,
+      status: {
+        in: [LeadStatus.NEW_LEAD, LeadStatus.CONTACTED],
+      },
+      ...(targetOrgId ? { organizationId: targetOrgId } : {}),
+    },
+    select: {
+      id: true,
+      organizationId: true,
+      name: true,
+    },
+  });
+
+  if (expiredLeads.length === 0) {
+    return { closedCount: 0, leadIds: [] };
+  }
+
+  const leadIds = expiredLeads.map((l) => l.id);
+  const orgIds = Array.from(new Set(expiredLeads.map((l) => l.organizationId)));
+
+  await prisma.$transaction(async (tx) => {
+    // 1. Switch status to NOT_INTERESTED and stop automation
+    await tx.lead.updateMany({
+      where: {
+        id: { in: leadIds },
+      },
+      data: {
+        status: LeadStatus.NOT_INTERESTED,
+        automationActive: false,
+      },
+    });
+
+    // 2. Cancel any remaining pending follow-up items
+    await tx.followUp.updateMany({
+      where: {
+        leadId: { in: leadIds },
+        status: FollowUpStatus.PENDING,
+      },
+      data: {
+        status: FollowUpStatus.CANCELLED,
+        cancelledReason: "AUTO_CLOSED_24H_AFTER_FOLLOWUP_2",
+      },
+    });
+  });
+
+  // Re-aggregate nightly/daily reports for affected organizations
+  for (const orgId of orgIds) {
+    try {
+      await upsertOrgReportForUtcDate(orgId, new Date());
+    } catch (e) {
+      console.error(`[autoCloseExpiredFollowups] Failed report upsert for org=${orgId}:`, e);
+    }
+  }
+
+  console.info(
+    `[autoCloseExpiredFollowups] Auto-switched ${expiredLeads.length} lead(s) to NOT_INTERESTED after 24h follow-up window`
+  );
+
+  return { closedCount: expiredLeads.length, leadIds };
 }

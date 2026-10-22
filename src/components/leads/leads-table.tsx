@@ -45,7 +45,18 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-type LeadRow = Lead;
+export type FollowUpSummary = {
+  id: string;
+  sequenceDay: number;
+  dueAt: Date | string;
+  status: string;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+};
+
+export type LeadRow = Lead & {
+  followups?: FollowUpSummary[];
+};
 
 async function patchLead(id: string, body: Record<string, unknown>) {
   const res = await fetch(`/api/leads/${id}`, {
@@ -80,10 +91,16 @@ interface TimelineEvent {
   description: string;
 }
 
-function getTimelineEvents(lead: LeadRow): TimelineEvent[] {
+function getTimelineEvents(
+  lead: LeadRow,
+  statusLabels?: Record<LeadStatus, string>
+): TimelineEvent[] {
   const events: TimelineEvent[] = [];
+  const notInterestedLabel =
+    statusLabels?.[LeadStatus.NOT_INTERESTED] || "Not Interested";
+  const joinedLabel = statusLabels?.[LeadStatus.JOINED] || "Joined";
 
-  // 1. Lead Created
+  // 1. Lead Created (Always Step 1)
   events.push({
     title: "Lead Created",
     timestamp: lead.createdAt,
@@ -91,16 +108,29 @@ function getTimelineEvents(lead: LeadRow): TimelineEvent[] {
     description: `Enquiry received from ${lead.source} for ${lead.serviceInterested}`,
   });
 
-  // 2. Follow-up 1
+  // Extract linked follow-up items if present
+  const fu1 = lead.followups?.find((f) => f.sequenceDay === 1);
+  const fu2 = lead.followups?.find((f) => f.sequenceDay === 3);
+
+  // 2. Follow-up 1 (Always Step 2)
   if (lead.followUpStage >= 1) {
+    const timestamp =
+      fu1 && fu1.status === "COMPLETED"
+        ? fu1.updatedAt
+        : lead.followUpStage === 1 && lead.lastFollowUpAt
+        ? lead.lastFollowUpAt
+        : new Date(new Date(lead.createdAt).getTime() + 24 * 60 * 60 * 1000);
+
     events.push({
       title: "Follow-up #1 Sent",
-      timestamp: lead.followUpStage === 1 ? lead.lastFollowUpAt : null,
+      timestamp,
       status: "completed",
       description: "Email automated follow-up (Day 1) sent successfully",
     });
   } else if (lead.automationActive) {
-    const dueAt = new Date(new Date(lead.createdAt).getTime() + 24 * 60 * 60 * 1000);
+    const dueAt =
+      fu1?.dueAt ||
+      new Date(new Date(lead.createdAt).getTime() + 24 * 60 * 60 * 1000);
     events.push({
       title: "Follow-up #1 Pending",
       timestamp: dueAt,
@@ -109,18 +139,29 @@ function getTimelineEvents(lead: LeadRow): TimelineEvent[] {
     });
   }
 
-  // 3. Follow-up 2
+  // 3. Follow-up 2 (Always Step 3)
   if (lead.followUpStage >= 2) {
+    const timestamp =
+      lead.lastFollowUpAt ||
+      (fu2 && fu2.status === "COMPLETED" ? fu2.updatedAt : null) ||
+      new Date(new Date(lead.createdAt).getTime() + 3 * 24 * 60 * 60 * 1000);
+
     events.push({
       title: "Follow-up #2 Sent",
-      timestamp: lead.lastFollowUpAt,
+      timestamp,
       status: "completed",
       description: "Email automated follow-up (Day 3) sent successfully",
     });
   } else if (lead.automationActive) {
-    const baseDate = lead.followUpStage === 1 && lead.lastFollowUpAt ? new Date(lead.lastFollowUpAt) : new Date(lead.createdAt);
-    const offset = lead.followUpStage === 1 ? 2 * 24 * 60 * 60 * 1000 : 3 * 24 * 60 * 60 * 1000;
-    const dueAt = new Date(baseDate.getTime() + offset);
+    const baseDate =
+      lead.followUpStage === 1 && lead.lastFollowUpAt
+        ? new Date(lead.lastFollowUpAt)
+        : new Date(lead.createdAt);
+    const offset =
+      lead.followUpStage === 1
+        ? 2 * 24 * 60 * 60 * 1000
+        : 3 * 24 * 60 * 60 * 1000;
+    const dueAt = fu2?.dueAt || new Date(baseDate.getTime() + offset);
     events.push({
       title: "Follow-up #2 Pending",
       timestamp: dueAt,
@@ -129,30 +170,43 @@ function getTimelineEvents(lead: LeadRow): TimelineEvent[] {
     });
   }
 
-  // 4. Automation Stopped/Completed
+  // 4. Automation Outcome (Always Step 4)
   if (!lead.automationActive) {
     let reason = "Automation completed or paused";
     let status: "cancelled" | "completed" | "info" = "cancelled";
+
     if (lead.status === "JOINED") {
-      reason = "Automation stopped because the lead joined";
+      reason = `Automation stopped because the lead joined (${joinedLabel})`;
       status = "completed";
     } else if (lead.status === "NOT_INTERESTED") {
-      reason = "Automation stopped because the lead is not interested";
+      reason = `Automation stopped because the lead is ${notInterestedLabel.toLowerCase()}`;
       status = "cancelled";
     }
+
     events.push({
       title: "Automation Stopped",
       timestamp: lead.updatedAt,
       status,
       description: reason,
     });
+  } else if (lead.followUpStage >= 2) {
+    // Both follow-ups have been dispatched. Lead is within the 24-hour response grace window.
+    const autoCloseDueAt = new Date(
+      new Date(lead.lastFollowUpAt || lead.updatedAt).getTime() +
+        24 * 60 * 60 * 1000
+    );
+
+    events.push({
+      title: "Auto-Close Pending (24h Window)",
+      timestamp: autoCloseDueAt,
+      status: "pending",
+      description: `Response window active. Lead will automatically switch to ${notInterestedLabel} and stop automation 24 hours after Follow-up #2 unless converted.`,
+    });
   }
 
-  return events.sort((a, b) => {
-    if (!a.timestamp) return -1;
-    if (!b.timestamp) return 1;
-    return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
-  });
+  // Strictly preserve sequential funnel order:
+  // 1: Lead Created -> 2: Follow-up #1 -> 3: Follow-up #2 -> 4: Automation Outcome
+  return events;
 }
 
 type LeadCardProps = {
@@ -951,7 +1005,7 @@ export function LeadsTable({
                     </h4>
 
                     <div className="relative border-l border-border/60 ml-4.5 pl-6 space-y-6">
-                      {getTimelineEvents(selectedLead).map((event, index) => {
+                      {getTimelineEvents(selectedLead, statusLabels).map((event, index) => {
                         let statusIcon = <Clock className="size-3.5 text-orange-500" />;
                         let statusColor = "bg-orange-500/10 border-orange-500/30";
 

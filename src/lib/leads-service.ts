@@ -26,6 +26,17 @@ const leadRowSelect = {
   automationActive: true,
   createdAt: true,
   updatedAt: true,
+  followups: {
+    select: {
+      id: true,
+      sequenceDay: true,
+      dueAt: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+    orderBy: { sequenceDay: "asc" },
+  },
 } as const;
 
 export type NewLeadInput = {

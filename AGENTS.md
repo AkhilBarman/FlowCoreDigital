@@ -151,7 +151,7 @@
 - `user-sync.ts`: Clerk user hydration and local database mapping (`syncAppUser`).
 - `rbac.ts`: Security guards (`requireSuperAdmin`, `requireOrgMember`).
 - `leads-service.ts`: Business logic for lead lifecycle and automated followup triggering.
-- `followup-processor.ts`: Automated follow-up sequence evaluator, batch processor, and tenant email dispatch engine.
+- `followup-processor.ts`: Automated follow-up sequence evaluator, batch processor, tenant email dispatch engine, and 24-hour post-Follow-up #2 auto-close engine (`autoCloseExpiredFollowups`).
 - `s1-automation.ts`: Native Vercel direct welcome email dispatcher (`dispatchDirectWelcomeEmail`) and optional legacy webhook dispatcher.
 - `reports-service.ts`: Aggregation logic for daily, weekly, and monthly workspace analytics.
 - `report-export.ts`: PDF and Excel export engine for CRM and reports tables.

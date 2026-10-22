@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
+import { autoCloseExpiredFollowups } from "@/lib/followup-processor";
 import { Users } from "lucide-react";
 
 const LeadsTable = dynamic(
@@ -24,6 +25,11 @@ export async function LeadsContent() {
       </div>
     );
   }
+
+  // Ensure any leads past the 24-hour response window post Follow-up #2 are auto-closed to NOT_INTERESTED
+  await autoCloseExpiredFollowups(user.organizationId).catch((err) => {
+    console.error("[leads-content] autoCloseExpiredFollowups error:", err);
+  });
 
   const [leads, org] = await Promise.all([
     prisma.lead.findMany({
@@ -48,6 +54,17 @@ export async function LeadsContent() {
         automationActive: true,
         createdAt: true,
         updatedAt: true,
+        followups: {
+          select: {
+            id: true,
+            sequenceDay: true,
+            dueAt: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+          orderBy: { sequenceDay: "asc" },
+        },
       },
     }),
     prisma.organization.findUnique({

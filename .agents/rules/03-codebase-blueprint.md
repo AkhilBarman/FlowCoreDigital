@@ -71,6 +71,7 @@ This file provides a comprehensive index of the active models, API endpoints, co
 - `user-sync.ts`: Clerk user hydration and local DB synchronization (`syncAppUser`).
 - `rbac.ts`: Role-based access control helpers (`requireSuperAdmin`, `requireOrgMember`).
 - `leads-service.ts`: Lead creation, status updates, and automation pipeline triggers.
+- `followup-processor.ts`: Automated follow-up sequence evaluator, batch processor, tenant email dispatch engine, and 24-hour post-Follow-up #2 auto-close engine (`autoCloseExpiredFollowups`).
 - `reports-service.ts`: Daily analytics roll-up calculations and caching.
 - `report-export.ts`: Client-side / server-side export formatting for PDF (`jspdf`) and Excel (`xlsx`).
 - `security.ts`: Webhook signature verification and constant-time string comparison.
