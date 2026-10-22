@@ -419,7 +419,7 @@ export function LeadsTable({
   const [sortBy, setSortBy] = useState<"NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA">("NEWEST");
   const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [isGuideOpen, setIsGuideOpen] = useState(true);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const leadsRef = useRef(leads);
 
@@ -635,33 +635,25 @@ export function LeadsTable({
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setStatusFilter("NEW_LEAD")}
-                        title={`Filter leads by ${statusLabels.NEW_LEAD}`}
+                      <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
-                          STATUS_PILL.NEW_LEAD,
-                          statusFilter === "NEW_LEAD" && "ring-2 ring-primary ring-offset-1 ring-offset-background"
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 shadow-2xs select-none",
+                          STATUS_PILL.NEW_LEAD
                         )}
                       >
                         <span>{statusLabels.NEW_LEAD}</span>
-                      </button>
+                      </span>
 
                       <ArrowRight className="size-3 text-muted-foreground/60 shrink-0" />
 
-                      <button
-                        type="button"
-                        onClick={() => setStatusFilter("CONTACTED")}
-                        title={`Filter leads by ${statusLabels.CONTACTED}`}
+                      <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
-                          STATUS_PILL.CONTACTED,
-                          statusFilter === "CONTACTED" && "ring-2 ring-primary ring-offset-1 ring-offset-background"
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 shadow-2xs select-none",
+                          STATUS_PILL.CONTACTED
                         )}
                       >
                         <span>{statusLabels.CONTACTED}</span>
-                      </button>
+                      </span>
                     </div>
 
                     <p className="text-[11px] text-muted-foreground leading-relaxed pt-1 border-t border-border/30">
@@ -684,35 +676,27 @@ export function LeadsTable({
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setStatusFilter("JOINED")}
-                        title={`Filter leads by ${statusLabels.JOINED}`}
+                      <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
-                          STATUS_PILL.JOINED,
-                          statusFilter === "JOINED" && "ring-2 ring-emerald-500 ring-offset-1 ring-offset-background"
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 shadow-2xs select-none",
+                          STATUS_PILL.JOINED
                         )}
                       >
                         <CheckCircle2 className="size-3 shrink-0" />
                         <span>{statusLabels.JOINED}</span>
-                      </button>
+                      </span>
 
-                      <span className="text-[11px] text-muted-foreground/60 font-medium">or</span>
+                      <span className="text-[11px] text-muted-foreground/60 font-medium select-none">or</span>
 
-                      <button
-                        type="button"
-                        onClick={() => setStatusFilter("NOT_INTERESTED")}
-                        title={`Filter leads by ${statusLabels.NOT_INTERESTED}`}
+                      <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition-all cursor-pointer hover:scale-105 active:scale-95 shadow-2xs",
-                          STATUS_PILL.NOT_INTERESTED,
-                          statusFilter === "NOT_INTERESTED" && "ring-2 ring-slate-500 ring-offset-1 ring-offset-background"
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 shadow-2xs select-none",
+                          STATUS_PILL.NOT_INTERESTED
                         )}
                       >
                         <XCircle className="size-3 shrink-0" />
                         <span>{statusLabels.NOT_INTERESTED}</span>
-                      </button>
+                      </span>
                     </div>
 
                     <p className="text-[11px] text-muted-foreground leading-relaxed pt-1 border-t border-border/30">
