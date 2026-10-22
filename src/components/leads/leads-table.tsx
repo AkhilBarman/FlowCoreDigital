@@ -1338,34 +1338,7 @@ export function LeadsTable({
                       Record Details
                     </span>
 
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-muted-foreground text-[11px]">Lead ID:</span>
-                      <div className="flex items-center gap-1 min-w-0">
-                        <span
-                          className="font-mono text-[11px] text-foreground font-medium select-all truncate max-w-[140px]"
-                          title={selectedLead.id}
-                        >
-                          {selectedLead.id}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-5 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-                          onClick={() =>
-                            handleCopyToClipboard(selectedLead.id, "Lead ID")
-                          }
-                          title="Copy Lead ID"
-                        >
-                          {copiedField === "Lead ID" ? (
-                            <Check className="size-2.5 text-emerald-500" />
-                          ) : (
-                            <Copy className="size-2.5" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-between text-[11px]">
+                    <div className="flex justify-between text-[11px] pt-1">
                       <span className="text-muted-foreground">Created:</span>
                       <span className="text-foreground font-medium">
                         {format(new Date(selectedLead.createdAt), "MMM d, yyyy • h:mm a")}
