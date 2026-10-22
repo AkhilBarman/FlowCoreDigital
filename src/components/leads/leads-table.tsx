@@ -27,6 +27,10 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Globe,
+  Eye,
+  X,
+  ExternalLink,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -245,6 +249,13 @@ function statusSelectItems(
   );
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "L";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 const LeadCard = memo(function LeadCard({
   lead,
   saving,
@@ -253,6 +264,8 @@ const LeadCard = memo(function LeadCard({
   onViewDetails,
   statusLabels,
 }: LeadCardProps) {
+  const initials = getInitials(lead.name);
+
   return (
     <motion.div
       layout
@@ -261,74 +274,89 @@ const LeadCard = memo(function LeadCard({
       exit={{ opacity: 0, scale: 0.97, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
       className={cn(
-        "group relative flex flex-col justify-between rounded-2xl border border-border/60 bg-card/60 p-5.5 shadow-xs backdrop-blur-md transition-all duration-300",
-        "hover:border-border/90 hover:shadow-md",
-        saving && "opacity-60"
+        "group relative flex flex-col justify-between rounded-2xl border border-border/70 bg-card/75 p-5 shadow-xs backdrop-blur-md transition-all duration-300",
+        "hover:border-primary/40 hover:shadow-lg hover:-translate-y-0.5",
+        saving && "opacity-60 pointer-events-none"
       )}
     >
       <div>
-        {/* Header */}
+        {/* Card Header: Initials Avatar + Name + Source + Status Badge */}
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-semibold text-foreground truncate text-base group-hover:text-primary transition-colors">
-              {lead.name}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Source: <span className="font-medium text-foreground">{lead.source}</span>
-            </p>
+          <div className="flex items-start gap-3 min-w-0">
+            {/* Initials Avatar */}
+            <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/20 via-primary/10 to-primary/5 text-primary border border-primary/25 font-bold text-xs shadow-2xs">
+              {initials}
+              {lead.automationActive && (
+                <span className="absolute -top-1 -right-1 flex size-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500 border border-background"></span>
+                </span>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-foreground truncate text-sm sm:text-base group-hover:text-primary transition-colors tracking-tight">
+                {lead.name}
+              </h3>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5 truncate">
+                <Globe className="size-3 text-muted-foreground/60 shrink-0" />
+                <span className="truncate">{lead.source}</span>
+              </div>
+            </div>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            className="text-destructive border-destructive/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200"
-            onClick={() => onDeleteClick(lead.id)}
-            disabled={saving}
-            title="Delete Lead"
-          >
-            <Trash2 className="size-4" />
-            <span className="sr-only">Delete</span>
-          </Button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className={cn(
+                "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 shadow-2xs transition-colors duration-150",
+                STATUS_PILL[lead.status]
+              )}
+            >
+              {statusLabels[lead.status]}
+            </span>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 rounded-lg shrink-0 opacity-80 md:opacity-0 md:group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+              onClick={() => onDeleteClick(lead.id)}
+              disabled={saving}
+              title="Delete Lead"
+            >
+              <Trash2 className="size-3.5" />
+              <span className="sr-only">Delete</span>
+            </Button>
+          </div>
         </div>
 
-        {/* Status Badge */}
-        <div className="mt-3 flex items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 transition-colors duration-150",
-              STATUS_PILL[lead.status],
-            )}
-          >
-            {statusLabels[lead.status]}
-          </span>
-          {saving && (
-            <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label="Saving" />
-          )}
-        </div>
-
-        {/* Info Grid */}
-        <div className="mt-4 space-y-3 pt-3.5 border-t border-border/30">
-          {/* Service interested */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm">
-            <Tag className="size-3.5 text-muted-foreground shrink-0" />
-            <span className="font-medium text-foreground truncate" title={lead.serviceInterested}>
+        {/* Info Body */}
+        <div className="mt-4 space-y-3 pt-3 border-t border-border/30">
+          {/* Service interested badge */}
+          <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/25 px-3 py-2 text-xs">
+            <Tag className="size-3.5 text-primary shrink-0" />
+            <span className="font-semibold text-foreground truncate" title={lead.serviceInterested}>
               {lead.serviceInterested}
             </span>
           </div>
 
-          {/* Contact info */}
-          <div className="space-y-2 pt-1">
+          {/* Contact info list */}
+          <div className="space-y-1.5">
             {lead.email ? (
               <a
                 href={`mailto:${lead.email}`}
-                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors truncate"
+                className="group/item flex items-center gap-2 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors truncate"
                 title={lead.email}
               >
-                <Mail className="size-3.5 shrink-0" />
-                <span className="truncate">{lead.email}</span>
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground group-hover/item:bg-primary/15 group-hover/item:text-primary transition-colors">
+                  <Mail className="size-3" />
+                </div>
+                <span className="truncate font-medium">{lead.email}</span>
               </a>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground/50">
-                <Mail className="size-3.5 shrink-0" />
+              <div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/50">
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted/30 text-muted-foreground/40">
+                  <Mail className="size-3" />
+                </div>
                 <span>No email provided</span>
               </div>
             )}
@@ -336,14 +364,19 @@ const LeadCard = memo(function LeadCard({
             {lead.phone ? (
               <a
                 href={`tel:${lead.phone}`}
-                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors"
+                className="group/item flex items-center gap-2 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors"
+                title={lead.phone}
               >
-                <Phone className="size-3.5 shrink-0" />
-                <span>{lead.phone}</span>
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground group-hover/item:bg-primary/15 group-hover/item:text-primary transition-colors">
+                  <Phone className="size-3" />
+                </div>
+                <span className="truncate font-medium">{lead.phone}</span>
               </a>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground/50">
-                <Phone className="size-3.5 shrink-0" />
+              <div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground/50">
+                <div className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted/30 text-muted-foreground/40">
+                  <Phone className="size-3" />
+                </div>
                 <span>No phone provided</span>
               </div>
             )}
@@ -351,17 +384,18 @@ const LeadCard = memo(function LeadCard({
         </div>
       </div>
 
-      {/* Dates & Actions footer */}
-      <div className="mt-5 pt-3.5 border-t border-border/30">
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-3">
-          <div className="flex items-center gap-1">
-            <Calendar className="size-3 shrink-0" />
-            <span>Created {format(lead.createdAt, "MMM d, yyyy")}</span>
+      {/* Card Footer: Metadata Dates + Actions */}
+      <div className="mt-4 pt-3.5 border-t border-border/30 space-y-3">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="size-3 text-muted-foreground/60 shrink-0" />
+            <span>{format(new Date(lead.createdAt), "MMM d, yyyy")}</span>
           </div>
-          <span>
-            {lead.lastFollowUpAt
-              ? `Followed: ${format(lead.lastFollowUpAt, "MMM d, yyyy")}`
-              : "No follow-ups"}
+
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground/80">
+            {lead.followUpStage === 0 && "Stage 0 (New)"}
+            {lead.followUpStage === 1 && "Follow-up #1 Sent"}
+            {lead.followUpStage >= 2 && "Follow-up #2 Sent"}
           </span>
         </div>
 
@@ -371,7 +405,7 @@ const LeadCard = memo(function LeadCard({
             disabled={saving}
             onValueChange={(value) => onStatusChange(lead.id, value as LeadStatus)}
           >
-            <SelectTrigger className="h-9 min-w-[130px] w-auto max-w-[160px] rounded-xl border-border/70 bg-card/60 text-left text-xs shadow-2xs backdrop-blur-sm">
+            <SelectTrigger className="h-9 min-w-[130px] w-auto max-w-[160px] rounded-xl border-border/70 bg-card/60 text-left text-xs font-semibold shadow-2xs backdrop-blur-sm">
               <SelectValue>{statusLabels[lead.status]}</SelectValue>
             </SelectTrigger>
             <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
@@ -382,11 +416,12 @@ const LeadCard = memo(function LeadCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-9 rounded-xl text-xs px-3.5 font-semibold cursor-pointer border-border/70 bg-card/60 hover:bg-muted/60 hover:text-foreground shrink-0 shadow-2xs backdrop-blur-sm"
+            className="h-9 gap-1.5 rounded-xl text-xs px-3 font-semibold cursor-pointer border-border/70 bg-card/60 hover:bg-primary/10 hover:border-primary/40 hover:text-primary shrink-0 shadow-2xs backdrop-blur-sm transition-all"
             onClick={() => onViewDetails(lead)}
             disabled={saving}
           >
-            View Details
+            <Eye className="size-3.5" />
+            <span>Details</span>
           </Button>
         </div>
       </div>
@@ -732,59 +767,96 @@ export function LeadsTable({
         </AnimatePresence>
       </div>
 
-      {/* Search, Filters and Sorting Controls */}
-      <div className="flex flex-col gap-4">
-        {/* Row 1: Search & Sorting */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full max-w-md flex-1">
-            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/60" />
+      {/* Search, Status Tabs and Sort Controls Toolbar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/40 p-2.5 sm:p-3.5 backdrop-blur-md shadow-xs">
+        {/* Top Control Bar: Search Input + Result Counter + Sort Select */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          {/* Search Box with Prominent Icon Badge */}
+          <div className="relative flex-1 min-w-0">
+            <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs">
+              <Search className="size-3.5" />
+            </div>
             <input
               type="text"
-              placeholder="Search by name, email, phone or service…"
+              placeholder="Search leads by name, email, phone or service…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9.5 w-full rounded-xl border border-border/70 bg-card/60 pl-10 pr-4 text-xs font-medium outline-none transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground shadow-2xs backdrop-blur-sm"
+              className="h-10.5 w-full rounded-xl border border-border/70 bg-background/60 pl-12 pr-9 text-xs font-medium outline-none transition-all duration-200 placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground shadow-2xs backdrop-blur-sm"
             />
+            {Boolean(search) && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <ArrowUpDown className="size-3.5 text-muted-foreground/70" />
-              Sort:
+          {/* Sort & Meta Controls: Responsive split on mobile and aligned on desktop */}
+          <div className="flex items-center gap-2 justify-between sm:justify-end shrink-0 w-full sm:w-auto">
+            <span className="text-xs font-medium text-muted-foreground whitespace-nowrap px-2.5 py-1 rounded-lg bg-muted/40 border border-border/40 inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-primary inline-block"></span>
+              <span>
+                {filteredLeads.length} {filteredLeads.length === 1 ? "lead" : "leads"}
+              </span>
             </span>
-            <Select value={sortBy} onValueChange={(val) => setSortBy(val as "NEWEST" | "OLDEST" | "RECENTLY_UPDATED" | "NAME_AZ" | "NAME_ZA")}>
-              <SelectTrigger className="h-9.5 w-[180px] rounded-xl border-border/70 bg-card/60 text-left text-xs shadow-2xs backdrop-blur-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
-                <SelectItem value="NEWEST">Newest First</SelectItem>
-                <SelectItem value="OLDEST">Oldest First</SelectItem>
-                <SelectItem value="RECENTLY_UPDATED">Recently Updated</SelectItem>
-                <SelectItem value="NAME_AZ">Name A-Z</SelectItem>
-                <SelectItem value="NAME_ZA">Name Z-A</SelectItem>
-              </SelectContent>
-            </Select>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-xs font-semibold text-muted-foreground hidden sm:flex items-center gap-1 shrink-0">
+                <ArrowUpDown className="size-3.5 text-muted-foreground/70" />
+                <span>Sort:</span>
+              </span>
+              <Select
+                value={sortBy}
+                onValueChange={(val) =>
+                  setSortBy(
+                    val as
+                      | "NEWEST"
+                      | "OLDEST"
+                      | "RECENTLY_UPDATED"
+                      | "NAME_AZ"
+                      | "NAME_ZA"
+                  )
+                }
+              >
+                <SelectTrigger className="h-10 w-[145px] sm:w-[165px] rounded-xl border-border/70 bg-background/60 text-left text-xs font-semibold shadow-2xs backdrop-blur-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
+                  <SelectItem value="NEWEST">Newest First</SelectItem>
+                  <SelectItem value="OLDEST">Oldest First</SelectItem>
+                  <SelectItem value="RECENTLY_UPDATED">Recently Updated</SelectItem>
+                  <SelectItem value="NAME_AZ">Name A-Z</SelectItem>
+                  <SelectItem value="NAME_ZA">Name Z-A</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
-        {/* Row 2: Status Segmented Controls */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-muted/30 p-1.5 backdrop-blur-sm sm:w-fit overflow-x-auto">
+        {/* Bottom Filter Strip: Edge-to-edge scrollable on mobile and tablet */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-2 border-t border-border/30">
           <button
             onClick={() => setStatusFilter("ALL")}
             className={cn(
-              "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap",
+              "flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0",
               statusFilter === "ALL"
-                ? "bg-background text-foreground shadow-2xs font-semibold border border-border/70"
-                : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-2xs font-semibold"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             )}
           >
             <span>All Leads</span>
-            <span className={cn(
-              "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors duration-200",
-              statusFilter === "ALL"
-                ? "bg-primary/15 text-primary"
-                : "bg-muted text-muted-foreground"
-            )}>
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors",
+                statusFilter === "ALL"
+                  ? "bg-white/20 text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
               {counts.ALL}
             </span>
           </button>
@@ -797,19 +869,21 @@ export function LeadsTable({
                 key={status}
                 onClick={() => setStatusFilter(status)}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0",
                   isSelected
-                    ? "bg-background text-foreground shadow-2xs font-semibold border border-border/70"
-                    : "text-muted-foreground hover:bg-background/40 hover:text-foreground"
+                    ? "bg-primary text-primary-foreground shadow-2xs font-semibold"
+                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
                 <span>{statusLabels[status]}</span>
-                <span className={cn(
-                  "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors duration-200",
-                  isSelected
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted text-muted-foreground"
-                )}>
+                <span
+                  className={cn(
+                    "rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold transition-colors",
+                    isSelected
+                      ? "bg-white/20 text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
                   {count}
                 </span>
               </button>
@@ -926,303 +1000,467 @@ export function LeadsTable({
         </DialogContent>
       </Dialog>
 
-      {/* Polished Lead Details Dialog / Modal */}
-      <Dialog open={selectedLead !== null} onOpenChange={(open) => { if (!open) setSelectedLead(null); }}>
+      {/* Executive Sober Lead Details Modal */}
+      <Dialog
+        open={selectedLead !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedLead(null);
+        }}
+      >
         <DialogContent
           showCloseButton={false}
-          className="sm:max-w-2xl max-h-[90vh] overflow-y-auto w-full backdrop-blur-xl"
+          className="sm:max-w-3xl md:max-w-4xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-border/80 bg-background/95 backdrop-blur-2xl shadow-2xl duration-200"
         >
           {selectedLead && (
-            <div className="space-y-6">
-              {/* Profile Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-full bg-primary/10 p-3 text-primary ring-1 ring-primary/20 shrink-0">
-                    <User className="size-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <DialogTitle className="text-xl font-bold truncate text-foreground leading-tight">
-                      {selectedLead.name}
-                    </DialogTitle>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span>Source: <span className="font-semibold text-foreground">{selectedLead.source}</span></span>
-                      <span>•</span>
-                      <span>Joined: <span className="font-semibold text-foreground">{selectedLead.joined ? "Yes" : "No"}</span></span>
+            <div className="flex flex-col">
+              {/* Modal Top Navigation & Hero Banner */}
+              <div className="relative border-b border-border/60 bg-linear-to-b from-primary/[0.04] to-transparent p-5 sm:p-6 pb-5">
+                <div className="flex items-start justify-between gap-4">
+                  {/* Avatar & Lead Identity */}
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="relative flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary/20 via-primary/10 to-primary/5 text-primary border border-primary/25 font-bold text-sm sm:text-base shadow-xs">
+                      {getInitials(selectedLead.name)}
+                      {selectedLead.automationActive && (
+                        <span className="absolute -top-1 -right-1 flex size-3">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex size-3 rounded-full bg-emerald-500 border-2 border-background"></span>
+                        </span>
+                      )}
                     </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <DialogTitle className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+                          {selectedLead.name}
+                        </DialogTitle>
+                        <span
+                          className={cn(
+                            "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 shadow-2xs",
+                            STATUS_PILL[selectedLead.status]
+                          )}
+                        >
+                          {statusLabels[selectedLead.status]}
+                        </span>
+                      </div>
+
+                      {/* Sub-identity row */}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5 truncate">
+                          <Globe className="size-3 text-muted-foreground/70 shrink-0" />
+                          <span className="truncate">{selectedLead.source}</span>
+                        </span>
+
+                        <span className="text-border">•</span>
+
+                        <span className="inline-flex items-center gap-1.5">
+                          <Tag className="size-3 text-primary shrink-0" />
+                          <span className="font-medium text-foreground truncate">
+                            {selectedLead.serviceInterested}
+                          </span>
+                        </span>
+
+                        <span className="text-border">•</span>
+
+                        <span className="inline-flex items-center gap-1 font-medium">
+                          <span className="text-muted-foreground">Joined:</span>
+                          <span
+                            className={cn(
+                              "font-semibold",
+                              selectedLead.joined
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {selectedLead.joined ? "Yes" : "No"}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Header Actions: Delete + Close */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 rounded-xl text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
+                      onClick={() => onDeleteClick(selectedLead.id)}
+                      title="Delete Lead"
+                    >
+                      <Trash2 className="size-4" />
+                      <span className="sr-only">Delete</span>
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 rounded-xl text-muted-foreground/70 hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors"
+                      onClick={() => setSelectedLead(null)}
+                      title="Close"
+                    >
+                      <X className="size-4" />
+                      <span className="sr-only">Close</span>
+                    </Button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    className={cn(
-                      "inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1",
-                      STATUS_PILL[selectedLead.status]
-                    )}
-                  >
-                    {statusLabels[selectedLead.status]}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="text-destructive border-destructive/20 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 size-8 shrink-0 cursor-pointer"
-                    onClick={() => {
-                      onDeleteClick(selectedLead.id);
-                    }}
-                    title="Delete Lead"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
+                {/* Quick Status Bar Ribbon */}
+                <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 p-2.5 sm:px-3.5 backdrop-blur-sm">
+                  {/* Left: Automation State Badge */}
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="relative flex size-2">
+                        <span
+                          className={cn(
+                            "absolute inline-flex h-full w-full rounded-full opacity-75",
+                            selectedLead.automationActive
+                              ? "animate-ping bg-emerald-400"
+                              : "bg-slate-400"
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "relative inline-flex size-2 rounded-full",
+                            selectedLead.automationActive
+                              ? "bg-emerald-500"
+                              : "bg-slate-400"
+                          )}
+                        />
+                      </span>
+                      <span className="text-xs font-semibold text-foreground">
+                        {selectedLead.automationActive
+                          ? "Outreach Automation Active"
+                          : "Automation Stopped"}
+                      </span>
+                    </div>
+
+                    <span className="text-border hidden sm:inline">•</span>
+
+                    <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                      {selectedLead.followUpStage === 0 &&
+                        "Stage 0 (New enquiry awaiting Day 1 follow-up)"}
+                      {selectedLead.followUpStage === 1 &&
+                        "Stage 1 (Follow-up #1 sent; Day 3 scheduled)"}
+                      {selectedLead.followUpStage >= 2 &&
+                        "Stage 2 (Both automated follow-ups sent)"}
+                    </span>
+                  </div>
+
+                  {/* Right: Quick Pipeline Status Dropdown */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                      Pipeline Stage:
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Select
+                        value={selectedLead.status}
+                        disabled={savingIds.has(selectedLead.id)}
+                        onValueChange={(value) =>
+                          onStatusChange(selectedLead.id, value as LeadStatus)
+                        }
+                      >
+                        <SelectTrigger className="h-8.5 min-w-[140px] rounded-lg border-border/70 bg-background/80 text-left text-xs font-semibold shadow-2xs">
+                          <SelectValue>{statusLabels[selectedLead.status]}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent className="backdrop-blur-xl rounded-xl border-border/70">
+                          {statusSelectItems(selectedLead.status, statusLabels)}
+                        </SelectContent>
+                      </Select>
+                      {savingIds.has(selectedLead.id) && (
+                        <Loader2 className="size-3.5 animate-spin text-muted-foreground shrink-0" />
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Profile Body: Two Column Layout */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                {/* Left Column: Contact & Metadata (5/12 cols) */}
-                <div className="md:col-span-5 space-y-5">
-                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-4 shadow-2xs">
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                      Contact Information
-                    </h4>
+              {/* Main Modal Body: 2 Columns */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 p-5 sm:p-6 items-start">
+                {/* Left Column (5/12 cols): Contact Channels, Notes & System Info */}
+                <div className="md:col-span-5 space-y-4">
+                  {/* Contact Info Card */}
+                  <div className="rounded-xl border border-border/60 bg-muted/15 p-4 space-y-3.5 shadow-2xs">
+                    <div className="flex items-center justify-between border-b border-border/40 pb-2">
+                      <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                        Direct Contact
+                      </h4>
+                      <span className="text-[10px] text-muted-foreground font-medium">
+                        Instant Reach
+                      </span>
+                    </div>
 
-                    {/* Email */}
+                    {/* Email item */}
                     <div className="space-y-1">
-                      <div className="text-[11px] text-muted-foreground font-medium">Email Address</div>
+                      <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">
+                        Email Address
+                      </span>
                       {selectedLead.email ? (
-                        <div className="flex items-center justify-between gap-2">
-                          <a
-                            href={`mailto:${selectedLead.email}`}
-                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5 min-w-0 break-all"
-                            title={selectedLead.email}
-                          >
-                            <Mail className="size-3.5 shrink-0 text-muted-foreground/70" />
-                            <span>{selectedLead.email}</span>
-                          </a>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
-                            onClick={() => handleCopyToClipboard(selectedLead.email || "", "Email")}
-                            title="Copy Email"
-                          >
-                            {copiedField === "Email" ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3" />}
-                          </Button>
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/60 p-2 transition-colors">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Mail className="size-3.5 text-primary shrink-0" />
+                            <a
+                              href={`mailto:${selectedLead.email}`}
+                              className="text-xs font-semibold text-foreground hover:text-primary transition-colors truncate"
+                              title={selectedLead.email}
+                            >
+                              {selectedLead.email}
+                            </a>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-6 text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
+                              onClick={() =>
+                                handleCopyToClipboard(selectedLead.email || "", "Email")
+                              }
+                              title="Copy Email"
+                            >
+                              {copiedField === "Email" ? (
+                                <Check className="size-3 text-emerald-500" />
+                              ) : (
+                                <Copy className="size-3" />
+                              )}
+                            </Button>
+                            <a
+                              href={`mailto:${selectedLead.email}`}
+                              className="flex size-6 items-center justify-center text-muted-foreground hover:text-primary rounded-md transition-colors"
+                              title="Send Email"
+                            >
+                              <ExternalLink className="size-3" />
+                            </a>
+                          </div>
                         </div>
                       ) : (
-                        <div className="text-xs text-muted-foreground/50 flex items-center gap-1.5">
-                          <Mail className="size-3.5 shrink-0" />
-                          <span>Not provided</span>
+                        <div className="flex items-center gap-2 rounded-lg border border-border/30 bg-background/30 p-2 text-xs text-muted-foreground/60">
+                          <Mail className="size-3.5 text-muted-foreground/40 shrink-0" />
+                          <span>No email provided</span>
                         </div>
                       )}
                     </div>
 
-                    {/* Phone */}
+                    {/* Phone item */}
                     <div className="space-y-1">
-                      <div className="text-[11px] text-muted-foreground font-medium">Phone Number</div>
+                      <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">
+                        Phone Number
+                      </span>
                       {selectedLead.phone ? (
-                        <div className="flex items-center justify-between gap-2">
-                          <a
-                            href={`tel:${selectedLead.phone}`}
-                            className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1.5 min-w-0"
-                          >
-                            <Phone className="size-3.5 shrink-0 text-muted-foreground/70" />
-                            <span>{selectedLead.phone}</span>
-                          </a>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
-                            onClick={() => handleCopyToClipboard(selectedLead.phone || "", "Phone")}
-                            title="Copy Phone"
-                          >
-                            {copiedField === "Phone" ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3" />}
-                          </Button>
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/60 p-2 transition-colors">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Phone className="size-3.5 text-primary shrink-0" />
+                            <a
+                              href={`tel:${selectedLead.phone}`}
+                              className="text-xs font-semibold text-foreground hover:text-primary transition-colors truncate"
+                              title={selectedLead.phone}
+                            >
+                              {selectedLead.phone}
+                            </a>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-6 text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
+                              onClick={() =>
+                                handleCopyToClipboard(selectedLead.phone || "", "Phone")
+                              }
+                              title="Copy Phone"
+                            >
+                              {copiedField === "Phone" ? (
+                                <Check className="size-3 text-emerald-500" />
+                              ) : (
+                                <Copy className="size-3" />
+                              )}
+                            </Button>
+                            <a
+                              href={`tel:${selectedLead.phone}`}
+                              className="flex size-6 items-center justify-center text-muted-foreground hover:text-primary rounded-md transition-colors"
+                              title="Call Number"
+                            >
+                              <ExternalLink className="size-3" />
+                            </a>
+                          </div>
                         </div>
                       ) : (
-                        <div className="text-xs text-muted-foreground/50 flex items-center gap-1.5">
-                          <Phone className="size-3.5 shrink-0" />
-                          <span>Not provided</span>
+                        <div className="flex items-center gap-2 rounded-lg border border-border/30 bg-background/30 p-2 text-xs text-muted-foreground/60">
+                          <Phone className="size-3.5 text-muted-foreground/40 shrink-0" />
+                          <span>No phone provided</span>
                         </div>
                       )}
                     </div>
+                  </div>
 
-                    {/* Service */}
-                    <div className="space-y-1">
-                      <div className="text-[11px] text-muted-foreground font-medium">Service Interested</div>
-                      <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                        <Tag className="size-3.5 text-muted-foreground/70 shrink-0" />
-                        <span className="truncate">{selectedLead.serviceInterested}</span>
-                      </div>
+                  {/* Special Notes / Requests (if any) */}
+                  {Boolean(selectedLead.notes) && (
+                    <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5 space-y-1.5 shadow-2xs">
+                      <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+                        Enquiry Notes & Requests
+                      </span>
+                      <p className="text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed">
+                        {selectedLead.notes}
+                      </p>
                     </div>
+                  )}
 
-                    {/* Special Notes */}
-                    {Boolean(selectedLead.notes) && (
-                      <div className="space-y-1 pt-2 border-t border-border/40">
-                        <div className="text-[11px] text-muted-foreground font-medium">Special Requests / Notes</div>
-                        <p className="text-xs text-foreground bg-background/50 rounded-lg p-2.5 border border-border/50 whitespace-pre-wrap leading-relaxed">
-                          {selectedLead.notes}
-                        </p>
+                  {/* Custom Form Fields (if any) */}
+                  {selectedLead.customFields &&
+                    typeof selectedLead.customFields === "object" &&
+                    Object.keys(selectedLead.customFields as object).length > 0 && (
+                      <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5 space-y-2.5 shadow-2xs">
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                          Custom Form Answers
+                        </span>
+                        <div className="space-y-1.5">
+                          {Object.entries(
+                            selectedLead.customFields as Record<string, unknown>
+                          ).map(([key, val]) =>
+                            key !== "notes" && val ? (
+                              <div
+                                key={key}
+                                className="flex items-center justify-between text-xs gap-2 py-1 border-b border-border/20 last:border-none"
+                              >
+                                <span className="text-muted-foreground capitalize">
+                                  {key.replace(/_/g, " ")}:
+                                </span>
+                                <span className="font-semibold text-foreground text-right truncate">
+                                  {String(val)}
+                                </span>
+                              </div>
+                            ) : null
+                          )}
+                        </div>
                       </div>
                     )}
 
-                    {/* Custom Fields */}
-                    {selectedLead.customFields &&
-                      typeof selectedLead.customFields === "object" &&
-                      Object.keys(selectedLead.customFields as object).length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-border/40">
-                          <div className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider">
-                            Custom Form Responses
-                          </div>
-                          <div className="space-y-1.5">
-                            {Object.entries(selectedLead.customFields as Record<string, unknown>).map(
-                              ([key, val]) =>
-                                key !== "notes" && val ? (
-                                  <div key={key} className="flex justify-between text-xs gap-2">
-                                    <span className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}:</span>
-                                    <span className="font-semibold text-foreground text-right">{String(val)}</span>
-                                  </div>
-                                ) : null
-                            )}
-                          </div>
-                        </div>
-                      )}
-                  </div>
+                  {/* System Metadata Card */}
+                  <div className="rounded-xl border border-border/50 bg-muted/10 p-3.5 space-y-2 text-xs shadow-2xs">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      Record Details
+                    </span>
 
-                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-3 shadow-2xs">
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                      Metadata
-                    </h4>
-                    <div className="space-y-2 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-muted-foreground shrink-0">Lead ID:</span>
-                        <div className="flex items-center gap-1 min-w-0">
-                          <span className="font-mono text-foreground font-medium select-all truncate" title={selectedLead.id}>
-                            {selectedLead.id}
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted/50 cursor-pointer shrink-0"
-                            onClick={() => handleCopyToClipboard(selectedLead.id, "Lead ID")}
-                            title="Copy Lead ID"
-                          >
-                            {copiedField === "Lead ID" ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
-                          </Button>
-                        </div>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-muted-foreground text-[11px]">Lead ID:</span>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span
+                          className="font-mono text-[11px] text-foreground font-medium select-all truncate max-w-[140px]"
+                          title={selectedLead.id}
+                        >
+                          {selectedLead.id}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-5 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                          onClick={() =>
+                            handleCopyToClipboard(selectedLead.id, "Lead ID")
+                          }
+                          title="Copy Lead ID"
+                        >
+                          {copiedField === "Lead ID" ? (
+                            <Check className="size-2.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="size-2.5" />
+                          )}
+                        </Button>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Created:</span>
-                        <span className="text-foreground font-medium">{format(new Date(selectedLead.createdAt), "MMM d, yyyy")}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Last Updated:</span>
-                        <span className="text-foreground font-medium">{format(new Date(selectedLead.updatedAt), "MMM d, yyyy")}</span>
-                      </div>
+                    </div>
+
+                    <div className="flex justify-between text-[11px]">
+                      <span className="text-muted-foreground">Created:</span>
+                      <span className="text-foreground font-medium">
+                        {format(new Date(selectedLead.createdAt), "MMM d, yyyy • h:mm a")}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-[11px]">
+                      <span className="text-muted-foreground">Last Updated:</span>
+                      <span className="text-foreground font-medium">
+                        {format(new Date(selectedLead.updatedAt), "MMM d, yyyy • h:mm a")}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Column: Status & Timeline (7/12 cols) */}
-                <div className="md:col-span-7 space-y-6">
-                  {/* Status & Automation Management */}
-                  <div className="rounded-xl border border-border/50 bg-muted/20 p-4 space-y-4 shadow-2xs">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                        Automation & Pipeline
-                      </h4>
-                      <div className="flex items-center gap-1.5">
-                        <span className="relative flex size-2">
-                          <span className={cn(
-                            "absolute inline-flex h-full w-full rounded-full opacity-75",
-                            selectedLead.automationActive ? "animate-ping bg-emerald-400" : "bg-slate-400"
-                          )}></span>
-                          <span className={cn(
-                            "relative inline-flex rounded-full h-2 w-2",
-                            selectedLead.automationActive ? "bg-emerald-500" : "bg-slate-400"
-                          )}></span>
-                        </span>
-                        <span className="text-xs font-semibold text-foreground">
-                          {selectedLead.automationActive ? "Active" : "Stopped"}
-                        </span>
+                {/* Right Column (7/12 cols): Journey Timeline */}
+                <div className="md:col-span-7 space-y-4">
+                  <div className="rounded-xl border border-border/60 bg-muted/15 p-4 sm:p-5 shadow-2xs space-y-4">
+                    <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+                      <div>
+                        <h4 className="text-xs font-bold text-foreground tracking-tight">
+                          Enquiry & Follow-Up Journey
+                        </h4>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          Chronological timeline of automated outreach and customer lifecycle events
+                        </p>
                       </div>
+
+                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        4 Stages
+                      </span>
                     </div>
 
-                    <div className="flex flex-col gap-2 pt-1.5">
-                      <label className="text-xs text-muted-foreground font-medium">Pipeline Status</label>
-                      <div className="flex items-center gap-2">
-                        <Select
-                          value={selectedLead.status}
-                          disabled={savingIds.has(selectedLead.id)}
-                          onValueChange={(value) => onStatusChange(selectedLead.id, value as LeadStatus)}
-                        >
-                          <SelectTrigger className="h-9 w-full border-border/70 bg-background/50 text-left text-xs shadow-sm backdrop-blur-sm">
-                            <SelectValue>{statusLabels[selectedLead.status]}</SelectValue>
-                          </SelectTrigger>
-                          <SelectContent className="backdrop-blur-xl">
-                            {statusSelectItems(selectedLead.status, statusLabels)}
-                          </SelectContent>
-                        </Select>
-                        {savingIds.has(selectedLead.id) && (
-                          <Loader2 className="size-4 animate-spin text-muted-foreground shrink-0" />
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                    {/* Timeline stepper */}
+                    <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-linear-to-b before:from-emerald-500 before:via-primary/40 before:to-border/60">
+                      {getTimelineEvents(selectedLead, statusLabels).map(
+                        (event, index) => {
+                          let statusIcon = <Clock className="size-3 text-amber-500" />;
+                          let badgeBg = "bg-amber-500/10 border-amber-500/30 text-amber-600";
 
-                  {/* Activity Timeline */}
-                  <div className="space-y-4">
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">
-                      Enquiry & Follow-up Timeline
-                    </h4>
+                          if (event.status === "completed") {
+                            statusIcon = (
+                              <CheckCircle2 className="size-3 text-emerald-500" />
+                            );
+                            badgeBg =
+                              "bg-emerald-500/10 border-emerald-500/30 text-emerald-600";
+                          } else if (event.status === "cancelled") {
+                            statusIcon = (
+                              <XCircle className="size-3 text-slate-400" />
+                            );
+                            badgeBg =
+                              "bg-slate-500/10 border-slate-500/30 text-slate-500";
+                          }
 
-                    <div className="relative border-l border-border/60 ml-4.5 pl-6 space-y-6">
-                      {getTimelineEvents(selectedLead, statusLabels).map((event, index) => {
-                        let statusIcon = <Clock className="size-3.5 text-orange-500" />;
-                        let statusColor = "bg-orange-500/10 border-orange-500/30";
-
-                        if (event.status === "completed") {
-                          statusIcon = <CheckCircle2 className="size-3.5 text-emerald-500" />;
-                          statusColor = "bg-emerald-500/10 border-emerald-500/30";
-                        } else if (event.status === "cancelled") {
-                          statusIcon = <XCircle className="size-3.5 text-slate-500" />;
-                          statusColor = "bg-slate-500/10 border-slate-500/30";
-                        }
-
-                        return (
-                          <div key={index} className="relative group">
-                            {/* Marker Icon on Timeline line */}
-                            <span className={cn(
-                              "absolute -left-10 top-0 flex items-center justify-center rounded-full border size-7 bg-card shrink-0 shadow-2xs transition-all duration-300",
-                              statusColor
-                            )}>
-                              {statusIcon}
-                            </span>
-
-                            {/* Node details */}
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <h5 className="text-xs font-semibold text-foreground leading-none">
-                                  {event.title}
-                                </h5>
-                                {event.timestamp && (
-                                  <span className="text-[10px] text-muted-foreground whitespace-nowrap">
-                                    {format(new Date(event.timestamp), "MMM d, yyyy, h:mm a")}
-                                  </span>
+                          return (
+                            <div key={index} className="relative group">
+                              {/* Node Circle */}
+                              <span
+                                className={cn(
+                                  "absolute -left-6 top-0.5 flex size-5.5 items-center justify-center rounded-full border bg-card shrink-0 shadow-2xs transition-transform duration-200 group-hover:scale-110",
+                                  badgeBg
                                 )}
+                              >
+                                {statusIcon}
+                              </span>
+
+                              {/* Content */}
+                              <div className="space-y-1">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                  <h5 className="text-xs font-bold text-foreground leading-tight">
+                                    {event.title}
+                                  </h5>
+                                  {event.timestamp && (
+                                    <span className="text-[10px] text-muted-foreground font-mono">
+                                      {format(
+                                        new Date(event.timestamp),
+                                        "MMM d, yyyy • h:mm a"
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  {event.description}
+                                </p>
                               </div>
-                              <p className="text-xs text-muted-foreground leading-normal pt-0.5">
-                                {event.description}
-                              </p>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        }
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           )}
-          <DialogFooter showCloseButton />
         </DialogContent>
       </Dialog>
     </div>
