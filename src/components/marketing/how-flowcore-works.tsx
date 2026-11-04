@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   Globe,
@@ -88,7 +88,7 @@ const STEP_DESCRIPTIONS = [
   "Every status transition and conversion is logged in nightly audit snapshots, computing live close ratios and exportable datasets.",
 ];
 
-const STEP_DURATION_MS = 6000;
+const STEP_DURATION_MS = 5000;
 
 function StepIcon({
   step,
@@ -122,11 +122,11 @@ function StepIcon({
 export function HowFlowCoreWorks() {
   const [activeStep, setActiveStep] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isPaused, setIsPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const stepCount = WORKFLOW_STEPS.length;
   const current = WORKFLOW_STEPS[activeStep];
   const progress = ((activeStep + 1) / stepCount) * 100;
+  const stepRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleStepSelect = useCallback(
     (targetIndex: number) => {
@@ -157,8 +157,9 @@ export function HowFlowCoreWorks() {
     }
   };
 
+  // Auto-advance every 5 seconds; resets countdown whenever activeStep changes
   useEffect(() => {
-    if (isPaused || prefersReducedMotion) return;
+    if (prefersReducedMotion) return;
 
     const timer = setInterval(() => {
       setDirection(1);
@@ -166,17 +167,25 @@ export function HowFlowCoreWorks() {
     }, STEP_DURATION_MS);
 
     return () => clearInterval(timer);
-  }, [activeStep, stepCount, isPaused, prefersReducedMotion]);
+  }, [activeStep, stepCount, prefersReducedMotion]);
+
+  // Smooth scroll active step into view when changed (auto-scrolling on mobile / smaller viewports)
+  useEffect(() => {
+    const activeEl = stepRefs.current[activeStep];
+    if (activeEl) {
+      activeEl.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  }, [activeStep]);
 
   return (
     <section
       id="how-it-works"
       className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24"
       aria-label="How FlowCore Works"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
     >
       <div className="mx-auto max-w-2xl text-center">
         <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -203,6 +212,9 @@ export function HowFlowCoreWorks() {
                 return (
                   <button
                     key={step.label}
+                    ref={(el) => {
+                      stepRefs.current[i] = el;
+                    }}
                     type="button"
                     role="tab"
                     id={`workflow-tab-${i}`}
@@ -214,10 +226,37 @@ export function HowFlowCoreWorks() {
                       "group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 sm:gap-3 cursor-pointer",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                       isActive
-                        ? "text-foreground font-semibold bg-primary/10 border border-primary/25 shadow-2xs"
+                        ? "text-foreground font-semibold"
                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                     )}
                   >
+                    {/* Smooth spring sliding active pill */}
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeWorkflowStepPill"
+                        className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/25 shadow-2xs pointer-events-none"
+                        transition={{
+                          type: "spring",
+                          stiffness: 350,
+                          damping: 32,
+                        }}
+                      />
+                    )}
+
+                    {/* 5-second progress indicator bar on active step pill */}
+                    {isActive && !prefersReducedMotion && (
+                      <motion.div
+                        key={`step-progress-bar-${activeStep}`}
+                        className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-primary/60 origin-left pointer-events-none"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: STEP_DURATION_MS / 1000,
+                          ease: "linear",
+                        }}
+                      />
+                    )}
+
                     <div className="relative z-10 flex w-full items-center gap-2.5 sm:gap-3">
                       <StepIcon step={step} active={isActive} size="sm" />
                       <div className="min-w-0 flex-1">
