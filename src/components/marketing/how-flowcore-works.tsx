@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   Globe,
@@ -126,7 +126,6 @@ export function HowFlowCoreWorks() {
   const stepCount = WORKFLOW_STEPS.length;
   const current = WORKFLOW_STEPS[activeStep];
   const progress = ((activeStep + 1) / stepCount) * 100;
-  const stepRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleStepSelect = useCallback(
     (targetIndex: number) => {
@@ -169,18 +168,6 @@ export function HowFlowCoreWorks() {
     return () => clearInterval(timer);
   }, [activeStep, stepCount, prefersReducedMotion]);
 
-  // Smooth scroll active step into view when changed (auto-scrolling on mobile / smaller viewports)
-  useEffect(() => {
-    const activeEl = stepRefs.current[activeStep];
-    if (activeEl) {
-      activeEl.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
-      });
-    }
-  }, [activeStep]);
-
   return (
     <section
       id="how-it-works"
@@ -212,9 +199,6 @@ export function HowFlowCoreWorks() {
                 return (
                   <button
                     key={step.label}
-                    ref={(el) => {
-                      stepRefs.current[i] = el;
-                    }}
                     type="button"
                     role="tab"
                     id={`workflow-tab-${i}`}
