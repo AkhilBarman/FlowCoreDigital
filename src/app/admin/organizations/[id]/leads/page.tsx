@@ -68,7 +68,7 @@ export default async function OrganizationLeadsPage({ params }: Props) {
             <span aria-hidden>/</span>
             <span className="font-medium text-foreground">Leads</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Leads · {organization.name}
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">

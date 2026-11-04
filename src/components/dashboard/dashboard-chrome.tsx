@@ -83,7 +83,7 @@ export const DashboardChrome = memo(function DashboardChrome({
                     prefetch={true}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                      "flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                       active
                         ? "bg-background text-foreground shadow-2xs border border-border/70"
                         : "text-muted-foreground hover:bg-background/40 hover:text-foreground"

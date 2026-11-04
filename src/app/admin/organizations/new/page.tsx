@@ -71,7 +71,7 @@ export default function NewOrganizationPage() {
         <span className="text-foreground">New organization</span>
       </nav>
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           New Organization
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

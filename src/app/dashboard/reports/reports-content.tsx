@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
+import { BarChart3 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { syncAppUser } from "@/lib/user-sync";
 import {
@@ -23,11 +24,13 @@ export async function ReportsContent() {
   }
   if (!user.organizationId) {
     return (
-      <div className="rounded-2xl border border-border/60 bg-card/60 p-8 text-center shadow-sm backdrop-blur-md">
-        <p className="text-sm font-medium text-foreground">Reports unlock after onboarding</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Once your account is linked to an organization, performance snapshots will appear
-          here.
+      <div className="rounded-xl border border-border/70 bg-card p-8 sm:p-12 text-center shadow-xs space-y-3">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+          <BarChart3 className="size-6" />
+        </div>
+        <h3 className="text-base font-bold text-foreground">Performance Telemetry Locked</h3>
+        <p className="mx-auto max-w-md text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          Once your account is linked to an active workspace organization, nightly snapshot trends, contact velocity, and conversion analytics will appear here.
         </p>
       </div>
     );

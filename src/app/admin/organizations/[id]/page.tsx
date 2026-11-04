@@ -61,7 +61,7 @@ export default async function OrganizationDetailPage({ params }: Props) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 {organization.name}
               </h1>
               <SubscriptionStatusBadge status={organization.subscriptionStatus} />

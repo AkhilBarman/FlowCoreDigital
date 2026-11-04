@@ -143,7 +143,39 @@
   }
 }
 
-/* Centralized Typography system */
+/* Centralized Professional SaaS Typography & Layout system */
+@utility heading-page {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  @media (min-width: 640px) {
+    font-size: 2rem;
+    line-height: 2.375rem;
+  }
+}
+
+@utility heading-section {
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  @media (min-width: 640px) {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+}
+
+@utility heading-card {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
 @utility heading-h1 {
   font-size: 2rem;
   line-height: 2.5rem;

@@ -20,7 +20,6 @@ import {
   XCircle,
   Copy,
   Check,
-  User,
   ArrowUpDown,
   Zap,
   Sparkles,

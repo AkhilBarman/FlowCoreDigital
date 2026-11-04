@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BarChart2, Users, UserCheck, MessageSquare, Inbox, Building2, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, Users, UserCheck, MessageSquare, Inbox, Building2, TrendingUp } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -69,24 +69,26 @@ export function DashboardOverview({
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Systematic Header */}
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-            </span>
-            <Building2 className="size-3.5" />
-            Workspace Overview
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-semibold text-muted-foreground shadow-2xs">
+            <Building2 className="size-3.5 text-primary" />
+            <span>Workspace Overview</span>
+            {businessType && (
+              <>
+                <span className="text-border">•</span>
+                <span className="text-foreground font-medium">{businessType.replace(/_/g, " ")}</span>
+              </>
+            )}
           </div>
         </div>
 
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           {orgName || "Overview"}
         </h1>
 
-        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Live snapshot of enquiries, automations, and customer outcomes across your workspace.
+        <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          Operational snapshot of enquiries, automations, and customer outcomes across your workspace.
         </p>
       </div>
 

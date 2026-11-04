@@ -34,8 +34,6 @@ import {
   ChevronDown,
   Loader2,
   Clock,
-  Sparkles,
-  ArrowUpRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exportToExcel, exportToPdf } from "@/lib/report-export";
@@ -236,18 +234,14 @@ export function ReportsPageClient({
   }, [liveMetrics, reports.length]);
 
   return (
-    <div className="space-y-8 sm:space-y-10">
+    <div className="space-y-6 sm:space-y-8">
       {/* Systematic Header */}
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-              </span>
-              <BarChart3 className="size-3.5" />
-              Pipeline Telemetry & Reports
+            <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-semibold text-muted-foreground shadow-2xs">
+              <BarChart3 className="size-3.5 text-primary" />
+              <span>Pipeline Telemetry & Reports</span>
             </div>
             {lastUpdated && (
               <span className="hidden items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline-flex">
@@ -257,10 +251,10 @@ export function ReportsPageClient({
             )}
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Reports
           </h1>
-          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
             Track lead growth, conversion rates, and daily snapshot trends from your workspace.
           </p>
         </div>
