@@ -115,8 +115,8 @@ export default function PrivacyPage() {
             <p>
               If you have any questions or concerns regarding this Privacy Policy or your personal information, please
               contact us at{" "}
-              <a href="mailto:support@flowcore.digital" className="text-primary underline">
-                support@flowcore.digital
+              <a href="mailto:akhil@flowcoredigital.tech" className="text-primary underline">
+                akhil@flowcoredigital.tech
               </a>
               .
             </p>

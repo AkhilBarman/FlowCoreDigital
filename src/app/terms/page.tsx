@@ -85,8 +85,8 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-foreground sm:text-xl">6. Contact Information</h2>
             <p>
               Questions regarding these Terms should be sent to{" "}
-              <a href="mailto:support@flowcore.digital" className="text-primary underline">
-                support@flowcore.digital
+              <a href="mailto:akhil@flowcoredigital.tech" className="text-primary underline">
+                akhil@flowcoredigital.tech
               </a>
               .
             </p>
