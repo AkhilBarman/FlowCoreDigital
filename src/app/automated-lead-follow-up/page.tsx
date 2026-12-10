@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Check, Clock3, Inbox, Mail } from "lucide-react";
 import { siteUrl } from "../site";
 
@@ -138,6 +139,19 @@ export default function AutomatedLeadFollowUpPage() {
               </li>
             ))}
           </ol>
+          <figure className="mt-10 overflow-hidden rounded-xl border border-border bg-card">
+            <Image
+              src="/product/lead-pipeline-demo.webp"
+              alt="FlowCore Digital demo pipeline showing a new enquiry, a contacted lead, and a joined customer."
+              width={1018}
+              height={320}
+              sizes="(max-width: 1024px) 100vw, 1088px"
+              className="h-auto w-full"
+            />
+            <figcaption className="border-t border-border px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+              Screenshot of FlowCore’s public demo with sample data. The lead cards show who’s new, who’s been contacted, and who’s joined.
+            </figcaption>
+          </figure>
         </section>
 
         <section className="border-y border-border bg-muted/35">
