@@ -780,7 +780,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               Terms of Service
             </Link>
             <span>•</span>
-            <a href="mailto:support@flowcore.digital" className="hover:text-foreground transition-colors">
+            <a href="mailto:akhil@flowcoredigital.tech" className="hover:text-foreground transition-colors">
               Contact
             </a>
           </div>
