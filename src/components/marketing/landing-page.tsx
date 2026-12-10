@@ -577,6 +577,11 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
 
         {/* ── Section 4: How It Works Interactive Walkthrough ── */}
         <HowFlowCoreWorks />
+        <div className="mx-auto max-w-6xl px-4 pb-10 text-center sm:px-6">
+          <Link href="/automated-lead-follow-up" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            See how automated lead follow-up works
+          </Link>
+        </div>
 
         {/* ── Section 5: Core Capabilities Grid ── */}
         <section id="features" className="border-t border-border/50 bg-muted/15 py-20 sm:py-24">

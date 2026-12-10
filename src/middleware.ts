@@ -4,6 +4,7 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/robots.txt",
   "/sitemap.xml",
+  "/automated-lead-follow-up",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/sso-callback(.*)",
