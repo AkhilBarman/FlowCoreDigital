@@ -139,19 +139,34 @@ export default function AutomatedLeadFollowUpPage() {
               </li>
             ))}
           </ol>
-          <figure className="mt-10 overflow-hidden rounded-xl border border-border bg-card">
-            <Image
-              src="/product/lead-pipeline-demo.webp"
-              alt="FlowCore Digital demo pipeline showing a new enquiry, a contacted lead, and a joined customer."
-              width={1018}
-              height={320}
-              sizes="(max-width: 1024px) 100vw, 1088px"
-              className="h-auto w-full"
-            />
-            <figcaption className="border-t border-border px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-              Screenshot of FlowCore’s public demo with sample data. The lead cards show who’s new, who’s been contacted, and who’s joined.
-            </figcaption>
-          </figure>
+          <div className="mt-10 space-y-6">
+            <figure className="overflow-hidden rounded-xl border border-border bg-card">
+              <Image
+                src="/product/lead-workflow.webp"
+                alt="FlowCore Leads screen showing which pipeline stages keep follow-ups active and which stop them."
+                width={1117}
+                height={301}
+                sizes="(max-width: 1024px) 100vw, 1088px"
+                className="h-auto w-full"
+              />
+              <figcaption className="border-t border-border px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+                In Leads, the automation rules show which stages keep follow-ups active and which stop them.
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-xl border border-border bg-card">
+              <Image
+                src="/product/reporting-overview.webp"
+                alt="FlowCore Reports overview with date filters and cards for total leads, contacted leads, joined customers, and snapshot days."
+                width={1165}
+                height={350}
+                sizes="(max-width: 1024px) 100vw, 1088px"
+                className="h-auto w-full"
+              />
+              <figcaption className="border-t border-border px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+                In Reports, compare captured enquiries with leads contacted and customers joined over a selected date range.
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
         <section className="border-y border-border bg-muted/35">
